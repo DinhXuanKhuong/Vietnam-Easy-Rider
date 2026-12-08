@@ -1,0 +1,76 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Inquiry;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
+use Tests\TestCase;
+
+class SiteFlowTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_english_is_default_and_both_languages_render(): void
+    {
+        $this->get('/')->assertRedirect('/en/');
+        $this->get('/en/')->assertOk()->assertSee('Ride beyond the ordinary.')
+            ->assertSee('/site-preview/media/ride-overlook.webp')
+            ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+        $this->get('/vi/')->assertOk()->assertSee('Theo những cung đường khác.');
+        $this->get('/en/tours/da-lat-to-hoi-an/')->assertOk()->assertSee('/vi/tour/da-lat-den-hoi-an/');
+        $this->get('/vi/tour/missing')->assertNotFound();
+        $this->get('/fr/')->assertNotFound();
+    }
+
+    public function test_contact_contains_csrf_and_persists_each_request_once(): void
+    {
+        $this->get('/vi/lien-he/?service=hire')->assertOk()
+            ->assertSee('name="_token"', false)->assertSee('Gửi yêu cầu');
+        $form = $this->inquiryData();
+
+        $this->post('/vi/inquiries', $form)->assertRedirect('/vi/lien-he')->assertSessionHas('inquiry_received');
+        $this->post('/vi/inquiries', $form)->assertRedirect('/vi/lien-he');
+        $this->get('/vi/lien-he')->assertOk()->assertSee('Yêu cầu của bạn đã được tiếp nhận.');
+        $this->assertDatabaseCount('inquiries', 1);
+        $this->assertDatabaseHas('inquiries', [
+            'request_id' => $form['request_id'],
+            'locale' => 'vi',
+            'email' => $form['email'],
+            'service' => 'hire',
+        ]);
+    }
+
+    public function test_invalid_service_email_and_missing_consent_are_rejected(): void
+    {
+        $this->from('/en/contact')->post('/en/inquiries', [
+            ...$this->inquiryData(),
+            'service' => 'invalid',
+            'email' => 'invalid',
+            'consent' => '',
+        ])->assertRedirect('/en/contact')->assertSessionHasErrors(['service', 'email', 'consent']);
+        $this->assertDatabaseCount('inquiries', 0);
+    }
+
+    public function test_only_admins_can_read_inquiries_in_filament(): void
+    {
+        $this->post('/en/inquiries', $this->inquiryData())->assertRedirect('/en/contact');
+        $this->get('/admin/inquiries')->assertRedirect('/admin/login');
+        $this->actingAs(User::factory()->create())->get('/admin/inquiries')->assertForbidden();
+        $owner = User::factory()->create(['is_admin' => true]);
+        $this->actingAs($owner)->get('/admin/inquiries')->assertOk()->assertSee(Inquiry::firstOrFail()->email);
+    }
+
+    private function inquiryData(): array
+    {
+        return [
+            'request_id' => (string) Str::uuid(),
+            'service' => 'hire',
+            'name' => 'Sample Rider',
+            'email' => 'rider@example.test',
+            'message' => 'I would like to plan a trip.',
+            'consent' => '1',
+        ];
+    }
+}
