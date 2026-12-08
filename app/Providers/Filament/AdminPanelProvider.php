@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Http\Controllers\MediaController;
+use App\Http\Controllers\TourPageController;
 use App\Http\Middleware\RequireOwnerMultiFactorAuthentication;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
@@ -39,6 +40,9 @@ class AdminPanelProvider extends PanelProvider
                 Route::get('/media-preview/{image}/{size}', [MediaController::class, 'preview'])
                     ->middleware(RequireOwnerMultiFactorAuthentication::class)
                     ->whereUuid('image')->where('size', '[1-9][0-9]{0,3}')->name('media.preview');
+                Route::get('/tour-preview/{tour}/{locale}', [TourPageController::class, 'preview'])
+                    ->middleware(['signed', RequireOwnerMultiFactorAuthentication::class])
+                    ->whereNumber('tour')->name('tours.preview');
             })
             ->colors([
                 'primary' => Color::Amber,

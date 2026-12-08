@@ -26,7 +26,32 @@ class TourPolicy
 
     public function update(User $user, Tour $tour): bool
     {
+        return $this->saveDraft($user, $tour) || $this->updatePublished($user, $tour);
+    }
+
+    public function saveDraft(User $user, Tour $tour): bool
+    {
         return $this->create($user) && $tour->status === PublishStatus::Draft;
+    }
+
+    public function updatePublished(User $user, Tour $tour): bool
+    {
+        return $user->isOwner() && $tour->status === PublishStatus::Published;
+    }
+
+    public function publish(User $user, Tour $tour): bool
+    {
+        return $user->isOwner() && $tour->status === PublishStatus::Draft;
+    }
+
+    public function archive(User $user, Tour $tour): bool
+    {
+        return $this->updatePublished($user, $tour);
+    }
+
+    public function reopen(User $user, Tour $tour): bool
+    {
+        return $user->isOwner() && $tour->status === PublishStatus::Archived;
     }
 
     public function replicate(User $user, Tour $tour): bool
@@ -36,6 +61,6 @@ class TourPolicy
 
     public function delete(User $user, Tour $tour): bool
     {
-        return $user->isOwner() && $tour->status === PublishStatus::Draft;
+        return $this->publish($user, $tour) && $tour->published_at === null;
     }
 }
