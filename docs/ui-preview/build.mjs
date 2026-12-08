@@ -34,6 +34,12 @@ async function generate(lang) {
   const t = copy[lang];
   const index = lang === 'en' ? 0 : 1;
   const alternate = lang === 'en' ? 'vi' : 'en';
+  const priceFormat = new Intl.NumberFormat(lang === 'en' ? 'en-US' : 'vi-VN', {
+    style: 'currency',
+    currency: lang === 'en' ? 'USD' : 'VND',
+    currencyDisplay: lang === 'en' ? 'code' : 'symbol',
+    maximumFractionDigits: 0,
+  });
   const local = key => pathFor(lang, key);
   const link = (key, text, className = '') => `<a class="${className}" href="${local(key)}">${esc(text)}</a>`;
   const photo = (url, alt = '', eager = false) => `<img src="${esc(url)}" alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" referrerpolicy="no-referrer">`;
@@ -89,9 +95,20 @@ async function generate(lang) {
     const highlights = tour.highlights
       ? `<section class="tour-highlights"><h2>${esc(t.highlights)}</h2><ul class="rule-list">${tour.highlights.map(point => `<li>${esc(point[index])}</li>`).join('')}</ul></section>`
       : '';
-    const quote = tour.highlights ? `<p class="route-quote">${esc(t.quote)}</p>` : '';
+    const booking = tour.booking;
+    const priceFact = booking
+      ? `<span>${esc(t.tourPrice)} <strong>${esc(priceFormat.format(booking.prices[lang]).replace(/\u00a0/g, ' '))} ${esc(t.perPerson)}</strong></span>`
+      : '';
+    const bookingTerms = booking ? `
+      <div class="tour-booking">
+        <h3>${esc(t.included)}</h3>
+        <ul class="rule-list">${booking.included.map(item => `<li>${esc(item[index])}</li>`).join('')}</ul>
+        <h3>${esc(t.changes)}</h3>
+        <p>${esc(t.changeNotice(booking.changeNoticeDays))}</p>
+        <p>${esc(t.paymentTerms)}</p>
+      </div>` : '';
     const whatsapp = tourContacts.whatsapp + '?' + new URLSearchParams({text: title});
-    content[tour.id] = [title, tour.summary[index], `<section class="wrap section"><p>${link('tours','← ' + t.tours,'text-link')}</p>${heading(title,tour.summary[index])}<div class="route-facts"><span>${esc(t.starts)} <strong>${esc(start[index])}</strong></span><span>${esc(t.duration)} <strong>${esc(duration(tour))}</strong></span></div><div class="photo wide-photo">${photo(media(tour.image),'',true)}</div>${highlights}<div class="layout-detail"><section><h2>${esc(t.itinerary)}</h2><ol class="itinerary">${tour.legs.map(([stage, notes],i)=>`<li><span class="meta">${esc(t.day)} ${i+1}</span><div><strong>${esc(stage[index])}</strong><p>${esc(notes[index])}</p></div></li>`).join('')}</ol></section><aside class="note"><h2>${esc(t.route)}</h2><ul class="rule-list">${route.map(stage => `<li>${esc(stage)}</li>`).join('')}</ul><p class="route-note">${esc(t.suggested)}</p>${quote}<div class="trip-actions">${contactLink('tours',t.inquire,tour)} <a class="text-link" href="${esc(whatsapp)}">${esc(t.requestByWhatsApp)}</a></div></aside></div></section><section class="wrap section related"><h2>${esc(t.related)}</h2><div class="cards">${related.map(card).join('')}</div></section>`];
+    content[tour.id] = [title, tour.summary[index], `<section class="wrap section"><p>${link('tours','← ' + t.tours,'text-link')}</p>${heading(title,tour.summary[index])}<div class="route-facts"><span>${esc(t.starts)} <strong>${esc(start[index])}</strong></span><span>${esc(t.duration)} <strong>${esc(duration(tour))}</strong></span>${priceFact}</div><div class="photo wide-photo">${photo(media(tour.image),'',true)}</div>${highlights}<div class="layout-detail"><section><h2>${esc(t.itinerary)}</h2><ol class="itinerary">${tour.legs.map(([stage, notes],i)=>`<li><span class="meta">${esc(t.day)} ${i+1}</span><div><strong>${esc(stage[index])}</strong><p>${esc(notes[index])}</p></div></li>`).join('')}</ol></section><aside class="note"><h2>${esc(t.route)}</h2><ul class="rule-list">${route.map(stage => `<li>${esc(stage)}</li>`).join('')}</ul><p class="route-note">${esc(booking ? t.routeConfirmation : t.suggested)}</p>${bookingTerms}<div class="trip-actions">${contactLink('tours',t.inquire,tour)} <a class="text-link" href="${esc(whatsapp)}">${esc(t.requestByWhatsApp)}</a></div></aside></div></section><section class="wrap section related"><h2>${esc(t.related)}</h2><div class="cards">${related.map(card).join('')}</div></section>`];
   }
   for (const [i,bike] of bikes.entries()) {
     content[bike.id] = [bike.name,bike.summary[index],`<section class="wrap section"><p>${link('hire','← ' + t.hire,'text-link')}</p><div class="${images.hire[i] ? 'split' : 'article'}">${images.hire[i] ? `<div class="photo feature-photo bike-photo">${photo(images.hire[i],'',true)}</div>` : ''}<div>${heading(bike.name,bike.summary[index])}<h2>${esc(t.rentalNotes)}</h2><p>${esc(t.rentalText)}</p>${contactLink('hire',t.hireCTA)}</div></div></section>`];

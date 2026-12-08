@@ -157,4 +157,7 @@ footer .brand-logo { filter: invert(1) }
 .tour-highlights { margin-top: 1.65rem }
 .tour-highlights .rule-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .65rem 1.4rem; margin: .65rem 0 0 }
 .tour-highlights .rule-list li { border-top: 1px solid var(--sand) }
-.route-quote { font-weight: 700 }
+.tour-booking { margin-block: 1.15rem }
+.tour-booking h3 { font-size: 1.1rem; margin-bottom: .4rem }
+.tour-booking .rule-list { margin-bottom: 1rem }
+.tour-booking p + p { margin-top: .5rem }

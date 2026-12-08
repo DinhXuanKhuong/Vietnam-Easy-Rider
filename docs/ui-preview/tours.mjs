@@ -11,6 +11,14 @@ export const tourContacts = {
 export const tours = [
   {
     id: 'da-lat', destination: ['Da Lat', 'Đà Lạt'], image: 'da-lat-fields', nights: 1,
+    booking: {
+      prices: { en: 75, vi: 2000000 },
+      changeNoticeDays: 10,
+      included: [
+        ['Hotel accommodation', 'Phòng khách sạn'],
+        ['Admission fees for sightseeing stops', 'Vé vào cửa các điểm tham quan'],
+      ],
+    },
     summary: [
       'Two days in the Central Highlands, from the Dray Nur and Dray Sap waterfall area to Lak Lake and the farms around Da Lat.',
       'Hai ngày qua Tây Nguyên, từ khu vực thác Dray Nur và Dray Sáp đến Hồ Lắk và vùng nông trại ven Đà Lạt.',
