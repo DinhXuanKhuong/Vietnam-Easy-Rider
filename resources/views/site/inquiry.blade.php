@@ -32,7 +32,7 @@
         @error('email') <p class="field-error">{{ $message }}</p> @enderror
         <label>
             {{ __('inquiry.attributes.message') }}
-            <textarea name="message" rows="5" maxlength="1200" required>{{ old('message') }}</textarea>
+            <textarea name="message" rows="5" maxlength="1200" required>{{ old('message', $tourTitle ? __('inquiry.tour_message', ['tour' => $tourTitle]) : '') }}</textarea>
         </label>
         @error('message') <p class="field-error">{{ $message }}</p> @enderror
         <label class="consent"><input type="checkbox" name="consent" value="1" required @checked(old('consent'))> {{ __('inquiry.consent') }}</label>

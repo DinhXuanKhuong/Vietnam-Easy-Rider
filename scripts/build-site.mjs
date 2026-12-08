@@ -1,5 +1,6 @@
 import '../docs/ui-preview/build.mjs';
 import { copy } from '../docs/ui-preview/content.mjs';
+import { tours, tourName } from '../docs/ui-preview/tours.mjs';
 import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -43,5 +44,8 @@ for (const page of await readdir(preview, { recursive: true })) {
   await mkdir(dirname(target), { recursive: true });
   await writeFile(target, html);
 }
+
+const tourTitles = Object.fromEntries(tours.map(tour => [tour.id, { en: tourName(tour, 0), vi: tourName(tour, 1) }]));
+await writeFile(join(views, 'tour-titles.json'), JSON.stringify(tourTitles));
 
 await writeFile(join(views, 'credits.blade.php'), localAssetUrls(await readFile(join(preview, 'credits.html'), 'utf8')));
