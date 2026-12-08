@@ -6,6 +6,7 @@ use App\Enums\Locale;
 use App\Models\RentalTranslation;
 use App\Models\TourCategoryTranslation;
 use App\Models\TourTranslation;
+use App\Services\PublicLessons;
 use App\Services\PublicRentals;
 use App\Services\PublicTours;
 use Illuminate\Http\Request;
@@ -20,12 +21,15 @@ class SiteController
         PublicTours $tours,
         RentalPageController $rentalPage,
         PublicRentals $rentals,
+        LessonPageController $lessonPage,
+        PublicLessons $lessons,
         string $locale,
         ?string $page = null,
     ): Response {
         $language = Locale::from($locale);
         $section = PublicTours::section($language);
         $rentalSection = PublicRentals::section($language);
+        $lessonSection = PublicLessons::section($language);
         $segments = explode('/', $page ?? '');
         if ($page === $section) {
             $catalog = $this->catalog($request, $language, $tours);
@@ -52,6 +56,12 @@ class SiteController
             $managedRental = $rentalPage->show($language, $segments[1]);
             if ($managedRental) {
                 return $managedRental;
+            }
+        }
+        if ($page === $lessonSection) {
+            $managedLesson = $lessonPage->show($language, $lessons);
+            if ($managedLesson) {
+                return $managedLesson;
             }
         }
 
