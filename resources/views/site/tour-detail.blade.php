@@ -1,36 +1,21 @@
-@php
-    $english = $language === \App\Enums\Locale::English;
-    $title = $translation?->title ?? ($english ? 'Untitled tour' : 'Tour chưa có tên');
-@endphp
-<!doctype html>
-<html lang="{{ $language->value }}">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="robots" content="noindex, nofollow">
-    <title>{{ $title }} | Vietnam Easy Rider</title>
-    <link rel="stylesheet" href="{{ asset('site-preview/style.css') }}">
-</head>
-<body>
-<main class="wrap section article" id="main">
+@extends('site.generated.'.$language->value.'.tour-shell')
+
+@section('tour-content')
+@php($english = $language === \App\Enums\Locale::English)
+<article class="wrap section article">
     @if ($preview)
         <p class="meta">{{ $english ? 'Private preview' : 'Bản xem trước riêng tư' }} · {{ $tour->status->value }}</p>
     @else
-        <p><a class="text-link" href="{{ '/'.$language->value.'/'.\App\Services\PublicTours::section($language).'/' }}">{{ $english ? 'All tours' : 'Tất cả tour' }}</a></p>
+        <p><a class="text-link" href="{{ \App\Services\PublicTours::indexUrl($language) }}">{{ __('tours.all') }}</a></p>
     @endif
-    <h1>{{ $title }}</h1>
+    <h1>{{ $pageTitle }}</h1>
     @if ($translation)
         <p>{{ $translation->excerpt }}</p>
         <p>{{ $translation->start_location }} → {{ $translation->end_location }}</p>
     @endif
     <p>{{ $english ? $tour->duration_days.' days / '.$tour->duration_nights.' nights' : $tour->duration_days.' ngày / '.$tour->duration_nights.' đêm' }}</p>
     @if ($tour->price_vnd !== null)
-        <p><strong>{{ \Illuminate\Support\Number::format($tour->price_vnd, locale: $english ? 'en_US' : 'vi_VN') }} VND</strong>
-            {{ match ($tour->price_unit) {
-                \App\Enums\PriceUnit::Person => $english ? 'per person for the full tour' : 'mỗi người cho trọn tour',
-                \App\Enums\PriceUnit::Group => $english ? 'per group for the full tour' : 'mỗi nhóm cho trọn tour',
-            } }}
-        </p>
+        <p><strong>{{ __('tours.price_'.$tour->price_unit->value, ['amount' => \Illuminate\Support\Number::format($tour->price_vnd, locale: $english ? 'en_US' : 'vi_VN')]) }}</strong></p>
     @endif
     @include('site.tour-image', ['image' => $tour->cover, 'eager' => true])
     @if ($translation?->body)
@@ -51,12 +36,17 @@
         </ol>
     @endif
     @if ($tour->stops->isNotEmpty())
-        <h2>{{ $english ? 'Stops' : 'Điểm dừng' }}</h2>
-        <ol>
+        <h2>{{ __('tours.stops') }}</h2>
+        <ol class="catalog-stops">
             @foreach ($tour->stops as $stop)
                 @php($stopText = $stop->translations->firstWhere('locale', '===', $language))
                 @if ($stopText)
-                    <li>{{ $stopText->name }}</li>
+                    <li>
+                        {{ $stopText->name }}
+                        @if (! $preview && ($mapUrl = $stop->mapUrl()))
+                            <a class="text-link" href="{{ $mapUrl }}" rel="noreferrer" aria-label="{{ __('tours.map').' · '.$stopText->name }}">{{ __('tours.map') }}</a>
+                        @endif
+                    </li>
                 @endif
             @endforeach
         </ol>
@@ -75,8 +65,17 @@
         @include('site.tour-image', ['image' => $photo])
     @endforeach
     @if (! $preview && $translation)
-        <p><a class="button" href="{{ route('site.page', ['locale' => $language->value, 'page' => $english ? 'contact' : 'lien-he', 'service' => 'tours', 'tour-slug' => $translation->slug], absolute: false) }}">{{ $english ? 'Ask about this tour' : 'Hỏi về tour này' }}</a></p>
+        <p><a class="button" href="{{ route('site.page', ['locale' => $language->value, 'page' => $english ? 'contact' : 'lien-he', 'service' => 'tours', 'tour-id' => $tour->id], absolute: false) }}">{{ __('tours.request') }}</a></p>
     @endif
-</main>
-</body>
-</html>
+</article>
+@if ($related->isNotEmpty())
+    <section class="wrap section related">
+        <h2>{{ __('tours.related') }}</h2>
+        <div class="cards">
+            @foreach ($related as $item)
+                @include('site.tour-card', ['item' => $item])
+            @endforeach
+        </div>
+    </section>
+@endif
+@endsection

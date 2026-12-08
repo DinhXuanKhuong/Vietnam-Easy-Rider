@@ -7,6 +7,7 @@ use App\Models\Tour;
 use App\Models\TourPublicSlug;
 use App\Services\PublicTours;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\URL;
 use Symfony\Component\HttpFoundation\Response;
 
 class TourPageController
@@ -14,6 +15,7 @@ class TourPageController
     public function preview(Tour $tour, Locale $locale): Response
     {
         Gate::authorize('view', $tour);
+        app()->setLocale($locale->value);
 
         return $this->render($tour, $locale, preview: true);
     }
@@ -40,12 +42,21 @@ class TourPageController
     private function render(Tour $tour, Locale $locale, bool $preview): Response
     {
         $tour->loadMissing(['translations', 'cover.translations', 'gallery.translations', 'days.translations', 'days.media.translations', 'stops.translations']);
+        $translation = $tour->translation($locale);
+        $alternate = $locale === Locale::English ? Locale::Vietnamese : Locale::English;
+        $alternateTranslation = $tour->translation($alternate);
 
         return response()->view('site.tour-detail', [
             'tour' => $tour,
             'language' => $locale,
-            'translation' => $tour->translation($locale),
+            'translation' => $translation,
             'preview' => $preview,
+            'pageTitle' => $translation?->title ?? __('tours.untitled', locale: $locale->value),
+            'pageDescription' => $translation?->excerpt ?? '',
+            'alternateUrl' => $preview
+                ? URL::temporarySignedRoute('filament.admin.tours.preview', now()->addMinutes(30), ['tour' => $tour, 'locale' => $alternate->value])
+                : ($alternateTranslation ? PublicTours::url($alternate, $alternateTranslation->slug) : PublicTours::indexUrl($alternate)),
+            'related' => $preview ? collect() : app(PublicTours::class)->related($tour, $locale),
         ])->header('Cache-Control', $preview ? 'private, no-store' : 'public, no-cache')
             ->header('X-Robots-Tag', 'noindex, nofollow');
     }
