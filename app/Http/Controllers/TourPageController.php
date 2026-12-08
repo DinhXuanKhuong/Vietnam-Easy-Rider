@@ -15,7 +15,6 @@ class TourPageController
     public function preview(Tour $tour, Locale $locale): Response
     {
         Gate::authorize('view', $tour);
-        app()->setLocale($locale->value);
 
         return $this->render($tour, $locale, preview: true);
     }
@@ -43,7 +42,7 @@ class TourPageController
     {
         $tour->loadMissing(['translations', 'cover.translations', 'gallery.translations', 'days.translations', 'days.media.translations', 'stops.translations']);
         $translation = $tour->translation($locale);
-        $alternate = $locale === Locale::English ? Locale::Vietnamese : Locale::English;
+        $alternate = $locale->alternate();
         $alternateTranslation = $tour->translation($alternate);
 
         return response()->view('site.tour-detail', [

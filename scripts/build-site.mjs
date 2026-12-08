@@ -42,14 +42,15 @@ for (const page of await readdir(preview, { recursive: true })) {
       .replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="{{ $pageDescription }}">')
       .replaceAll(`href="${alternatePath}" lang="${alternate}" hreflang="${alternate}"`, `href="{{ $alternateUrl }}" lang="${alternate}" hreflang="${alternate}"`)
       .replace(`hreflang="${alternate}" href="${alternatePath}"`, `hreflang="${alternate}" href="{{ $alternateUrl }}"`)
-      .replace(/<main id="content">[\s\S]*?<\/main>/, '<main id="content">@yield("tour-content")</main>')
+      .replace(/<main id="content" tabindex="-1">[\s\S]*?<\/main>/, '<main id="content" tabindex="-1">@yield("tour-content")</main>')
       .replaceAll(' aria-current="page"', ' data-current-section');
     await mkdir(join(views, lang), { recursive: true });
     await writeFile(join(views, lang, 'tour-shell.blade.php'), shell);
   }
   if (page === 'en/contact/index.html' || page === 'vi/lien-he/index.html') {
     if (!html.includes('id="design-form"')) throw new Error(`Contact template changed: ${page}`);
-    html = html.replace(`<p>${copy[lang].preview}</p>`, '')
+    html = html.replace(/data-language-switch href="[^"]*"/, 'data-language-switch href="{{ $alternateContactUrl }}"')
+      .replace(`<p>${copy[lang].preview}</p>`, '')
       .replace(/<form\b[^>]*id="design-form"[\s\S]*?<\/form>/, "@include('site.inquiry')");
   }
 

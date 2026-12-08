@@ -45,6 +45,39 @@ class SiteFlowTest extends TestCase
             ->assertDontSee('I’m interested in this route:');
     }
 
+    public function test_localized_shell_links_to_matching_pages_and_preserves_contact_context(): void
+    {
+        foreach ([
+            'en/motorbike-rental/crf300l' => 'vi/thue-xe/crf300l',
+            'en/blog/planning-a-buon-ma-thuot-ride' => 'vi/blog/chuan-bi-chuyen-di-buon-ma-thuot',
+            'en/riding-lessons' => 'vi/day-lai-xe',
+            'en/about' => 'vi/gioi-thieu',
+        ] as $english => $vietnamese) {
+            $this->get('/'.$english)->assertOk()->assertSee('<html lang="en">', false)
+                ->assertSee('data-language-switch href="/'.$vietnamese.'/"', false)
+                ->assertSee('href="#content"', false)
+                ->assertSee('<main id="content" tabindex="-1">', false);
+            $this->get('/'.$vietnamese)->assertOk()->assertSee('<html lang="vi">', false)
+                ->assertSee('data-language-switch href="/'.$english.'/"', false);
+        }
+
+        $this->get('/en/contact/?service=tours&tour=da-lat')->assertOk()
+            ->assertSee('data-language-switch href="/vi/lien-he?service=tours&amp;tour=da-lat"', false)
+            ->assertSee('hreflang="vi" href="/vi/lien-he/"', false);
+        $this->get('/vi/lien-he/?service=tours&tour=da-lat')->assertOk()
+            ->assertSee('Buôn Ma Thuột đi Đà Lạt')
+            ->assertSee('data-language-switch href="/en/contact?service=tours&amp;tour=da-lat"', false);
+        $this->get('/vi/lien-he/?service[]=hire&tour[]=da-lat')->assertOk()
+            ->assertSee('data-language-switch href="/en/contact"', false);
+    }
+
+    public function test_vietnamese_form_validates_in_its_route_language(): void
+    {
+        $this->from('/vi/lien-he')->post('/vi/inquiries', [])->assertRedirect('/vi/lien-he')
+            ->assertSessionHasErrors(['email' => 'Vui lòng nhập Email.']);
+        $this->assertSame('en', app()->getLocale());
+    }
+
     public function test_sample_tour_uses_owner_branding_and_bilingual_itinerary(): void
     {
         $this->get('/en/tours/buon-ma-thuot-to-da-lat')->assertOk()

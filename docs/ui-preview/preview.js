@@ -20,6 +20,21 @@ if (filters) {
   filters.hidden = false;
 }
 
+const mobileMenu = document.querySelector('details.mobile');
+if (mobileMenu) {
+  const summary = mobileMenu.querySelector('summary');
+  mobileMenu.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && mobileMenu.open) {
+      event.preventDefault();
+      mobileMenu.open = false;
+      summary.focus();
+    }
+  });
+  mobileMenu.addEventListener('focusout', event => {
+    if (event.relatedTarget && !mobileMenu.contains(event.relatedTarget)) mobileMenu.open = false;
+  });
+}
+
 const form = document.querySelector('#design-form');
 if (form) {
   form.addEventListener('submit', event => {

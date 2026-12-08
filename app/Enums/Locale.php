@@ -12,4 +12,14 @@ enum Locale: string
     {
         return array_column(self::cases(), 'value');
     }
+
+    public function alternate(): self
+    {
+        return $this === self::English ? self::Vietnamese : self::English;
+    }
+
+    public function contactPage(): string
+    {
+        return $this === self::English ? 'contact' : 'lien-he';
+    }
 }

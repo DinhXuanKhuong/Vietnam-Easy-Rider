@@ -88,7 +88,11 @@ class PublishedTourCatalogTest extends TestCase
             ->assertSee('tour-id='.$tour->id)->assertDontSee('<iframe', false);
         $this->assertStringNotContainsString('href="'.$vi.'"', $detail->getContent());
         $this->get('/vi/lien-he/?service=tours&tour-id='.$tour->id)->assertOk()
-            ->assertSee('Vòng quanh rừng')->assertSee('name="tour_id" value="'.$tour->id.'"', false);
+            ->assertSee('Vòng quanh rừng')->assertSee('name="tour_id" value="'.$tour->id.'"', false)
+            ->assertSee('data-language-switch href="/en/contact?service=tours&amp;tour-id='.$tour->id.'"', false);
+        $this->get('/en/contact?service=tours&tour-slug='.$tour->translation(Locale::English)->slug)->assertOk()
+            ->assertSee('Forest Circuit')
+            ->assertSee('data-language-switch href="/vi/lien-he?service=tours&amp;tour-id='.$tour->id.'"', false);
     }
 
     private function ride(string $english, string $vietnamese, array $attributes = []): Tour
