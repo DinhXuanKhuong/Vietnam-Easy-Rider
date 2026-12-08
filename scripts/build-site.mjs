@@ -1,0 +1,47 @@
+import '../docs/ui-preview/build.mjs';
+import { copy } from '../docs/ui-preview/content.mjs';
+import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const preview = join(root, 'docs/ui-preview/dist');
+const views = join(root, 'resources/views/site/generated');
+const assets = join(root, 'public/site-preview');
+
+await Promise.all([rm(views, { recursive: true, force: true }), rm(assets, { recursive: true, force: true })]);
+await mkdir(assets, { recursive: true });
+await Promise.all([
+  cp(join(preview, 'media'), join(assets, 'media'), { recursive: true }),
+  cp(join(preview, 'preview.js'), join(assets, 'preview.js')),
+]);
+
+const css = await readFile(join(preview, 'style.css'), 'utf8');
+await writeFile(join(assets, 'style.css'), css + `
+.form .consent { display: flex; gap: .65rem; align-items: center; min-height: 44px }
+.form .consent input { min-height: 24px; width: 24px; flex: none }
+.form .field-error { color: var(--terracotta); margin: 0 }
+`);
+
+const localAssetUrls = html => html
+  .replaceAll('"/media/', '"/site-preview/media/')
+  .replaceAll('"/style.css"', '"/site-preview/style.css"')
+  .replaceAll('"/preview.js"', '"/site-preview/preview.js"');
+
+for (const page of await readdir(preview, { recursive: true })) {
+  if (!page.endsWith('index.html') || page === 'index.html') continue;
+
+  const lang = page.split('/')[0];
+  let html = localAssetUrls(await readFile(join(preview, page), 'utf8'));
+  if (page === 'en/contact/index.html' || page === 'vi/lien-he/index.html') {
+    if (!html.includes('id="design-form"')) throw new Error(`Contact template changed: ${page}`);
+    html = html.replace(`<p>${copy[lang].preview}</p>`, '')
+      .replace(/<form\b[^>]*id="design-form"[\s\S]*?<\/form>/, "@include('site.inquiry')");
+  }
+
+  const target = join(views, page.replace(/\.html$/, '.blade.php'));
+  await mkdir(dirname(target), { recursive: true });
+  await writeFile(target, html);
+}
+
+await writeFile(join(views, 'credits.blade.php'), localAssetUrls(await readFile(join(preview, 'credits.html'), 'utf8')));
