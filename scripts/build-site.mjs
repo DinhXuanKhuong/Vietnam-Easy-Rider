@@ -35,7 +35,17 @@ for (const page of await readdir(preview, { recursive: true })) {
   const lang = page.split('/')[0];
   let html = localAssetUrls(await readFile(join(preview, page), 'utf8'));
   if (page === 'en/tours/index.html' || page === 'vi/tour/index.html') {
-    html = html.replace('</main>', "@include('site.published-tours')</main>");
+    const alternate = lang === 'en' ? 'vi' : 'en';
+    const alternatePath = lang === 'en' ? '/vi/tour/' : '/en/tours/';
+    const shell = html
+      .replace(/<title>.*?<\/title>/, '<title>{{ $pageTitle }} | Vietnam Easy Rider</title>')
+      .replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="{{ $pageDescription }}">')
+      .replaceAll(`href="${alternatePath}" lang="${alternate}" hreflang="${alternate}"`, `href="{{ $alternateUrl }}" lang="${alternate}" hreflang="${alternate}"`)
+      .replace(`hreflang="${alternate}" href="${alternatePath}"`, `hreflang="${alternate}" href="{{ $alternateUrl }}"`)
+      .replace(/<main id="content">[\s\S]*?<\/main>/, '<main id="content">@yield("tour-content")</main>')
+      .replaceAll(' aria-current="page"', ' data-current-section');
+    await mkdir(join(views, lang), { recursive: true });
+    await writeFile(join(views, lang, 'tour-shell.blade.php'), shell);
   }
   if (page === 'en/contact/index.html' || page === 'vi/lien-he/index.html') {
     if (!html.includes('id="design-form"')) throw new Error(`Contact template changed: ${page}`);

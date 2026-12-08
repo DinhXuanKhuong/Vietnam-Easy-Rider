@@ -9,6 +9,9 @@
     @endif
     @csrf
     <input type="hidden" name="request_id" value="{{ old('request_id', (string) \Illuminate\Support\Str::uuid()) }}">
+    @if ($catalogTourId ?? null)
+        <input type="hidden" name="tour_id" value="{{ $catalogTourId }}">
+    @endif
     <fieldset>
         <label>
             {{ __('inquiry.attributes.service') }}

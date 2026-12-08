@@ -45,4 +45,17 @@ class TourStop extends Model
     {
         return $this->hasMany(TourStopTranslation::class);
     }
+
+    public function mapUrl(): ?string
+    {
+        $latitude = $this->latitude;
+        $longitude = $this->longitude;
+        if (! is_numeric($latitude) || ! is_numeric($longitude) || abs((float) $latitude) > 90 || abs((float) $longitude) > 180) {
+            return null;
+        }
+
+        return 'https://www.google.com/maps/search/?'.http_build_query([
+            'api' => 1, 'query' => $latitude.','.$longitude,
+        ], encoding_type: PHP_QUERY_RFC3986);
+    }
 }
