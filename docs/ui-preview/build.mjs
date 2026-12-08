@@ -1,26 +1,19 @@
-import { access, mkdir, writeFile, copyFile, cp } from 'node:fs/promises';
+import { mkdir, rm, writeFile, copyFile, cp } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { copy, tours, bikes } from './content.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const dist = join(root, 'dist');
-const availablePhoto = async name => {
-  try {
-    await access(join(root, 'media', name + '.webp'));
-    return '/media/' + name + '.webp';
-  } catch (error) {
-    if (error.code !== 'ENOENT') throw error;
-    return null;
-  }
-};
+const media = name => '/media/' + name + '.webp';
 const images = {
-  home: ['/media/ma-pi-leng.webp'],
-  tours: [await availablePhoto('da-lat'), '/media/mountain-road.webp', await availablePhoto('hai-van')],
-  hire: [await availablePhoto('honda-xr150l'), await availablePhoto('honda-wave')],
-  article: ['/media/mountain-road.webp'],
-  about: ['/media/mountain-road.webp'],
-  lessons: ['/media/ma-pi-leng.webp'],
+  home: media('ride-overlook'),
+  mobileHome: media('ride-overlook-mobile'),
+  tours: [media('da-lat-fields'), media('mountain-road'), media('hue-imperial-gate')],
+  hire: [media('honda-crf300l'), media('honda-air-blade')],
+  article: media('mountain-road'),
+  about: media('riders-at-overlook'),
+  lessons: media('scooter-on-road'),
 };
 const routes = {
   home: ['', ''], tours: ['tours', 'tour'], hire: ['motorbike-rental','thue-xe'],
@@ -44,26 +37,26 @@ async function generate(lang) {
   const photo = (url, alt = '', eager = false) => `<img src="${esc(url)}" alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" referrerpolicy="no-referrer">`;
   const heading = (title, subtitle) => `<header class="section-intro"><h1>${esc(title)}</h1><p>${esc(subtitle)}</p></header>`;
   const navKeys = ['tours','hire','lessons','journal','about','contact'];
-  const photoCard = (key, title, summary, url, action, label = '') => `<article class="card" data-card="${key}">${url ? `<div class="photo">${photo(url)}</div>` : ''}<div class="card-body"><h2>${link(key, title)}</h2>${label ? `<p class="meta">${esc(label)}</p>` : ''}<p>${esc(summary)}</p>${link(key, action, 'text-link')}</div></article>`;
+  const photoCard = (key, title, summary, url, action, label = '') => `<article class="card${bikes.some(bike => bike.id === key) ? ' rental-card' : ''}" data-card="${key}">${url ? `<div class="photo">${photo(url)}</div>` : ''}<div class="card-body"><h2>${link(key, title)}</h2>${label ? `<p class="meta">${esc(label)}</p>` : ''}<p>${esc(summary)}</p>${link(key, action, 'text-link')}</div></article>`;
   const tourCards = tours.map((tour, i) => photoCard(tour.id, tour.name[index], tour.summary[index], images.tours[i], t.details, `${tour.region[index]}, ${tour.days} ${tour.days === 1 ? t.singleDay : t.days}`)).join('');
   const services = ['tours','hire','lessons'].map(key => link(key, t[key])).join('');
   const contactLink = (key, label) => `<a class="button" href="${local('contact')}?service=${key}">${esc(label)}</a>`;
   const content = {
     home: [t.home, t.intro, `
       <section class="hero">
-        ${photo(images.home[0], t.heroAlt, true)}
+        <picture><source media="(max-width: 38rem)" srcset="${images.mobileHome}">${photo(images.home, t.heroAlt, true)}</picture>
         <div class="hero-inner wrap"><div class="hero-copy"><h1>${esc(t.headline)}</h1><p>${esc(t.intro)}</p>${link('tours', t.explore, 'button')}</div></div>
       </section>
       <section class="wrap section"><div class="section-heading"><h2>${esc(t.featured)}</h2>${link('tours', t.allTours, 'text-link')}</div><div class="cards">${tourCards}</div></section>
       <section class="service-band"><div class="wrap section"><h2>${esc(t.services)}</h2><div class="service-list">${services}</div></div></section>
-      <section class="wrap section split"><div class="photo feature-photo">${photo(images.about[0])}</div><div><h2>${esc(t.aboutTitle)}</h2><p>${esc(t.aboutIntro)}</p>${link('about',t.about,'text-link')}</div></section>
+      <section class="wrap section split"><div class="photo feature-photo">${photo(images.about)}</div><div><h2>${esc(t.aboutTitle)}</h2><p>${esc(t.aboutIntro)}</p>${link('about',t.about,'text-link')}</div></section>
     `],
     tours: [t.tourTitle, t.tourIntro, `<section class="wrap section">${heading(t.tourTitle,t.tourIntro)}<div class="filters" data-filters hidden><label for="region">${esc(t.filter)}</label><select id="region"><option value="">${esc(t.any)}</option>${tours.map(tour => `<option value="${tour.id}">${esc(tour.region[index])}</option>`).join('')}</select><output id="tour-count" data-label="${esc(t.matches)}" aria-live="polite"></output></div><div class="cards" id="tour-results">${tourCards}</div></section>`],
     hire: [t.hireTitle, t.hireIntro, `<section class="wrap section">${heading(t.hireTitle,t.hireIntro)}<div class="cards">${bikes.map((bike,i)=>photoCard(bike.id,bike.name,bike.summary[index],images.hire[i],t.hireLink)).join('')}</div><section class="note"><h2>${esc(t.rentalNotes)}</h2><p>${esc(t.rentalText)}</p></section></section>`],
-    lessons: [t.lessonTitle,t.lessonIntro,`<section class="wrap section split"><div>${heading(t.lessonTitle,t.lessonIntro)}<ul class="rule-list">${t.lessonList.map(item=>`<li>${esc(item)}</li>`).join('')}</ul>${contactLink('lessons', t.contact)}</div><div class="photo feature-photo">${photo(images.lessons[0],'',true)}</div></section>`],
-    journal: [t.journalTitle,t.journalIntro,`<section class="wrap section">${heading(t.journalTitle,t.journalIntro)}<div class="cards journal-cards">${photoCard('article',t.article,t.articleIntro,images.article[0],t.read)}</div></section>`],
-    article: [t.article,t.articleIntro,`<article class="wrap section article"><p>${link('journal', '← ' + t.journal,'text-link')}</p>${heading(t.article,t.articleIntro)}<div class="photo wide-photo">${photo(images.article[0],'',true)}</div>${t.sections.map(([title,body])=>`<section><h2>${esc(title)}</h2><p>${esc(body)}</p></section>`).join('')}<p>${link('tours',t.explore,'text-link')}</p></article>`],
-    about: [t.aboutTitle,t.aboutIntro,`<section class="wrap section split"><div>${heading(t.aboutTitle,t.aboutIntro)}<p>${esc(t.aboutMore)}</p>${link('tours',t.explore,'button')}</div><div class="photo feature-photo">${photo(images.about[0],'',true)}</div></section>`],
+    lessons: [t.lessonTitle,t.lessonIntro,`<section class="wrap section split"><div>${heading(t.lessonTitle,t.lessonIntro)}<ul class="rule-list">${t.lessonList.map(item=>`<li>${esc(item)}</li>`).join('')}</ul>${contactLink('lessons', t.contact)}</div><div class="photo feature-photo">${photo(images.lessons,'',true)}</div></section>`],
+    journal: [t.journalTitle,t.journalIntro,`<section class="wrap section">${heading(t.journalTitle,t.journalIntro)}<div class="cards journal-cards">${photoCard('article',t.article,t.articleIntro,images.article,t.read)}</div></section>`],
+    article: [t.article,t.articleIntro,`<article class="wrap section article"><p>${link('journal', '← ' + t.journal,'text-link')}</p>${heading(t.article,t.articleIntro)}<div class="photo wide-photo">${photo(images.article,'',true)}</div>${t.sections.map(([title,body])=>`<section><h2>${esc(title)}</h2><p>${esc(body)}</p></section>`).join('')}<p>${link('tours',t.explore,'text-link')}</p></article>`],
+    about: [t.aboutTitle,t.aboutIntro,`<section class="wrap section split"><div>${heading(t.aboutTitle,t.aboutIntro)}<p>${esc(t.aboutMore)}</p>${link('tours',t.explore,'button')}</div><div class="photo feature-photo">${photo(images.about,'',true)}</div></section>`],
     contact: [t.contactTitle,t.contactIntro,`<section class="wrap section split contact"><div>${heading(t.contactTitle,t.contactIntro)}<p>${esc(t.preview)}</p></div><form id="design-form" role="form" class="form" data-success="${esc(t.formValid)}"><fieldset disabled><label>${esc(t.service)}<select name="service"><option value="tours">${esc(t.tours)}</option><option value="hire">${esc(t.hire)}</option><option value="lessons">${esc(t.lessons)}</option></select></label><label>${esc(t.name)}<input autocomplete="name" required maxlength="120"></label><label>${esc(t.email)}<input type="email" autocomplete="email" required maxlength="254"></label><label>${esc(t.message)}<textarea rows="5" required maxlength="1200"></textarea></label><button class="button" type="submit">${esc(t.request)}</button></fieldset><p id="form-status" aria-live="polite"></p></form></section>`],
   };
   for (const [i,tour] of tours.entries()) {
@@ -71,7 +64,7 @@ async function generate(lang) {
     content[tour.id] = [tour.name[index], tour.summary[index], `<section class="wrap section"><p>${link('tours','← ' + t.tours,'text-link')}</p>${heading(tour.name[index],tour.summary[index])}${images.tours[i] ? `<div class="photo wide-photo">${photo(images.tours[i],'',true)}</div>` : ''}<div class="layout-detail"><section><h2>${esc(t.itinerary)}</h2><ol class="itinerary">${stops.map((stop,i)=>`<li><span class="meta">${esc(t.day)} ${i+1}</span><span>${esc(stop)}</span></li>`).join('')}</ol></section><aside class="note"><h2>${esc(t.route)}</h2><p>${stops.map(esc).join(' → ')}</p>${contactLink('tours',t.inquire)}</aside></div></section>`];
   }
   for (const [i,bike] of bikes.entries()) {
-    content[bike.id] = [bike.name,bike.summary[index],`<section class="wrap section"><p>${link('hire','← ' + t.hire,'text-link')}</p><div class="${images.hire[i] ? 'split' : 'article'}">${images.hire[i] ? `<div class="photo feature-photo">${photo(images.hire[i],'',true)}</div>` : ''}<div>${heading(bike.name,bike.summary[index])}<h2>${esc(t.rentalNotes)}</h2><p>${esc(t.rentalText)}</p>${contactLink('hire',t.hireCTA)}</div></div></section>`];
+    content[bike.id] = [bike.name,bike.summary[index],`<section class="wrap section"><p>${link('hire','← ' + t.hire,'text-link')}</p><div class="${images.hire[i] ? 'split' : 'article'}">${images.hire[i] ? `<div class="photo feature-photo bike-photo">${photo(images.hire[i],'',true)}</div>` : ''}<div>${heading(bike.name,bike.summary[index])}<h2>${esc(t.rentalNotes)}</h2><p>${esc(t.rentalText)}</p>${contactLink('hire',t.hireCTA)}</div></div></section>`];
   }
 
   const photoCredits = '<a href="/credits.html">' + esc(t.credits) + '</a>';
@@ -89,6 +82,7 @@ async function generate(lang) {
   }
 }
 
+await rm(dist, {recursive:true, force:true});
 await mkdir(dist, {recursive:true});
 await Promise.all(['en','vi'].map(generate));
 await cp(join(root, 'media'),join(dist,'media'),{recursive:true});

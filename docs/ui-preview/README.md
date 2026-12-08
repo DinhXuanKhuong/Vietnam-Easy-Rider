@@ -13,9 +13,9 @@ Mở `http://127.0.0.1:4173/vi/` hoặc `/en/`. Menu, lọc tour theo vùng, đ�
 
 - Giữ xanh rừng, nền ngà, đất nung, Lora và Be Vietnam Pro từ Stitch. CTA dùng đất nung đậm hơn để chữ trắng dễ đọc.
 - Dùng bố cục biên tập ảnh lớn, đường kẻ mảnh theo lịch trình, điều hướng rõ ở mobile và cùng một bộ thành phần cho hai locale.
-- Thay liên kết Stitch không còn trả tệp ảnh bằng ảnh minh họa Wikimedia đã ghi công trong `credits.html`. Chờ ảnh xe và ảnh đội ngũ thật trước khi đưa vào site chính thức.
+- Dùng ảnh do Owner cung cấp cho trang đầu, Đà Lạt, Huế, đoàn xe, dạy lái và mẫu xe. Giữ riêng ảnh Mã Pí Lèng có vị trí được ghi nguồn. WebP tạo từ ảnh đã chọn và bỏ metadata.
 - Astryx cung cấp tài liệu tham chiếu về shell và mobile nav. Hallmark và 21st dùng để rà UI. Cách dùng nét mảnh từ Hairline được áp dụng ở lịch trình. Áp dụng bộ rà copy, spacing và hierarchy của [Unslop, Damir Sokolovsky](https://github.com/heydamir/unslop). Bản duyệt chạy bằng HTML, CSS và JavaScript thuần.
 
 ## Đầu vào còn cần xác nhận
 
-Logo và ảnh có quyền sử dụng, danh mục tour và xe thật, giá, thông tin liên hệ, điều khoản, chính sách riêng tư, bản dịch, ngôn ngữ mặc định và quyền biên tập. URL gốc đi tới tiếng Anh trong bản duyệt để đối chiếu với đề xuất v2.0. Các luồng production được đưa vào Blade và nối với dữ liệu thật theo roadmap.
+Logo, danh mục và tồn kho xe, giá, thông tin liên hệ, điều khoản, chính sách riêng tư và quyền biên tập. Owner đã chọn tiếng Anh làm mặc định. URL gốc đi tới tiếng Anh. Các luồng production được đưa vào Blade và nối với dữ liệu thật theo roadmap.

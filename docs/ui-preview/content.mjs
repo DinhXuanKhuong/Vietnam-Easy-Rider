@@ -2,7 +2,7 @@ export const copy = {
   en: {
     home: 'Home', tours: 'Tours', hire: 'Motorbike rental', lessons: 'Riding lessons', journal: 'Journal', about: 'About', contact: 'Contact',
     headline: 'Ride beyond the ordinary.', intro: 'Guided motorcycle journeys, rentals and riding lessons across Vietnam.', explore: 'Explore tours',
-    heroAlt: 'A mountain road winding through the Vietnamese landscape', skip: 'Skip to content', menu: 'Menu', language: 'Language',
+    heroAlt: 'A motorbike overlooking a green valley beneath a blue sky', skip: 'Skip to content', menu: 'Menu', language: 'Language',
     featured: 'Featured motorcycle tours', allTours: 'View all tours', services: 'Three ways to ride Vietnam', discover: 'Explore', inquire: 'Ask about this ride',
     details: 'View itinerary', sample: 'Design preview. Routes, motorcycles and images illustrate the layout.',
     tourTitle: 'Guided motorcycle tours', tourIntro: 'Browse example routes through the Central Highlands, northern mountains and central coast.',
@@ -25,7 +25,7 @@ export const copy = {
   vi: {
     home: 'Trang chủ', tours: 'Tour', hire: 'Thuê xe máy', lessons: 'Dạy lái xe', journal: 'Cẩm nang', about: 'Giới thiệu', contact: 'Liên hệ',
     headline: 'Theo những cung đường khác.', intro: 'Tour xe máy có hướng dẫn, thuê xe và học lái xe tại Việt Nam.', explore: 'Khám phá tour',
-    heroAlt: 'Cung đường uốn lượn qua núi ở Việt Nam', skip: 'Đến nội dung', menu: 'Menu', language: 'Ngôn ngữ',
+    heroAlt: 'Xe máy trên điểm dừng nhìn xuống thung lũng xanh', skip: 'Đến nội dung', menu: 'Menu', language: 'Ngôn ngữ',
     featured: 'Tour xe máy nổi bật', allTours: 'Xem tất cả tour', services: 'Ba cách khám phá Việt Nam bằng xe máy', discover: 'Khám phá', inquire: 'Hỏi về tour này',
     details: 'Xem lịch trình', sample: 'Bản xem trước thiết kế. Tuyến đường, mẫu xe và hình ảnh dùng để minh họa.',
     tourTitle: 'Tour xe máy có hướng dẫn', tourIntro: 'Khám phá các tuyến minh họa qua Tây Nguyên, vùng núi phía Bắc và duyên hải miền Trung.',
@@ -54,6 +54,6 @@ export const tours = [
 ];
 
 export const bikes = [
-  {id:'xr150l', name:'Honda XR150L', summary:['Upright riding position for mixed paved and rural roads.','Tư thế lái thẳng, phù hợp với đường nhựa và đường nông thôn.']},
-  {id:'wave', name:'Honda Wave', summary:['A compact step-through for towns and paved routes.','Xe số nhỏ gọn để đi trong thị trấn và trên đường trải nhựa.']},
+  {id:'crf300l', name:'Honda CRF300L', summary:['Upright riding position for mixed paved and rural roads.','Tư thế lái thẳng, phù hợp với đường nhựa và đường nông thôn.']},
+  {id:'air-blade', name:'Honda Air Blade', summary:['An automatic scooter for towns and paved routes.','Xe tay ga phù hợp để đi trong thị trấn và trên đường trải nhựa.']},
 ];
