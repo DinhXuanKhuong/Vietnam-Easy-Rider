@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Enums\Locale;
+use App\Models\RentalTranslation;
 use App\Models\TourCategoryTranslation;
 use App\Models\TourTranslation;
+use App\Services\PublicRentals;
 use App\Services\PublicTours;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\View;
@@ -12,10 +14,18 @@ use Symfony\Component\HttpFoundation\Response;
 
 class SiteController
 {
-    public function __invoke(Request $request, TourPageController $tourPage, PublicTours $tours, string $locale, ?string $page = null): Response
-    {
+    public function __invoke(
+        Request $request,
+        TourPageController $tourPage,
+        PublicTours $tours,
+        RentalPageController $rentalPage,
+        PublicRentals $rentals,
+        string $locale,
+        ?string $page = null,
+    ): Response {
         $language = Locale::from($locale);
         $section = PublicTours::section($language);
+        $rentalSection = PublicRentals::section($language);
         $segments = explode('/', $page ?? '');
         if ($page === $section) {
             $catalog = $this->catalog($request, $language, $tours);
@@ -30,6 +40,18 @@ class SiteController
             $managed = $tourPage->show($language, $segments[1]);
             if ($managed) {
                 return $managed;
+            }
+        }
+        if ($page === $rentalSection) {
+            $rentalCatalog = $this->rentalCatalog($language, $rentals);
+            if ($rentalCatalog) {
+                return $rentalCatalog;
+            }
+        }
+        if (count($segments) === 2 && $segments[0] === $rentalSection) {
+            $managedRental = $rentalPage->show($language, $segments[1]);
+            if ($managedRental) {
+                return $managedRental;
             }
         }
 
@@ -66,10 +88,24 @@ class SiteController
             $tour = $published->where('slug', $slug)->first(['tour_id', 'title']);
         }
 
+        $publishedRentals = RentalTranslation::query()->where('locale', $locale)->whereHas('rental', fn ($query) => $query->published());
+        $rental = null;
+        $rentalId = $request->query('rental-id');
+        if (is_string($rentalId) && filter_var($rentalId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])) {
+            $rental = (clone $publishedRentals)->where('rental_id', (int) $rentalId)->first(['rental_id', 'title']);
+        }
+        $rentalSlug = $request->query('rental-slug');
+        if (! $rental && is_string($rentalSlug) && strlen($rentalSlug) <= 160) {
+            $rental = $publishedRentals->where('slug', $rentalSlug)->first(['rental_id', 'title']);
+        }
+
         $title = $tour?->title;
+        $rentalTitle = $rental?->title;
         $legacy = $request->query('tour');
         if ($tour) {
             $contextQuery['tour-id'] = $tour->tour_id;
+        } elseif ($rental) {
+            $contextQuery['rental-id'] = $rental->rental_id;
         } elseif (is_string($legacy)) {
             $titles = json_decode(file_get_contents(resource_path('views/site/generated/tour-titles.json')), true, flags: JSON_THROW_ON_ERROR);
             $title = $titles[$legacy][$locale] ?? null;
@@ -81,12 +117,31 @@ class SiteController
         return [
             'tourTitle' => $title,
             'catalogTourId' => $tour?->tour_id,
+            'rentalTitle' => $rentalTitle,
+            'catalogRentalId' => $rental?->rental_id,
             'alternateContactUrl' => route('site.page', [
                 'locale' => $alternate->value,
                 'page' => $alternate->contactPage(),
                 ...$contextQuery,
             ], absolute: false),
         ];
+    }
+
+    private function rentalCatalog(Locale $language, PublicRentals $rentals): ?Response
+    {
+        $results = $rentals->catalog($language);
+        if ($results->total() === 0) {
+            return null;
+        }
+        $alternate = $language->alternate();
+
+        return response()->view('site.rental-catalog', [
+            'language' => $language,
+            'pageTitle' => __('rentals.title'),
+            'pageDescription' => __('rentals.intro'),
+            'alternateUrl' => PublicRentals::indexUrl($alternate),
+            'results' => $results->withPath(PublicRentals::indexUrl($language)),
+        ])->header('X-Robots-Tag', 'noindex, nofollow');
     }
 
     private function catalog(Request $request, Locale $language, PublicTours $tours, ?TourCategoryTranslation $category = null): ?Response

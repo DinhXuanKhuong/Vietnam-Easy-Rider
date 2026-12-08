@@ -43,13 +43,25 @@ class Media extends Model
         return $this->hasMany(TourDay::class);
     }
 
+    public function rentals(): BelongsToMany
+    {
+        return $this->belongsToMany(Rental::class, 'rental_media');
+    }
+
+    public function coveredRentals(): HasMany
+    {
+        return $this->hasMany(Rental::class, 'cover_media_id');
+    }
+
     #[Scope]
     protected function publiclyAvailable(Builder $query): void
     {
         $query->where(function (Builder $query): void {
             $query->whereHas('coveredTours', fn (Builder $tour) => $tour->published())
                 ->orWhereHas('tours', fn (Builder $tour) => $tour->published())
-                ->orWhereHas('itineraryDays.tour', fn (Builder $tour) => $tour->published());
+                ->orWhereHas('itineraryDays.tour', fn (Builder $tour) => $tour->published())
+                ->orWhereHas('coveredRentals', fn (Builder $rental) => $rental->published())
+                ->orWhereHas('rentals', fn (Builder $rental) => $rental->published());
         });
     }
 }
