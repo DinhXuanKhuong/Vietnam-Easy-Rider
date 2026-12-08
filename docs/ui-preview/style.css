@@ -113,6 +113,7 @@ select, input, textarea { min-width: 0; color: var(--ink); background: var(--pap
   .mobile { display: block; flex: none }
   .mobile summary { cursor: pointer; min-height: 44px; align-content: center; font-weight: 600; font-size: .85rem }
   .mobile nav { position: absolute; inset: 100% 0 auto; background: var(--paper); border-block: 1px solid var(--sand); display: grid; padding: .7rem 1.25rem }
+  .mobile:not([open]) nav { display: none }
   .mobile nav a { padding-inline: .5rem }
   .language { margin-inline-start: auto }
   .cards:not(.journal-cards) { grid-template-columns: repeat(2,minmax(0,1fr)) }
@@ -150,3 +151,13 @@ select, input, textarea { min-width: 0; color: var(--ink); background: var(--pap
 @media (max-width: 48rem) {
   .footer { grid-template-columns: minmax(0, 1fr) }
 }
+
+.brand-logo { width: clamp(6.5rem, 13vw, 10rem); height: auto; object-fit: contain }
+footer .brand-logo { filter: invert(1) }
+.tour-highlights { margin-top: 1.65rem }
+.tour-highlights .rule-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .65rem 1.4rem; margin: .65rem 0 0 }
+.tour-highlights .rule-list li { border-top: 1px solid var(--sand) }
+.tour-booking { margin-block: 1.15rem }
+.tour-booking h3 { font-size: 1.1rem; margin-bottom: .4rem }
+.tour-booking .rule-list { margin-bottom: 1rem }
+.tour-booking p + p { margin-top: .5rem }
