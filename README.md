@@ -43,7 +43,9 @@ php artisan serve --no-reload --host=127.0.0.1 --port=4182
 
 Owner phải đăng ký ứng dụng xác thực ở lần đăng nhập đầu và lưu mã khôi phục ở nơi riêng tư. Lệnh `php artisan site:create-admin --role=editor` tạo tài khoản Editor có quyền vào admin. Inquiries chỉ dành cho Owner. Migration chuyển các tài khoản admin hiện có thành Owner. Sau khi cập nhật môi trường thử, kết thúc phiên admin cũ và đăng nhập lại để kiểm tra thiết lập MFA. Luồng đặt lại mật khẩu dùng mailer của môi trường và token có hạn 30 phút. Dùng mailer thử khi kiểm tra cục bộ.
 
-Thư viện ở `/admin/media` nhận JPEG, PNG và WebP tối đa 8 MB, 12 megapixel. PHP cần GD có WebP. Các bản WebP được lưu ở `storage/app/private/media` và thư mục này cần đi cùng cơ sở dữ liệu khi sao lưu. Owner và Editor xem ảnh nháp qua admin. Ảnh cover hoặc gallery có URL công khai khi được gắn với ít nhất một tour đã xuất bản.
+Thư viện ở `/admin/media` nhận JPEG, PNG và WebP tối đa 8 MB, 12 megapixel. PHP cần GD có WebP. Các bản WebP được lưu ở `storage/app/private/media` và thư mục này cần đi cùng cơ sở dữ liệu khi sao lưu. Owner và Editor xem ảnh nháp qua admin. Ảnh cover, gallery hoặc ảnh lịch trình có URL công khai khi được gắn với ít nhất một tour đã xuất bản.
+
+Trong `/admin/tours`, Owner và Editor có thể nhập và nhân bản bản nháp. Nếu chưa có vùng hoặc danh mục, tạo mục mới cạnh ô chọn tương ứng. Tải ảnh trước vào Media library, sau đó chọn ảnh bằng alt text hoặc Image ID. Để thay đổi thứ tự ngày, điểm dừng hoặc ảnh gallery, dùng nút lên/xuống hoặc kéo thả. Owner có thể xóa bản nháp. Luồng duyệt và xuất bản tour thuộc issue #15.
 
 ```bash
 composer check-platform-reqs

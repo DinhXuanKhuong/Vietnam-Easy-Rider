@@ -38,12 +38,18 @@ class Media extends Model
         return $this->hasMany(Tour::class, 'cover_media_id');
     }
 
+    public function itineraryDays(): HasMany
+    {
+        return $this->hasMany(TourDay::class);
+    }
+
     #[Scope]
     protected function publiclyAvailable(Builder $query): void
     {
         $query->where(function (Builder $query): void {
             $query->whereHas('coveredTours', fn (Builder $tour) => $tour->published())
-                ->orWhereHas('tours', fn (Builder $tour) => $tour->published());
+                ->orWhereHas('tours', fn (Builder $tour) => $tour->published())
+                ->orWhereHas('itineraryDays.tour', fn (Builder $tour) => $tour->published());
         });
     }
 }

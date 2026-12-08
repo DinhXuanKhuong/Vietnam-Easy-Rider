@@ -53,6 +53,7 @@ class MediaResource extends Resource
                         'size' => min(array_keys($record->variants)),
                     ])),
                 TextColumn::make('translations.alt_text')->label('Alt text'),
+                TextColumn::make('public_id')->label('Image ID')->copyable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('created_at')->dateTime(),
             ])
             ->recordActions([EditAction::make()]);
