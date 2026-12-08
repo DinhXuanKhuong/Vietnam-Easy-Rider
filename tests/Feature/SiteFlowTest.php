@@ -15,13 +15,33 @@ class SiteFlowTest extends TestCase
     public function test_english_is_default_and_both_languages_render(): void
     {
         $this->get('/')->assertRedirect('/en/');
-        $this->get('/en/')->assertOk()->assertSee('Ride beyond the ordinary.')
+        $this->get('/en/')->assertOk()->assertSee('Motorbike tours from Buon Ma Thuot.')
             ->assertSee('/site-preview/media/ride-overlook.webp')
             ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
-        $this->get('/vi/')->assertOk()->assertSee('Theo những cung đường khác.');
-        $this->get('/en/tours/da-lat-to-hoi-an/')->assertOk()->assertSee('/vi/tour/da-lat-den-hoi-an/');
+        $this->get('/vi/')->assertOk()->assertSee('Tour xe máy từ Buôn Ma Thuột.');
+        $this->get('/en/tours/buon-ma-thuot-to-hoi-an/')->assertOk()->assertSee('/vi/tour/buon-ma-thuot-di-hoi-an/');
         $this->get('/vi/tour/missing')->assertNotFound();
         $this->get('/fr/')->assertNotFound();
+    }
+
+    public function test_local_catalog_directions_and_contact_links(): void
+    {
+        $page = $this->get('/en/tours')->assertOk()->assertSee('Destination')->assertSee('Duration');
+        foreach (['da-lat', 'nha-trang', 'hoi-an', 'mui-ne', 'saigon', 'mekong-delta'] as $destination) {
+            $page->assertSee('/en/tours/buon-ma-thuot-to-'.$destination.'/');
+            $this->get('/en/tours/buon-ma-thuot-to-'.$destination)->assertOk()->assertSee('Suggested itinerary');
+            $this->get('/vi/tour/buon-ma-thuot-di-'.$destination)->assertOk()->assertSee('Lịch trình gợi ý');
+        }
+        $this->get('/en/tours/buon-ma-thuot-countryside')->assertOk();
+        $this->get('/en/contact?service=tours&tour=hoi-an')->assertOk()
+            ->assertSee('I’m interested in this route: Buon Ma Thuot to Hoi An.')
+            ->assertSee('tel:+84772219890')
+            ->assertSee('https://wa.me/84772219890')
+            ->assertSee('https://zalo.me/84772219890')
+            ->assertSee('WeChat')
+            ->assertSee('https://www.instagram.com/vietnam_dalat_easyrider/');
+        $this->get('/en/contact?service=tours&tour%5B%5D=unknown')->assertOk()
+            ->assertDontSee('I’m interested in this route:');
     }
 
     public function test_contact_contains_csrf_and_persists_each_request_once(): void

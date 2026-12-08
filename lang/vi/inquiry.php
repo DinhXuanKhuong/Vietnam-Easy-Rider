@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'tour_message' => 'Tôi quan tâm đến tuyến: :tour.',
     'heading' => 'Gửi yêu cầu',
     'intro' => 'Cho chúng tôi biết kế hoạch chuyến đi và email để đội ngũ có thể phản hồi.',
     'services' => ['tours' => 'Tour có hướng dẫn', 'hire' => 'Thuê xe máy', 'lessons' => 'Dạy lái xe'],

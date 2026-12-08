@@ -1,15 +1,21 @@
 const filters = document.querySelector('[data-filters]');
 if (filters) {
-  const region = filters.querySelector('select');
+  const destination = filters.querySelector('#region');
+  const duration = filters.querySelector('#duration');
   const status = filters.querySelector('output');
-  const cards = [...document.querySelectorAll('#tour-results [data-card]')];
+  const empty = document.querySelector('#tour-empty');
+  const cards = [...document.querySelectorAll('#tour-results [data-duration]')];
   const update = () => {
     for (const card of cards) {
-      card.hidden = Boolean(region.value) && card.dataset.card !== region.value;
+      const matchesDestination = !destination.value || card.firstElementChild.dataset.card === destination.value;
+      const matchesDuration = !duration.value || card.dataset.duration === duration.value;
+      card.hidden = !matchesDestination || !matchesDuration;
     }
-    status.textContent = status.dataset.label + ' · ' + cards.filter(card => !card.hidden).length;
+    const count = cards.filter(card => !card.hidden).length;
+    status.textContent = status.dataset.label + ': ' + count;
+    empty.hidden = count > 0;
   };
-  region.addEventListener('change', update);
+  filters.addEventListener('change', update);
   update();
   filters.hidden = false;
 }
