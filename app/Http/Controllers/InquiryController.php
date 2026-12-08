@@ -2,21 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Locale;
 use App\Models\Inquiry;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\App;
 use Illuminate\Validation\Rule;
 
 class InquiryController
 {
     public function __invoke(Request $request, string $locale): RedirectResponse
     {
-        App::setLocale($locale);
-
         $contact = route('site.page', [
             'locale' => $locale,
-            'page' => $locale === 'vi' ? 'lien-he' : 'contact',
+            'page' => Locale::from($locale)->contactPage(),
         ], absolute: false);
 
         $data = $request->validate([
