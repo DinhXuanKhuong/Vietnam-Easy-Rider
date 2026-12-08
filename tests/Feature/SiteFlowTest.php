@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\AdminRole;
 use App\Models\Inquiry;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -109,7 +110,8 @@ class SiteFlowTest extends TestCase
         $this->post('/en/inquiries', $this->inquiryData())->assertRedirect('/en/contact');
         $this->get('/admin/inquiries')->assertRedirect('/admin/login');
         $this->actingAs(User::factory()->create())->get('/admin/inquiries')->assertForbidden();
-        $owner = User::factory()->create(['is_admin' => true]);
+        $owner = User::factory()->create(['admin_role' => AdminRole::Owner]);
+        $owner->saveAppAuthenticationSecret('JBSWY3DPEHPK3PXP');
         $this->actingAs($owner)->get('/admin/inquiries')->assertOk()->assertSee(Inquiry::firstOrFail()->email);
     }
 

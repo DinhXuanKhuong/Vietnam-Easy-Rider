@@ -39,7 +39,9 @@ php artisan site:create-admin
 php artisan serve --no-reload --host=127.0.0.1 --port=4182
 ```
 
-`/` chuyển sang tiếng Anh tại `/en/`. Trang tiếng Việt ở `/vi/`. Gửi mẫu liên hệ với email thử, rồi đăng nhập tại `/admin` để xem trong Inquiries. Tài khoản thường bị từ chối ở admin.
+`/` chuyển sang tiếng Anh tại `/en/`. Trang tiếng Việt ở `/vi/`. Gửi mẫu liên hệ với email thử, rồi đăng nhập Owner tại `/admin` để xem trong Inquiries.
+
+Owner phải đăng ký ứng dụng xác thực ở lần đăng nhập đầu và lưu mã khôi phục ở nơi riêng tư. Lệnh `php artisan site:create-admin --role=editor` tạo tài khoản Editor có quyền vào admin. Inquiries chỉ dành cho Owner. Migration chuyển các tài khoản admin hiện có thành Owner. Sau khi cập nhật môi trường thử, kết thúc phiên admin cũ và đăng nhập lại để kiểm tra thiết lập MFA. Luồng đặt lại mật khẩu dùng mailer của môi trường và token có hạn 30 phút. Dùng mailer thử khi kiểm tra cục bộ.
 
 ```bash
 composer check-platform-reqs
