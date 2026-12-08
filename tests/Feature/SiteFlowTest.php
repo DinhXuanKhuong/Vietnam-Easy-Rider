@@ -44,6 +44,22 @@ class SiteFlowTest extends TestCase
             ->assertDontSee('I’m interested in this route:');
     }
 
+    public function test_sample_tour_uses_owner_branding_and_bilingual_itinerary(): void
+    {
+        $this->get('/en/tours/buon-ma-thuot-to-da-lat')->assertOk()
+            ->assertSee('/site-preview/media/vietnam-easy-rider-logo.png')
+            ->assertSee('2 days, 1 night')
+            ->assertSee('Dray Nur / Dray Sap')
+            ->assertSee('Ask for a quote for your dates.')
+            ->assertDontSee('75 USD');
+
+        $this->get('/vi/tour/buon-ma-thuot-di-da-lat')->assertOk()
+            ->assertSee('2 ngày, 1 đêm')
+            ->assertSee('Tà Nung')
+            ->assertSee('Liên hệ báo giá theo ngày bạn muốn đi.')
+            ->assertDontSee('2.000.000');
+    }
+
     public function test_contact_contains_csrf_and_persists_each_request_once(): void
     {
         $this->get('/vi/lien-he/?service=hire')->assertOk()

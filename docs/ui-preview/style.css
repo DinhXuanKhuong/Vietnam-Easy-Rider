@@ -150,3 +150,10 @@ select, input, textarea { min-width: 0; color: var(--ink); background: var(--pap
 @media (max-width: 48rem) {
   .footer { grid-template-columns: minmax(0, 1fr) }
 }
+
+.brand-logo { width: clamp(6.5rem, 13vw, 10rem); height: auto; object-fit: contain }
+footer .brand-logo { filter: invert(1) }
+.tour-highlights { margin-top: 1.65rem }
+.tour-highlights .rule-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .65rem 1.4rem; margin: .65rem 0 0 }
+.tour-highlights .rule-list li { border-top: 1px solid var(--sand) }
+.route-quote { font-weight: 700 }

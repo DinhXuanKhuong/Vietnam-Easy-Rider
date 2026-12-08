@@ -10,11 +10,31 @@ export const tourContacts = {
 
 export const tours = [
   {
-    id: 'da-lat', destination: ['Da Lat', 'Đà Lạt'], image: 'da-lat-fields',
-    summary: ['Cross the Central Highlands via Lak Lake, then ride into the farm country around Da Lat.', 'Men hồ Lắk, qua những vùng trồng cà phê và vào vùng nông trại ven Đà Lạt.'],
+    id: 'da-lat', destination: ['Da Lat', 'Đà Lạt'], image: 'da-lat-fields', nights: 1,
+    summary: [
+      'Two days in the Central Highlands, from the Dray Nur and Dray Sap waterfall area to Lak Lake and the farms around Da Lat.',
+      'Hai ngày qua Tây Nguyên, từ khu vực thác Dray Nur và Dray Sáp đến Hồ Lắk và vùng nông trại ven Đà Lạt.',
+    ],
+    highlights: [
+      ['Waterfalls near Buon Ma Thuot', 'Cụm thác gần Buôn Ma Thuột'],
+      ['An overnight stop by Lak Lake', 'Một đêm bên Hồ Lắk'],
+      ['Mountain roads and coffee farms around Ta Nung', 'Đường đèo và vườn cà phê vùng Tà Nung'],
+    ],
     legs: [
-      [['Buon Ma Thuot → Lak Lake', 'Buôn Ma Thuột → Hồ Lắk'], ['Trade city streets for coffee country and lakeside roads. Ask about a waterfall detour before reaching the lake.', 'Rời phố qua vùng trồng cà phê và đường ven hồ. Có thể hỏi thêm về điểm dừng thác trước khi đến hồ.']],
-      [['Lak Lake → Da Lat', 'Hồ Lắk → Đà Lạt'], ['Climb through the highlands toward Da Lat, with time for a countryside stop along the way.', 'Qua những đoạn đường cao nguyên về Đà Lạt, dành thời gian dừng ở vùng ngoại ô dọc đường.']],
+      [
+        ['Buon Ma Thuot → Dray Nur / Dray Sap → Lak Lake', 'Buôn Ma Thuột → Dray Nur / Dray Sáp → Hồ Lắk'],
+        [
+          'Meet your guide in Buon Ma Thuot and head southwest toward the Dray Nur and Dray Sap waterfall area. Allow time for a local lunch and a countryside stop, then continue to Lak Lake. If timing and access allow, end the afternoon with a walk around Jun Village. Spend the night near the lake.',
+          'Gặp hướng dẫn viên tại Buôn Ma Thuột, sau đó đi về phía tây nam tới khu vực thác Dray Nur và Dray Sáp. Dành thời gian ăn trưa và dừng chân ở vùng nông thôn trước khi tiếp tục đến Hồ Lắk. Nếu thời gian và điều kiện tiếp cận phù hợp, đi bộ quanh buôn Jun vào cuối buổi chiều. Nghỉ đêm gần hồ.',
+        ],
+      ],
+      [
+        ['Lak Lake → Ta Nung → Da Lat', 'Hồ Lắk → Tà Nung → Đà Lạt'],
+        [
+          'Start the morning by Lak Lake before riding into the hills toward Da Lat. Discuss a stop in Ta Nung’s coffee country or, time permitting, a visit to Linh An Pagoda. Finish the ride in Da Lat at a drop-off point agreed with your guide.',
+          'Bắt đầu buổi sáng bên Hồ Lắk rồi đi theo đường cao nguyên về Đà Lạt. Có thể ghé vùng cà phê Tà Nung hoặc chùa Linh Ẩn nếu đủ thời gian. Kết thúc hành trình tại Đà Lạt ở điểm trả khách đã thống nhất với hướng dẫn viên.',
+        ],
+      ],
     ],
   },
   {
