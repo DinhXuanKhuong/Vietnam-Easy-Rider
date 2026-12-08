@@ -14,7 +14,7 @@ class TourDay extends Model
     /** @use HasFactory<TourDayFactory> */
     use HasFactory;
 
-    protected $fillable = ['tour_id', 'day_number'];
+    protected $fillable = ['tour_id', 'day_number', 'media_id'];
 
     protected function casts(): array
     {
@@ -33,6 +33,11 @@ class TourDay extends Model
     public function tour(): BelongsTo
     {
         return $this->belongsTo(Tour::class);
+    }
+
+    public function media(): BelongsTo
+    {
+        return $this->belongsTo(Media::class);
     }
 
     public function translations(): HasMany
