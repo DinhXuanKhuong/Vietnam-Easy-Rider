@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Http\Controllers\MediaController;
+use App\Http\Controllers\RentalPageController;
 use App\Http\Controllers\TourPageController;
 use App\Http\Middleware\RequireOwnerMultiFactorAuthentication;
 use App\Http\Middleware\SetPublicLocale;
@@ -44,6 +45,9 @@ class AdminPanelProvider extends PanelProvider
                 Route::get('/tour-preview/{tour}/{locale}', [TourPageController::class, 'preview'])
                     ->middleware(['signed', RequireOwnerMultiFactorAuthentication::class, SetPublicLocale::class])
                     ->whereNumber('tour')->name('tours.preview');
+                Route::get('/rental-preview/{rental}/{locale}', [RentalPageController::class, 'preview'])
+                    ->middleware(['signed', RequireOwnerMultiFactorAuthentication::class, SetPublicLocale::class])
+                    ->whereNumber('rental')->name('rentals.preview');
             })
             ->colors([
                 'primary' => Color::Amber,

@@ -1,0 +1,76 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\Locale;
+use App\Enums\PublishStatus;
+use Database\Factories\RentalFactory;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Validator;
+
+class Rental extends Model
+{
+    /** @use HasFactory<RentalFactory> */
+    use HasFactory;
+
+    protected $attributes = [
+        'status' => PublishStatus::Draft->value,
+    ];
+
+    protected $fillable = [
+        'price_vnd',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'price_vnd' => 'integer',
+            'status' => PublishStatus::class,
+            'published_at' => 'immutable_datetime',
+        ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (Rental $rental): void {
+            Validator::make($rental->getAttributes(), [
+                'price_vnd' => ['nullable', 'integer', 'between:0,99999999999999'],
+            ])->validate();
+        });
+    }
+
+    public function translations(): HasMany
+    {
+        return $this->hasMany(RentalTranslation::class);
+    }
+
+    public function translation(Locale $locale): ?RentalTranslation
+    {
+        return $this->translations->firstWhere('locale', '===', $locale);
+    }
+
+    public function cover(): BelongsTo
+    {
+        return $this->belongsTo(Media::class, 'cover_media_id');
+    }
+
+    public function gallery(): BelongsToMany
+    {
+        return $this->belongsToMany(Media::class, 'rental_media')
+            ->withPivot('sort_order')
+            ->orderByPivot('sort_order');
+    }
+
+    #[Scope]
+    protected function published(Builder $query): void
+    {
+        $query->where('rentals.status', PublishStatus::Published->value)
+            ->where('rentals.published_at', '<=', now());
+    }
+}

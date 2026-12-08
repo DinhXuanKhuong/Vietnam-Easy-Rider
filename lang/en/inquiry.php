@@ -2,6 +2,7 @@
 
 return [
     'tour_message' => 'I’m interested in this route: :tour.',
+    'rental_message' => 'I’m interested in renting this motorbike: :rental.',
     'heading' => 'Send an inquiry',
     'intro' => 'Share your plans and a contact email so the team can reply.',
     'services' => ['tours' => 'Guided tours', 'hire' => 'Motorbike rental', 'lessons' => 'Riding lessons'],

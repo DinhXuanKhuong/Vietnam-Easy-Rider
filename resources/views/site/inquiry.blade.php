@@ -12,6 +12,9 @@
     @if ($catalogTourId ?? null)
         <input type="hidden" name="tour_id" value="{{ $catalogTourId }}">
     @endif
+    @if ($catalogRentalId ?? null)
+        <input type="hidden" name="rental_id" value="{{ $catalogRentalId }}">
+    @endif
     <fieldset>
         <label>
             {{ __('inquiry.attributes.service') }}
@@ -35,7 +38,10 @@
         @error('email') <p class="field-error">{{ $message }}</p> @enderror
         <label>
             {{ __('inquiry.attributes.message') }}
-            <textarea name="message" rows="5" maxlength="1200" required>{{ old('message', $tourTitle ? __('inquiry.tour_message', ['tour' => $tourTitle]) : '') }}</textarea>
+            @php($defaultMessage = ($tourTitle ?? null)
+                ? __('inquiry.tour_message', ['tour' => $tourTitle])
+                : (($rentalTitle ?? null) ? __('inquiry.rental_message', ['rental' => $rentalTitle]) : ''))
+            <textarea name="message" rows="5" maxlength="1200" required>{{ old('message', $defaultMessage) }}</textarea>
         </label>
         @error('message') <p class="field-error">{{ $message }}</p> @enderror
         <label class="consent"><input type="checkbox" name="consent" value="1" required @checked(old('consent'))> {{ __('inquiry.consent') }}</label>

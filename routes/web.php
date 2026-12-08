@@ -11,6 +11,8 @@ Route::redirect('/', '/en/', 302);
 Route::get('/credits.html', [SiteController::class, 'credits']);
 Route::get('/media/tours/{image}/{size}', [MediaController::class, 'published'])
     ->whereUuid('image')->where('size', '[1-9][0-9]{0,3}')->name('media.tours.show');
+Route::get('/media/rentals/{image}/{size}', [MediaController::class, 'published'])
+    ->whereUuid('image')->where('size', '[1-9][0-9]{0,3}')->name('media.rentals.show');
 Route::post('/{locale}/inquiries', InquiryController::class)
     ->whereIn('locale', Locale::values())
     ->middleware([SetPublicLocale::class, 'throttle:8,1'])
