@@ -6,9 +6,12 @@ use App\Enums\Locale;
 use App\Enums\PriceUnit;
 use App\Enums\PublishStatus;
 use Database\Factories\TourFactory;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Validator;
 
@@ -84,5 +87,24 @@ class Tour extends Model
     public function stops(): HasMany
     {
         return $this->hasMany(TourStop::class)->orderBy('position');
+    }
+
+    public function cover(): BelongsTo
+    {
+        return $this->belongsTo(Media::class, 'cover_media_id');
+    }
+
+    public function gallery(): BelongsToMany
+    {
+        return $this->belongsToMany(Media::class, 'tour_media')
+            ->withPivot('sort_order')
+            ->orderByPivot('sort_order');
+    }
+
+    #[Scope]
+    protected function published(Builder $query): void
+    {
+        $query->where('tours.status', PublishStatus::Published->value)
+            ->where('tours.published_at', '<=', now());
     }
 }

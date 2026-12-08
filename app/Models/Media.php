@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\Locale;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Media extends Model
+{
+    protected $fillable = ['public_id', 'disk', 'path', 'mime_type', 'width', 'height', 'size_bytes', 'variants', 'created_by'];
+
+    protected function casts(): array
+    {
+        return ['variants' => 'array'];
+    }
+
+    public function translations(): HasMany
+    {
+        return $this->hasMany(MediaTranslation::class);
+    }
+
+    public function altText(Locale $locale): ?string
+    {
+        return $this->translations->firstWhere('locale', '===', $locale)?->alt_text;
+    }
+
+    public function tours(): BelongsToMany
+    {
+        return $this->belongsToMany(Tour::class, 'tour_media');
+    }
+
+    public function coveredTours(): HasMany
+    {
+        return $this->hasMany(Tour::class, 'cover_media_id');
+    }
+
+    #[Scope]
+    protected function publiclyAvailable(Builder $query): void
+    {
+        $query->where(function (Builder $query): void {
+            $query->whereHas('coveredTours', fn (Builder $tour) => $tour->published())
+                ->orWhereHas('tours', fn (Builder $tour) => $tour->published());
+        });
+    }
+}
