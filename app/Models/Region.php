@@ -33,6 +33,11 @@ class Region extends Model
         return $this->hasMany(RegionTranslation::class);
     }
 
+    public function tours(): HasMany
+    {
+        return $this->hasMany(Tour::class);
+    }
+
     public function translation(Locale $locale): ?RegionTranslation
     {
         return $this->translations->firstWhere('locale', '===', $locale);
