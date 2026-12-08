@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\Locale;
+use App\Models\Tour;
+use App\Models\TourPublicSlug;
+use App\Services\PublicTours;
+use Illuminate\Support\Facades\Gate;
+use Symfony\Component\HttpFoundation\Response;
+
+class TourPageController
+{
+    public function preview(Tour $tour, Locale $locale): Response
+    {
+        Gate::authorize('view', $tour);
+
+        return $this->render($tour, $locale, preview: true);
+    }
+
+    public function show(Locale $locale, string $slug): ?Response
+    {
+        $match = TourPublicSlug::query()->where('locale', $locale->value)->where('slug', $slug)->first();
+        if (! $match) {
+            return null;
+        }
+
+        $tour = $match->tour()->published()->with('translations')->firstOrFail();
+        $canonical = $tour->translation($locale);
+        abort_unless($canonical, 404);
+
+        if ($canonical->slug !== $slug) {
+            return redirect(PublicTours::url($locale, $canonical->slug), 301)
+                ->header('Cache-Control', 'no-store');
+        }
+
+        return $this->render($tour, $locale, preview: false);
+    }
+
+    private function render(Tour $tour, Locale $locale, bool $preview): Response
+    {
+        $tour->loadMissing(['translations', 'cover.translations', 'gallery.translations', 'days.translations', 'days.media.translations', 'stops.translations']);
+
+        return response()->view('site.tour-detail', [
+            'tour' => $tour,
+            'language' => $locale,
+            'translation' => $tour->translation($locale),
+            'preview' => $preview,
+        ])->header('Cache-Control', $preview ? 'private, no-store' : 'public, no-cache')
+            ->header('X-Robots-Tag', 'noindex, nofollow');
+    }
+}

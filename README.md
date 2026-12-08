@@ -45,7 +45,9 @@ Owner phải đăng ký ứng dụng xác thực ở lần đăng nhập đầu 
 
 Thư viện ở `/admin/media` nhận JPEG, PNG và WebP tối đa 8 MB, 12 megapixel. PHP cần GD có WebP. Các bản WebP được lưu ở `storage/app/private/media` và thư mục này cần đi cùng cơ sở dữ liệu khi sao lưu. Owner và Editor xem ảnh nháp qua admin. Ảnh cover, gallery hoặc ảnh lịch trình có URL công khai khi được gắn với ít nhất một tour đã xuất bản.
 
-Trong `/admin/tours`, Owner và Editor có thể nhập và nhân bản bản nháp. Nếu chưa có vùng hoặc danh mục, tạo mục mới cạnh ô chọn tương ứng. Tải ảnh trước vào Media library, sau đó chọn ảnh bằng alt text hoặc Image ID. Để thay đổi thứ tự ngày, điểm dừng hoặc ảnh gallery, dùng nút lên/xuống hoặc kéo thả. Owner có thể xóa bản nháp. Luồng duyệt và xuất bản tour thuộc issue #15.
+Trong `/admin/tours`, Owner và Editor có thể nhập và nhân bản bản nháp. Nếu chưa có vùng hoặc danh mục, tạo mục mới cạnh ô chọn tương ứng. Tải ảnh trước vào Media library, sau đó chọn ảnh bằng alt text hoặc Image ID. Để thay đổi thứ tự ngày, điểm dừng hoặc ảnh gallery, dùng nút lên/xuống hoặc kéo thả.
+
+Sau khi lưu, mở tour để dùng **Private preview**. Link xem trước cần đăng nhập admin và hết hạn sau 30 phút. Owner có thể xuất bản tour đủ nội dung VI/EN, cập nhật công khai sau khi xác nhận hoặc chuyển tour sang trạng thái lưu trữ. URL cũ chuyển 301 theo đúng ngôn ngữ khi tour còn công khai. Tour chuyển lại bản nháp phải được xuất bản lại để hiện trên website.
 
 ```bash
 composer check-platform-reqs

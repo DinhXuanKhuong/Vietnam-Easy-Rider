@@ -5,6 +5,7 @@ namespace App\Actions;
 use App\Enums\Locale;
 use App\Enums\PriceUnit;
 use App\Models\Tour;
+use App\Models\TourPublicSlug;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -34,9 +35,19 @@ class ManageTourDraft
 
     public function save(User $actor, array $data, ?Tour $existing = null): Tour
     {
-        return DB::transaction(function () use ($actor, $data, $existing): Tour {
+        return $this->persist($actor, $data, $existing);
+    }
+
+    public function updatePublished(User $actor, Tour $existing, array $data): Tour
+    {
+        return $this->persist($actor, $data, $existing, published: true);
+    }
+
+    private function persist(User $actor, array $data, ?Tour $existing, bool $published = false): Tour
+    {
+        return DB::transaction(function () use ($actor, $data, $existing, $published): Tour {
             $tour = $existing ? Tour::query()->lockForUpdate()->findOrFail($existing->id) : new Tour;
-            Gate::forUser($actor)->authorize($existing ? 'update' : 'create', $existing ? $tour : Tour::class);
+            Gate::forUser($actor)->authorize($existing ? ($published ? 'updatePublished' : 'saveDraft') : 'create', $existing ? $tour : Tour::class);
 
             $translationRules = [];
             foreach (Locale::cases() as $locale) {
@@ -47,6 +58,11 @@ class ManageTourDraft
                     $slugRule->ignore($saved);
                 }
                 $translationRules[$prefix.'.slug'] = ['nullable', 'string', 'max:160', $slugRule];
+                $proposed = data_get($data, $prefix.'.slug');
+                if (is_string($proposed) && TourPublicSlug::query()->where('locale', $prefix)->where('slug', $proposed)
+                    ->where('tour_id', '!=', $tour->id ?? 0)->exists()) {
+                    throw ValidationException::withMessages([$prefix.'.slug' => 'This slug was previously published by another tour.']);
+                }
             }
 
             Validator::make($data, [
@@ -76,6 +92,10 @@ class ManageTourDraft
             $gallery = array_values(array_map(fn (array $entry) => $entry['media_id'] ?? null, $data['gallery'] ?? []));
             $cover = filled($data['cover_media_id'] ?? null) ? (int) $data['cover_media_id'] : null;
             app(SaveTourMedia::class)->handle($actor, $tour, $cover, $gallery);
+
+            if ($published) {
+                app(TourPublication::class)->recordPublicUpdate($actor, $tour);
+            }
 
             return $tour;
         });

@@ -34,6 +34,9 @@ for (const page of await readdir(preview, { recursive: true })) {
 
   const lang = page.split('/')[0];
   let html = localAssetUrls(await readFile(join(preview, page), 'utf8'));
+  if (page === 'en/tours/index.html' || page === 'vi/tour/index.html') {
+    html = html.replace('</main>', "@include('site.published-tours')</main>");
+  }
   if (page === 'en/contact/index.html' || page === 'vi/lien-he/index.html') {
     if (!html.includes('id="design-form"')) throw new Error(`Contact template changed: ${page}`);
     html = html.replace(`<p>${copy[lang].preview}</p>`, '')
