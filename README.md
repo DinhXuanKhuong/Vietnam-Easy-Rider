@@ -48,3 +48,9 @@ vendor/bin/pint --test
 ```
 
 Ảnh và các trang được build từ mẫu đã duyệt. Trang public dùng Laravel để trả HTML, form liên hệ dùng CSRF, validation và ghi DB. Bản cục bộ dùng SQLite. Các thông báo email, luồng nghiệp vụ tour/thuê xe đầy đủ và kiểm thử DB/cron/SMTP trên hosting nằm trong các issue tiếp theo. Chạy web ở loopback khi dùng dữ liệu mẫu.
+
+## Kiểm tra trên GitHub
+
+PR vào `dev` phải đặt tên nhánh theo số issue và ghi `Refs #<số issue>` ở đầu một dòng trong mô tả. PR phát hành vào `main` dùng nhánh `dev`.
+
+Job `laravel-ci` cài từ hai lockfile, build frontend, chạy Pint và chạy cùng bộ PHPUnit trên SQLite và MySQL 8.4. Job báo lỗi khi Composer audit có cảnh báo hoặc npm audit có cảnh báo mức `high` trở lên. MySQL trong CI dùng dữ liệu thử. Phiên bản DB của hosting sẽ được xác nhận ở issue #3.
