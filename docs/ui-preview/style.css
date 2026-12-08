@@ -113,6 +113,7 @@ select, input, textarea { min-width: 0; color: var(--ink); background: var(--pap
   .mobile { display: block; flex: none }
   .mobile summary { cursor: pointer; min-height: 44px; align-content: center; font-weight: 600; font-size: .85rem }
   .mobile nav { position: absolute; inset: 100% 0 auto; background: var(--paper); border-block: 1px solid var(--sand); display: grid; padding: .7rem 1.25rem }
+  .mobile:not([open]) nav { display: none }
   .mobile nav a { padding-inline: .5rem }
   .language { margin-inline-start: auto }
   .cards:not(.journal-cards) { grid-template-columns: repeat(2,minmax(0,1fr)) }
