@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Http\Controllers\MediaController;
 use App\Http\Middleware\RequireOwnerMultiFactorAuthentication;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
@@ -19,6 +20,7 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
@@ -33,6 +35,11 @@ class AdminPanelProvider extends PanelProvider
             ->passwordReset()
             ->multiFactorAuthentication(AppAuthentication::make()->recoverable(), isRequired: true)
             ->multiFactorAuthenticationRequiredMiddlewareName(RequireOwnerMultiFactorAuthentication::class)
+            ->authenticatedRoutes(function (): void {
+                Route::get('/media-preview/{image}/{size}', [MediaController::class, 'preview'])
+                    ->middleware(RequireOwnerMultiFactorAuthentication::class)
+                    ->whereUuid('image')->where('size', '[1-9][0-9]{0,3}')->name('media.preview');
+            })
             ->colors([
                 'primary' => Color::Amber,
             ])
