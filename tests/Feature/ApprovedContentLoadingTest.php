@@ -1,0 +1,220 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Actions\LessonServicePublication;
+use App\Actions\PagePublication;
+use App\Actions\RentalPublication;
+use App\Actions\TourPublication;
+use App\Enums\AdminRole;
+use App\Enums\Locale;
+use App\Enums\PageKey;
+use App\Enums\PublishStatus;
+use App\Models\Article;
+use App\Models\Faq;
+use App\Models\LessonService;
+use App\Models\Media;
+use App\Models\Page;
+use App\Models\Rental;
+use App\Models\Review;
+use App\Models\SiteSetting;
+use App\Models\Tour;
+use App\Models\User;
+use App\Services\LaunchContentAudit;
+use App\Services\SiteSettings;
+use Database\Seeders\LocalFixtureSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class ApprovedContentLoadingTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Storage::fake('media');
+    }
+
+    public function test_purge_fixtures_removes_local_fixture_markers_without_touching_real_data(): void
+    {
+        $this->seed(LocalFixtureSeeder::class);
+
+        $realReview = Review::query()->create([
+            'display_name' => 'Minh N.',
+            'rating' => 5,
+            'source_label' => 'Google Maps',
+            'source_url' => 'https://maps.google.com/?cid=999999',
+            'reviewed_on' => now()->subDays(3)->toDateString(),
+            'sort_order' => 20,
+            'is_featured' => true,
+        ]);
+        $realReview->forceFill(['is_visible' => true])->save();
+        $realReview->translations()->create(['locale' => Locale::English->value, 'quote' => 'Great ride.']);
+        $realReview->translations()->create(['locale' => Locale::Vietnamese->value, 'quote' => 'Chuyến đi rất hay.']);
+
+        $this->artisan('content:purge-fixtures', ['--dry-run' => true])
+            ->expectsOutputToContain('[DRY RUN] Would remove 1 fixture review(s)')
+            ->assertExitCode(0);
+
+        $this->assertDatabaseHas('reviews', ['display_name' => 'Alex M. (Fixture)']);
+
+        $this->artisan('content:purge-fixtures')
+            ->expectsOutputToContain('Removed 1 fixture review(s)')
+            ->assertExitCode(0);
+
+        $this->assertDatabaseMissing('reviews', ['display_name' => 'Alex M. (Fixture)']);
+        $this->assertDatabaseHas('reviews', ['display_name' => 'Minh N.']);
+
+        $contact = SiteSetting::query()->where('key', 'contact')->firstOrFail()->value;
+        $this->assertSame('', $contact['email']);
+
+        $cta = SiteSetting::query()->where('key', 'cta')->firstOrFail()->value;
+        $this->assertSame('', $cta['booking_note_en']);
+        $this->assertSame('', $cta['booking_note_vi']);
+    }
+
+    public function test_load_approved_content_is_idempotent_publishes_approved_tour_and_keeps_unapproved_drafts_private(): void
+    {
+        $owner = User::factory()->create([
+            'admin_role' => AdminRole::Owner,
+            'is_admin' => true,
+            'email' => 'owner@vietnameasyrider.vn',
+        ]);
+
+        // Seed fixture first to verify purge + load workflow
+        $this->seed(LocalFixtureSeeder::class);
+        $this->artisan('content:purge-fixtures')->assertExitCode(0);
+
+        $this->artisan('content:load-approved', ['--owner' => $owner->email])
+            ->assertExitCode(0);
+
+        $mediaCountAfterFirstRun = Media::query()->count();
+        $tourCountAfterFirstRun = Tour::query()->count();
+        $rentalCountAfterFirstRun = Rental::query()->count();
+        $faqCountAfterFirstRun = Faq::query()->count();
+        $articleCountAfterFirstRun = Article::query()->count();
+
+        // Re-run to verify strict idempotency
+        $this->artisan('content:load-approved', ['--owner' => $owner->email])
+            ->assertExitCode(0);
+
+        $this->assertSame($mediaCountAfterFirstRun, Media::query()->count());
+        $this->assertSame($tourCountAfterFirstRun, Tour::query()->count());
+        $this->assertSame($rentalCountAfterFirstRun, Rental::query()->count());
+        $this->assertSame($faqCountAfterFirstRun, Faq::query()->count());
+        $this->assertSame($articleCountAfterFirstRun, Article::query()->count());
+
+        $this->assertSame(1, Tour::query()->published()->count());
+        $this->assertSame(2, Tour::query()->where('status', PublishStatus::Draft->value)->count());
+        $this->assertSame(0, Rental::query()->published()->count());
+        $this->assertSame(2, Rental::query()->where('status', PublishStatus::Draft->value)->count());
+        $this->assertSame(0, LessonService::query()->published()->count());
+        $this->assertSame(1, LessonService::query()->where('status', PublishStatus::Draft->value)->count());
+        $this->assertSame(0, Article::query()->published()->count());
+
+        // Public EN & VI routes for Owner-approved content return 200 with zero fixture markers
+        $enHome = $this->get('/en')->assertOk();
+        $enHome->assertSee('Vietnam Easy Rider')
+            ->assertSee('+84 772 219 890')
+            ->assertSee('https://wa.me/84772219890')
+            ->assertDontSee('Local fixture data')
+            ->assertDontSee('.test');
+
+        $this->get('/vi')->assertOk()
+            ->assertSee('Buôn Ma Thuột')
+            ->assertDontSee('Dữ liệu mẫu local');
+
+        $this->get('/en/tours/buon-ma-thuot-to-da-lat-2-days')->assertOk()
+            ->assertSee('Buon Ma Thuot to Da Lat via Lak Lake')
+            ->assertSee('2,000,000')
+            ->assertSee('Dray Nur Waterfall')
+            ->assertSee('Lak Lake');
+
+        $this->get('/vi/tour/buon-ma-thuot-di-da-lat-2-ngay')->assertOk()
+            ->assertSee('Tour Xe Máy Buôn Ma Thuột – Đà Lạt Qua Hồ Lắk')
+            ->assertSee('2.000.000')
+            ->assertSee('Thác Dray Nur');
+
+        // Draft tours, rentals, and draft legal pages do NOT leak to public visitors
+        $this->get('/en/tours/buon-ma-thuot-to-nha-trang-2-days')->assertNotFound();
+        $this->get('/en/tours/buon-ma-thuot-to-hoi-an-4-days')->assertNotFound();
+        $this->get('/en/rentals/honda-crf300l')->assertNotFound();
+        $this->get('/en/rentals/honda-air-blade')->assertNotFound();
+    }
+
+    public function test_launch_audit_fails_on_fixtures_passes_default_after_approved_load_and_passes_strict_after_owner_signoff(): void
+    {
+        $owner = User::factory()->create([
+            'admin_role' => AdminRole::Owner,
+            'is_admin' => true,
+            'email' => 'owner@vietnameasyrider.vn',
+        ]);
+
+        // 1. With LocalFixtureSeeder active, audit MUST fail (blocking fixture leaks)
+        $this->seed(LocalFixtureSeeder::class);
+        $this->artisan('content:audit-launch')->assertExitCode(1);
+
+        // 2. After purge + load-approved, default audit passes (0 blocking, 0 SEO warnings),
+        //    while --strict fails because Owner sign-off targets (§9.3) remain pending
+        $this->artisan('content:purge-fixtures')->assertExitCode(0);
+        $this->artisan('content:load-approved', ['--owner' => $owner->email])->assertExitCode(0);
+
+        $report = app(LaunchContentAudit::class)->run();
+        $this->assertTrue($report['passed'], implode("\n", $report['blocking']));
+        $this->assertSame([], $report['seo_warnings']);
+        $this->assertNotEmpty($report['pending_owner']);
+
+        $this->artisan('content:audit-launch')->assertExitCode(0);
+        $this->artisan('content:audit-launch', ['--strict' => true])->assertExitCode(1);
+
+        // 3. Simulate Owner confirming official email, prices, legal pages, and adding 1 verified review
+        $contact = SiteSetting::query()->where('key', 'contact')->firstOrFail();
+        $contactValue = $contact->value;
+        $contactValue['email'] = 'booking@vietnameasyrider.vn';
+        $contact->forceFill(['value' => $contactValue])->save();
+        app(SiteSettings::class)->invalidate();
+
+        $tourPub = app(TourPublication::class);
+        foreach (Tour::query()->where('status', PublishStatus::Draft->value)->get() as $draftTour) {
+            $draftTour->update(['price_vnd' => 2500000]);
+            $tourPub->publish($owner, $draftTour);
+        }
+
+        $rentalPub = app(RentalPublication::class);
+        foreach (Rental::query()->where('status', PublishStatus::Draft->value)->get() as $draftRental) {
+            $draftRental->update(['price_vnd' => 350000]);
+            $rentalPub->publish($owner, $draftRental);
+        }
+
+        $lesson = LessonService::query()->firstOrFail();
+        $lesson->update(['price_vnd' => 400000]);
+        app(LessonServicePublication::class)->publish($owner, $lesson);
+
+        $pagePub = app(PagePublication::class);
+        foreach ([PageKey::Terms, PageKey::Privacy] as $legalKey) {
+            $page = Page::query()->where('page_key', $legalKey->value)->firstOrFail();
+            if ($page->status !== PublishStatus::Published) {
+                $pagePub->publish($owner, $page);
+            }
+        }
+
+        $verifiedReview = Review::query()->create([
+            'display_name' => 'Sarah T.',
+            'rating' => 5,
+            'source_label' => 'Google Maps',
+            'source_url' => 'https://maps.google.com/?cid=123456789',
+            'reviewed_on' => now()->subDays(5)->toDateString(),
+            'sort_order' => 10,
+            'is_featured' => true,
+        ]);
+        $verifiedReview->forceFill(['is_visible' => true])->save();
+        $verifiedReview->translations()->create(['locale' => Locale::English->value, 'quote' => 'Unforgettable ride from Buon Ma Thuot to Da Lat.']);
+        $verifiedReview->translations()->create(['locale' => Locale::Vietnamese->value, 'quote' => 'Hành trình khó quên từ Buôn Ma Thuột đến Đà Lạt.']);
+
+        $strictReport = app(LaunchContentAudit::class)->run();
+        $this->assertTrue($strictReport['strict_passed'], json_encode($strictReport, JSON_PRETTY_PRINT));
+        $this->artisan('content:audit-launch', ['--strict' => true])->assertExitCode(0);
+    }
+}
