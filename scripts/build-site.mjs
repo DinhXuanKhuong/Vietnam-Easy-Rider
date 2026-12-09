@@ -22,6 +22,20 @@ await writeFile(join(assets, 'style.css'), css + `
 .form .consent { display: flex; gap: .65rem; align-items: center; min-height: 44px }
 .form .consent input { min-height: 24px; width: 24px; flex: none }
 .form .field-error { color: var(--terracotta); margin: 0 }
+.footer-links { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin: .75rem 0 }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+.prose-content { max-width: 72ch; overflow-wrap: anywhere }
+.prose-content h2, .prose-content h3 { margin-top: 1.5rem }
+.faq-list { display: grid; gap: .75rem; max-width: 76ch }
+.faq-item { border: 1px solid var(--line, rgba(0, 0, 0, .14)); border-radius: .5rem; padding: .75rem 1rem }
+.faq-item summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center }
+.faq-item p { margin: .5rem 0 0 }
+.search-bar { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; margin: 1.25rem 0 }
+.search-bar label { display: grid; gap: .25rem; flex: 1 1 14rem }
+.search-bar input, .search-bar select { min-height: 44px; padding: .5rem .75rem; width: 100%; box-sizing: border-box }
+.search-groups { display: grid; gap: 2rem; margin-top: 1.5rem }
+.empty-state { border: 1px dashed var(--line, rgba(0, 0, 0, .2)); border-radius: .5rem; padding: 1.25rem; max-width: 68ch }
+.review-card blockquote { margin: .5rem 0; font-style: italic }
 `);
 
 const localAssetUrls = html => html

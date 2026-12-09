@@ -3,14 +3,18 @@
 namespace App\Http\Controllers;
 
 use App\Enums\Locale;
+use App\Enums\PageKey;
 use App\Models\ArticleCategoryTranslation;
 use App\Models\RentalTranslation;
 use App\Models\TourCategoryTranslation;
 use App\Models\TourTranslation;
 use App\Services\PublicArticles;
 use App\Services\PublicLessons;
+use App\Services\PublicPages;
 use App\Services\PublicRentals;
+use App\Services\PublicSearch;
 use App\Services\PublicTours;
+use App\Services\SiteSettings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\View;
 use Symfony\Component\HttpFoundation\Response;
@@ -27,10 +31,48 @@ class SiteController
         PublicLessons $lessons,
         ArticlePageController $articlePage,
         PublicArticles $articles,
+        PublicPagesController $publicPages,
+        PublicPages $pages,
+        PublicSearch $search,
+        SiteSettings $siteSettings,
         string $locale,
         ?string $page = null,
     ): Response {
         $language = Locale::from($locale);
+
+        if ($page === null) {
+            $home = $publicPages->home($language, $pages, $siteSettings);
+            if ($home) {
+                return $home;
+            }
+        }
+        if ($page === PublicPages::slug($language, PageKey::About)) {
+            $about = $publicPages->about($language, $pages, $siteSettings);
+            if ($about) {
+                return $about;
+            }
+        }
+        if ($page === $language->contactPage()) {
+            $contact = $publicPages->contact($language, $this->contactContext($request, $language), $pages, $siteSettings);
+            if ($contact) {
+                return $contact;
+            }
+        }
+        if ($page === PublicPages::slug($language, PageKey::Terms)) {
+            return $publicPages->terms($language, $pages, $siteSettings);
+        }
+        if ($page === PublicPages::slug($language, PageKey::Privacy)) {
+            return $publicPages->privacy($language, $pages, $siteSettings);
+        }
+        if ($page === PublicPages::reviewsSlug($language)) {
+            return $publicPages->reviews($language, $pages, $siteSettings);
+        }
+        if ($page === PublicPages::faqSlug($language)) {
+            return $publicPages->faq($request, $language, $pages, $siteSettings);
+        }
+        if ($page === PublicPages::searchSlug($language)) {
+            return $publicPages->search($request, $language, $pages, $search, $siteSettings);
+        }
         $section = PublicTours::section($language);
         $rentalSection = PublicRentals::section($language);
         $lessonSection = PublicLessons::section($language);

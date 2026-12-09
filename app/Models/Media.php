@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Locale;
+use App\Services\SiteSettings;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -66,7 +67,9 @@ class Media extends Model
     #[Scope]
     protected function publiclyAvailable(Builder $query): void
     {
-        $query->where(function (Builder $query): void {
+        $siteMediaIds = app(SiteSettings::class)->publicMediaIds();
+
+        $query->where(function (Builder $query) use ($siteMediaIds): void {
             $query->whereHas('coveredTours', fn (Builder $tour) => $tour->published())
                 ->orWhereHas('tours', fn (Builder $tour) => $tour->published())
                 ->orWhereHas('itineraryDays.tour', fn (Builder $tour) => $tour->published())
@@ -74,6 +77,10 @@ class Media extends Model
                 ->orWhereHas('rentals', fn (Builder $rental) => $rental->published())
                 ->orWhereHas('coveredLessonServices', fn (Builder $lesson) => $lesson->published())
                 ->orWhereHas('coveredArticles', fn (Builder $article) => $article->published());
+
+            if ($siteMediaIds !== []) {
+                $query->orWhereIn('media.id', $siteMediaIds);
+            }
         });
     }
 }
