@@ -1,6 +1,6 @@
-@extends('site.generated.'.$language->value.'.rental-shell')
+@extends('site.layout')
 
-@section('rental-content')
+@section('content')
     <section class="wrap section catalog">
         <header class="section-intro">
             <h1>{{ $pageTitle }}</h1>

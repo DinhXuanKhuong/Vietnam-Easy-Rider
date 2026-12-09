@@ -11,7 +11,7 @@
     @endif
     <div class="card-body">
         <p class="meta catalog-route">{{ $item->start_location }} <span aria-hidden="true">→</span><span class="visually-hidden"> / </span> {{ $item->end_location }}</p>
-        <h2><a href="{{ $detail }}">{{ $item->title }}</a></h2>
+        <{{ $headingTag ?? 'h2' }}><a href="{{ $detail }}">{{ $item->title }}</a></{{ $headingTag ?? 'h2' }}>
         <p>{{ $item->excerpt }}</p>
         <p class="catalog-facts">
             <span>{{ trans_choice('tours.days', $ride->duration_days) }}</span>

@@ -14,7 +14,7 @@
         @if ($categoryName || $publishedLabel)
             <p class="meta catalog-route">{{ collect([$categoryName, $publishedLabel])->filter()->implode(' · ') }}</p>
         @endif
-        <h2><a href="{{ $detail }}">{{ $item->title }}</a></h2>
+        <{{ $headingTag ?? 'h2' }}><a href="{{ $detail }}">{{ $item->title }}</a></{{ $headingTag ?? 'h2' }}>
         @if ($item->excerpt)
             <p>{{ $item->excerpt }}</p>
         @endif

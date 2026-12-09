@@ -1,6 +1,6 @@
-@extends('site.generated.'.$language->value.'.article-shell')
+@extends('site.layout')
 
-@section('article-content')
+@section('content')
     <section class="wrap section catalog">
         @if ($category)
             <p><a class="text-link" href="{{ $indexUrl }}">{{ __('articles.all') }}</a></p>

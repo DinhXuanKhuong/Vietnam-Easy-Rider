@@ -1,6 +1,6 @@
-@extends('site.generated.'.$language->value.'.rental-shell')
+@extends('site.layout')
 
-@section('rental-content')
+@section('content')
 @php
     $english = $language === \App\Enums\Locale::English;
     $currencyLocale = $english ? 'en_US' : 'vi_VN';
