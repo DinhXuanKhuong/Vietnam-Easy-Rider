@@ -9,6 +9,7 @@ use App\Models\SiteSetting;
 use App\Services\PublicPages;
 use App\Services\PublicSearch;
 use App\Services\SiteSettings;
+use App\Support\SeoHead;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -31,10 +32,28 @@ class PublicPagesController
         $description = $homePage?->meta_description
             ?: ($homePage?->summary ?: (($settings['hero']['subheadline_'.$locale] ?? null) ?: __('site.home.description')));
 
+        $seoHead = app(SeoHead::class);
+        $seo = $seoHead->build([
+            'locale' => $language,
+            'title' => $title,
+            'description' => $description,
+            'canonicalPath' => PublicPages::homeUrl($language),
+            'alternates' => [
+                Locale::English->value => PublicPages::homeUrl(Locale::English),
+                Locale::Vietnamese->value => PublicPages::homeUrl(Locale::Vietnamese),
+            ],
+            'indexable' => true,
+            'schemas' => [
+                $seoHead->organizationSchema(),
+                $seoHead->websiteSchema($language),
+            ],
+        ]);
+
         return $this->render('site.home', $language, $settings, $pages, [
             'currentSection' => 'home',
             'pageTitle' => $title,
             'pageDescription' => $description,
+            'seo' => $seo,
             'alternateUrl' => PublicPages::homeUrl($alternate),
             'alternateHreflangUrl' => PublicPages::homeUrl($alternate),
             ...$data,
@@ -60,11 +79,32 @@ class PublicPagesController
 
         $settings = $siteSettings->all();
         $alternate = $language->alternate();
+        $title = $translation?->meta_title ?: ($translation?->title ?: __('site.contact.title'));
+        $description = $translation?->meta_description ?: ($translation?->summary ?: __('site.contact.description'));
+        $seoHead = app(SeoHead::class);
+        $seo = $seoHead->build([
+            'locale' => $language,
+            'title' => $title,
+            'description' => $description,
+            'canonicalPath' => PublicPages::pageUrl($language, PageKey::Contact),
+            'alternates' => [
+                Locale::English->value => PublicPages::pageUrl(Locale::English, PageKey::Contact),
+                Locale::Vietnamese->value => PublicPages::pageUrl(Locale::Vietnamese, PageKey::Contact),
+            ],
+            'indexable' => true,
+            'schemas' => [
+                $seoHead->breadcrumbSchema([
+                    ['name' => 'Vietnam Easy Rider', 'url' => PublicPages::homeUrl($language)],
+                    ['name' => $title, 'url' => PublicPages::pageUrl($language, PageKey::Contact)],
+                ]),
+            ],
+        ]);
 
         return $this->render('site.contact', $language, $settings, $pages, [
             'currentSection' => 'contact',
-            'pageTitle' => $translation?->meta_title ?: ($translation?->title ?: __('site.contact.title')),
-            'pageDescription' => $translation?->meta_description ?: ($translation?->summary ?: __('site.contact.description')),
+            'pageTitle' => $title,
+            'pageDescription' => $description,
+            'seo' => $seo,
             'alternateUrl' => $contactContext['alternateContactUrl'],
             'alternateHreflangUrl' => PublicPages::pageUrl($alternate, PageKey::Contact),
             'translation' => $translation,
@@ -91,11 +131,33 @@ class PublicPagesController
         $settings = $siteSettings->all();
         $alternate = $language->alternate();
         $results = $pages->reviews($language)->withPath(PublicPages::reviewsUrl($language));
+        $seoHead = app(SeoHead::class);
+        $title = __('site.reviews.title');
+        $description = __('site.reviews.description');
+        $seo = $seoHead->build([
+            'locale' => $language,
+            'title' => $title,
+            'description' => $description,
+            'canonicalPath' => PublicPages::reviewsUrl($language),
+            'alternates' => [
+                Locale::English->value => PublicPages::reviewsUrl(Locale::English),
+                Locale::Vietnamese->value => PublicPages::reviewsUrl(Locale::Vietnamese),
+            ],
+            'indexable' => true,
+            'page' => $results->currentPage(),
+            'schemas' => [
+                $seoHead->breadcrumbSchema([
+                    ['name' => 'Vietnam Easy Rider', 'url' => PublicPages::homeUrl($language)],
+                    ['name' => $title, 'url' => PublicPages::reviewsUrl($language)],
+                ]),
+            ],
+        ]);
 
         return $this->render('site.reviews', $language, $settings, $pages, [
             'currentSection' => 'reviews',
-            'pageTitle' => __('site.reviews.title'),
-            'pageDescription' => __('site.reviews.description'),
+            'pageTitle' => $title,
+            'pageDescription' => $description,
+            'seo' => $seo,
             'alternateUrl' => PublicPages::reviewsUrl($alternate),
             'alternateHreflangUrl' => PublicPages::reviewsUrl($alternate),
             'results' => $results,
@@ -108,11 +170,32 @@ class PublicPagesController
         $alternate = $language->alternate();
         $rawGroup = $request->query('group');
         $activeGroup = is_string($rawGroup) ? FaqGroup::tryFrom($rawGroup) : null;
+        $seoHead = app(SeoHead::class);
+        $title = __('site.faq.title');
+        $description = __('site.faq.description');
+        $seo = $seoHead->build([
+            'locale' => $language,
+            'title' => $title,
+            'description' => $description,
+            'canonicalPath' => PublicPages::faqUrl($language),
+            'alternates' => $activeGroup === null ? [
+                Locale::English->value => PublicPages::faqUrl(Locale::English),
+                Locale::Vietnamese->value => PublicPages::faqUrl(Locale::Vietnamese),
+            ] : [],
+            'indexable' => $activeGroup === null,
+            'schemas' => [
+                $seoHead->breadcrumbSchema([
+                    ['name' => 'Vietnam Easy Rider', 'url' => PublicPages::homeUrl($language)],
+                    ['name' => $title, 'url' => PublicPages::faqUrl($language)],
+                ]),
+            ],
+        ]);
 
         return $this->render('site.faq', $language, $settings, $pages, [
             'currentSection' => 'faq',
-            'pageTitle' => __('site.faq.title'),
-            'pageDescription' => __('site.faq.description'),
+            'pageTitle' => $title,
+            'pageDescription' => $description,
+            'seo' => $seo,
             'alternateUrl' => PublicPages::faqUrl($alternate, $activeGroup),
             'alternateHreflangUrl' => PublicPages::faqUrl($alternate),
             'activeGroup' => $activeGroup,
@@ -128,11 +211,21 @@ class PublicPagesController
         $query = $search->normalizeQuery($request->query('q'));
         $type = $search->normalizeType($request->query('type'));
         $results = $search->search($language, $query, $type);
+        $title = $query !== '' ? __('site.search.title_with_query', ['query' => $query]) : __('site.search.title');
+        $description = __('site.search.description');
+        $seo = app(SeoHead::class)->build([
+            'locale' => $language,
+            'title' => $title,
+            'description' => $description,
+            'canonicalPath' => PublicPages::searchUrl($language),
+            'indexable' => false,
+        ]);
 
         return $this->render('site.search', $language, $settings, $pages, [
             'currentSection' => 'search',
-            'pageTitle' => $query !== '' ? __('site.search.title_with_query', ['query' => $query]) : __('site.search.title'),
-            'pageDescription' => __('site.search.description'),
+            'pageTitle' => $title,
+            'pageDescription' => $description,
+            'seo' => $seo,
             'alternateUrl' => PublicPages::searchUrl($alternate, $query !== '' ? $query : null, $type),
             'alternateHreflangUrl' => PublicPages::searchUrl($alternate),
             'query' => $query,
@@ -152,13 +245,34 @@ class PublicPagesController
     ): Response {
         $settings = $siteSettings->all();
         $alternate = $language->alternate();
+        $title = $translation?->meta_title ?: ($translation?->title ?: __('site.pages.'.$key->value.'.title'));
+        $description = $translation?->meta_description ?: ($translation?->summary ?: __('site.pages.'.$key->value.'.description'));
+        $seoHead = app(SeoHead::class);
+        $seo = $seoHead->build([
+            'locale' => $language,
+            'title' => $title,
+            'description' => $description,
+            'canonicalPath' => PublicPages::pageUrl($language, $key),
+            'alternates' => [
+                Locale::English->value => PublicPages::pageUrl(Locale::English, $key),
+                Locale::Vietnamese->value => PublicPages::pageUrl(Locale::Vietnamese, $key),
+            ],
+            'indexable' => true,
+            'schemas' => [
+                $seoHead->breadcrumbSchema([
+                    ['name' => 'Vietnam Easy Rider', 'url' => PublicPages::homeUrl($language)],
+                    ['name' => $title, 'url' => PublicPages::pageUrl($language, $key)],
+                ]),
+            ],
+        ]);
 
         return $this->render('site.page-detail', $language, $settings, $pages, [
             'currentSection' => $section,
             'pageKey' => $key,
             'translation' => $translation,
-            'pageTitle' => $translation?->meta_title ?: ($translation?->title ?: __('site.pages.'.$key->value.'.title')),
-            'pageDescription' => $translation?->meta_description ?: ($translation?->summary ?: __('site.pages.'.$key->value.'.description')),
+            'pageTitle' => $title,
+            'pageDescription' => $description,
+            'seo' => $seo,
             'alternateUrl' => PublicPages::pageUrl($alternate, $key),
             'alternateHreflangUrl' => PublicPages::pageUrl($alternate, $key),
         ]);
@@ -166,11 +280,15 @@ class PublicPagesController
 
     private function render(string $view, Locale $language, array $settings, PublicPages $pages, array $data): Response
     {
-        return response()->view($view, [
+        $response = response()->view($view, [
             'language' => $language,
             'siteSettings' => $settings,
             'logoMedia' => $pages->siteMedia($settings['brand']['logo_media_id'] ?? null),
             ...$data,
-        ])->header('X-Robots-Tag', 'noindex, nofollow');
+        ]);
+
+        $indexable = (bool) ($data['seo']['indexable'] ?? false);
+
+        return SeoHead::applyRobotsHeader($response, $indexable);
     }
 }

@@ -21,6 +21,7 @@ use App\Models\Tour;
 use App\Models\TourCategory;
 use App\Models\User;
 use App\Services\SiteSettings;
+use App\Support\SeoHead;
 use Database\Seeders\LocalFixtureSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -76,25 +77,31 @@ class PublicPagesAndSearchTest extends TestCase
         ];
 
         foreach ($allRoutes as $enUrl => $viUrl) {
-            $this->get($enUrl)
+            $enResponse = $this->get($enUrl)
                 ->assertOk()
                 ->assertSee('<html lang="en">', false)
-                ->assertSee('hreflang="vi" href="'.$viUrl.'"', false)
                 ->assertSee('/en/reviews/')
                 ->assertSee('/en/faq/')
                 ->assertSee('/en/terms/')
                 ->assertSee('/en/privacy/')
                 ->assertSee('/en/search/');
 
-            $this->get($viUrl)
+            $viResponse = $this->get($viUrl)
                 ->assertOk()
                 ->assertSee('<html lang="vi">', false)
-                ->assertSee('hreflang="en" href="'.$enUrl.'"', false)
                 ->assertSee('/vi/danh-gia/')
                 ->assertSee('/vi/faq/')
                 ->assertSee('/vi/dieu-khoan/')
                 ->assertSee('/vi/chinh-sach-bao-mat/')
                 ->assertSee('/vi/tim-kiem/');
+
+            if ($enUrl !== '/en/search/') {
+                $enResponse->assertSee('hreflang="vi" href="'.SeoHead::absoluteUrl($viUrl).'"', false);
+                $viResponse->assertSee('hreflang="en" href="'.SeoHead::absoluteUrl($enUrl).'"', false);
+            } else {
+                $enResponse->assertSee('data-language-switch href="'.$viUrl.'"', false);
+                $viResponse->assertSee('data-language-switch href="'.$enUrl.'"', false);
+            }
         }
     }
 

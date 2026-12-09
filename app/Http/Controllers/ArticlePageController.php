@@ -6,6 +6,8 @@ use App\Enums\Locale;
 use App\Models\Article;
 use App\Models\ArticlePublicSlug;
 use App\Services\PublicArticles;
+use App\Services\PublicPages;
+use App\Support\SeoHead;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Symfony\Component\HttpFoundation\Response;
@@ -46,20 +48,56 @@ class ArticlePageController
         $alternateTranslation = $article->translation($alternate);
         $articles = app(PublicArticles::class);
 
-        return response()->view('site.article-detail', [
+        $seoHead = app(SeoHead::class);
+        $pageTitle = $translation?->meta_title ?: ($translation?->title ?? __('articles.untitled', locale: $locale->value));
+        $pageDescription = $translation?->meta_description ?: ($translation?->excerpt ?? '');
+        $ogImage = $preview ? null : $seoHead->mediaAbsoluteUrl($article->cover, 'media.articles.show');
+
+        $alternates = [];
+        if (! $preview && $translation && $alternateTranslation) {
+            $alternates[$locale->value] = PublicArticles::url($locale, $translation->slug);
+            $alternates[$alternate->value] = PublicArticles::url($alternate, $alternateTranslation->slug);
+        }
+
+        $schemas = [];
+        if (! $preview && $translation) {
+            $schemas[] = $seoHead->breadcrumbSchema([
+                ['name' => 'Vietnam Easy Rider', 'url' => PublicPages::homeUrl($locale)],
+                ['name' => __('site.nav.blog', [], $locale->value), 'url' => PublicArticles::indexUrl($locale)],
+                ['name' => $translation->title, 'url' => PublicArticles::url($locale, $translation->slug)],
+            ]);
+            $schemas[] = $seoHead->articleSchema($article, $translation, $locale, $ogImage);
+        }
+
+        $seo = $seoHead->build([
+            'locale' => $locale,
+            'title' => $pageTitle,
+            'description' => $pageDescription,
+            'canonicalPath' => (! $preview && $translation) ? PublicArticles::url($locale, $translation->slug) : null,
+            'alternates' => $alternates,
+            'indexable' => ! $preview,
+            'preview' => $preview,
+            'ogType' => 'article',
+            'ogImage' => $ogImage,
+            'schemas' => $schemas,
+        ]);
+
+        $response = response()->view('site.article-detail', [
             'article' => $article,
             'language' => $locale,
             'translation' => $translation,
             'categoryTranslation' => $article->category?->translation($locale),
             'preview' => $preview,
-            'pageTitle' => $translation?->meta_title ?: ($translation?->title ?? __('articles.untitled', locale: $locale->value)),
-            'pageDescription' => $translation?->meta_description ?: ($translation?->excerpt ?? ''),
+            'pageTitle' => $pageTitle,
+            'pageDescription' => $pageDescription,
+            'seo' => $seo,
             'alternateUrl' => $preview
                 ? URL::temporarySignedRoute('filament.admin.articles.preview', now()->addMinutes(30), ['article' => $article, 'locale' => $alternate->value])
                 : ($alternateTranslation ? PublicArticles::url($alternate, $alternateTranslation->slug) : PublicArticles::indexUrl($alternate)),
             'relatedTours' => $preview ? collect() : $articles->relatedTours($article, $locale),
             'relatedRentals' => $preview ? collect() : $articles->relatedRentals($article, $locale),
-        ])->header('Cache-Control', $preview ? 'private, no-store' : 'public, no-cache')
-            ->header('X-Robots-Tag', 'noindex, nofollow');
+        ])->header('Cache-Control', $preview ? 'private, no-store' : 'public, no-cache');
+
+        return SeoHead::applyRobotsHeader($response, ! $preview);
     }
 }
