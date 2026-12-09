@@ -109,7 +109,7 @@ class PublicPagesController
             'alternateHreflangUrl' => PublicPages::pageUrl($alternate, PageKey::Contact),
             'translation' => $translation,
             ...$contactContext,
-        ]);
+        ], 'private, no-store');
     }
 
     public function terms(Locale $language, PublicPages $pages, SiteSettings $siteSettings): Response
@@ -232,7 +232,7 @@ class PublicPagesController
             'type' => $type,
             'groups' => $results['groups'],
             'total' => $results['total'],
-        ]);
+        ], 'private, no-store');
     }
 
     private function renderStaticPage(
@@ -278,14 +278,14 @@ class PublicPagesController
         ]);
     }
 
-    private function render(string $view, Locale $language, array $settings, PublicPages $pages, array $data): Response
+    private function render(string $view, Locale $language, array $settings, PublicPages $pages, array $data, string $cacheControl = 'public, no-cache'): Response
     {
         $response = response()->view($view, [
             'language' => $language,
             'siteSettings' => $settings,
             'logoMedia' => $pages->siteMedia($settings['brand']['logo_media_id'] ?? null),
             ...$data,
-        ]);
+        ])->header('Cache-Control', $cacheControl);
 
         $indexable = (bool) ($data['seo']['indexable'] ?? false);
 

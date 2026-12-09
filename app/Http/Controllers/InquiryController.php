@@ -21,6 +21,7 @@ class InquiryController
 
         return redirect($contact)
             ->with('inquiry_received', true)
-            ->with('inquiry_reference', $inquiry->public_reference);
+            ->with('inquiry_reference', $inquiry->public_reference)
+            ->header('Cache-Control', 'private, no-store');
     }
 }

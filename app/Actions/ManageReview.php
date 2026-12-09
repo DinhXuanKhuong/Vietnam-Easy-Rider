@@ -5,13 +5,12 @@ namespace App\Actions;
 use App\Enums\Locale;
 use App\Models\Review;
 use App\Models\User;
+use App\Support\PublicCache;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
-use Throwable;
 
 class ManageReview
 {
@@ -155,10 +154,6 @@ class ManageReview
 
     private function invalidateCache(): void
     {
-        try {
-            Cache::forget(self::CACHE_KEY);
-        } catch (Throwable $error) {
-            report($error);
-        }
+        app(PublicCache::class)->bump('reviews');
     }
 }

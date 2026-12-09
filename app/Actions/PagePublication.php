@@ -6,12 +6,10 @@ use App\Enums\Locale;
 use App\Enums\PublishStatus;
 use App\Models\Page;
 use App\Models\User;
-use App\Services\SitemapGenerator;
-use Illuminate\Support\Facades\Cache;
+use App\Support\PublicCache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
-use Throwable;
 
 class PagePublication
 {
@@ -109,12 +107,6 @@ class PagePublication
 
     private function invalidateCache(): void
     {
-        try {
-            Cache::forget(self::CACHE_KEY);
-        } catch (Throwable $error) {
-            report($error);
-        }
-
-        app(SitemapGenerator::class)->invalidate();
+        app(PublicCache::class)->bump('pages');
     }
 }
