@@ -14,3 +14,7 @@ Schedule::command('queue:work', [
 ])
     ->everyMinute()
     ->withoutOverlapping(5);
+
+Schedule::command('data:prune-retention')
+    ->dailyAt('03:15')
+    ->withoutOverlapping(30);

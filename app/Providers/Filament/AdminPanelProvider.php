@@ -8,6 +8,7 @@ use App\Http\Controllers\MediaController;
 use App\Http\Controllers\RentalPageController;
 use App\Http\Controllers\TourPageController;
 use App\Http\Middleware\AddNoIndexHeader;
+use App\Http\Middleware\AddSecurityHeaders;
 use App\Http\Middleware\RequireOwnerMultiFactorAuthentication;
 use App\Http\Middleware\SetPublicLocale;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
@@ -82,6 +83,7 @@ class AdminPanelProvider extends PanelProvider
                 SubstituteBindings::class,
                 DispatchServingFilamentEvent::class,
                 AddNoIndexHeader::class,
+                AddSecurityHeaders::class,
             ])
             ->authMiddleware([
                 Authenticate::class,
