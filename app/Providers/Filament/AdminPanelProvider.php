@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Http\Controllers\ArticlePageController;
 use App\Http\Controllers\LessonPageController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\RentalPageController;
@@ -52,6 +53,9 @@ class AdminPanelProvider extends PanelProvider
                 Route::get('/lesson-preview/{lessonService}/{locale}', [LessonPageController::class, 'preview'])
                     ->middleware(['signed', RequireOwnerMultiFactorAuthentication::class, SetPublicLocale::class])
                     ->whereNumber('lessonService')->name('lessons.preview');
+                Route::get('/article-preview/{article}/{locale}', [ArticlePageController::class, 'preview'])
+                    ->middleware(['signed', RequireOwnerMultiFactorAuthentication::class, SetPublicLocale::class])
+                    ->whereNumber('article')->name('articles.preview');
             })
             ->colors([
                 'primary' => Color::Amber,
