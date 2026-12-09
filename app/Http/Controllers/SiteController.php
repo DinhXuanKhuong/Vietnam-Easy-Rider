@@ -15,6 +15,7 @@ use App\Services\PublicRentals;
 use App\Services\PublicSearch;
 use App\Services\PublicTours;
 use App\Services\SiteSettings;
+use App\Support\SeoHead;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\View;
 use Symfony\Component\HttpFoundation\Response;
@@ -206,14 +207,38 @@ class SiteController
             return null;
         }
         $alternate = $language->alternate();
+        $seoHead = app(SeoHead::class);
+        $title = __('rentals.title');
+        $description = __('rentals.intro');
+        $seo = $seoHead->build([
+            'locale' => $language,
+            'title' => $title,
+            'description' => $description,
+            'canonicalPath' => PublicRentals::indexUrl($language),
+            'alternates' => [
+                Locale::English->value => PublicRentals::indexUrl(Locale::English),
+                Locale::Vietnamese->value => PublicRentals::indexUrl(Locale::Vietnamese),
+            ],
+            'indexable' => true,
+            'page' => $results->currentPage(),
+            'schemas' => [
+                $seoHead->breadcrumbSchema([
+                    ['name' => 'Vietnam Easy Rider', 'url' => PublicPages::homeUrl($language)],
+                    ['name' => $title, 'url' => PublicRentals::indexUrl($language)],
+                ]),
+            ],
+        ]);
 
-        return response()->view('site.rental-catalog', [
+        $response = response()->view('site.rental-catalog', [
             'language' => $language,
-            'pageTitle' => __('rentals.title'),
-            'pageDescription' => __('rentals.intro'),
+            'pageTitle' => $title,
+            'pageDescription' => $description,
+            'seo' => $seo,
             'alternateUrl' => PublicRentals::indexUrl($alternate),
             'results' => $results->withPath(PublicRentals::indexUrl($language)),
-        ])->header('X-Robots-Tag', 'noindex, nofollow');
+        ]);
+
+        return SeoHead::applyRobotsHeader($response, $seo['indexable']);
     }
 
     private function articleCatalog(Request $request, Locale $language, PublicArticles $articles, ?ArticleCategoryTranslation $category = null): ?Response
@@ -228,19 +253,53 @@ class SiteController
         }
         $alternate = $language->alternate();
         $alternateCategory = $category?->category->translations->firstWhere('locale', '===', $alternate);
+        $catalogUrl = $category ? PublicArticles::categoryUrl($language, $category->slug) : PublicArticles::indexUrl($language);
+        $alternateUrl = $alternateCategory ? PublicArticles::categoryUrl($alternate, $alternateCategory->slug) : PublicArticles::indexUrl($alternate);
+        $title = $category?->meta_title ?: ($category?->name ?? __('articles.title'));
+        $description = $category?->meta_description ?: ($category?->description ?: __('articles.intro'));
+        $indexable = $filters === [];
 
-        return response()->view('site.article-catalog', [
+        $alternates = [];
+        if ($indexable && (! $category || $alternateCategory)) {
+            $alternates[$language->value] = $catalogUrl;
+            $alternates[$alternate->value] = $alternateUrl;
+        }
+
+        $seoHead = app(SeoHead::class);
+        $breadcrumbs = [
+            ['name' => 'Vietnam Easy Rider', 'url' => PublicPages::homeUrl($language)],
+            ['name' => __('articles.title'), 'url' => PublicArticles::indexUrl($language)],
+        ];
+        if ($category) {
+            $breadcrumbs[] = ['name' => $category->name, 'url' => $catalogUrl];
+        }
+
+        $seo = $seoHead->build([
+            'locale' => $language,
+            'title' => $title,
+            'description' => $description,
+            'canonicalPath' => $catalogUrl,
+            'alternates' => $alternates,
+            'indexable' => $indexable,
+            'page' => $results->currentPage(),
+            'schemas' => [$seoHead->breadcrumbSchema($breadcrumbs)],
+        ]);
+
+        $response = response()->view('site.article-catalog', [
             'language' => $language,
-            'pageTitle' => $category?->meta_title ?: ($category?->name ?? __('articles.title')),
-            'pageDescription' => $category?->meta_description ?: ($category?->description ?: __('articles.intro')),
-            'alternateUrl' => $alternateCategory ? PublicArticles::categoryUrl($alternate, $alternateCategory->slug) : PublicArticles::indexUrl($alternate),
+            'pageTitle' => $title,
+            'pageDescription' => $description,
+            'seo' => $seo,
+            'alternateUrl' => $alternateUrl,
             'indexUrl' => PublicArticles::indexUrl($language),
-            'catalogUrl' => $category ? PublicArticles::categoryUrl($language, $category->slug) : PublicArticles::indexUrl($language),
+            'catalogUrl' => $catalogUrl,
             'category' => $category,
             'filters' => $filters,
             'categories' => $articles->categories($language),
-            'results' => $results->withPath($category ? PublicArticles::categoryUrl($language, $category->slug) : PublicArticles::indexUrl($language)),
-        ])->header('X-Robots-Tag', 'noindex, nofollow');
+            'results' => $results->withPath($catalogUrl),
+        ]);
+
+        return SeoHead::applyRobotsHeader($response, $indexable);
     }
 
     private function catalog(Request $request, Locale $language, PublicTours $tours, ?TourCategoryTranslation $category = null): ?Response
@@ -255,19 +314,53 @@ class SiteController
         }
         $alternate = $language->alternate();
         $alternateCategory = $category?->category->translations->firstWhere('locale', '===', $alternate);
+        $catalogUrl = $category ? PublicTours::categoryUrl($language, $category->slug) : PublicTours::indexUrl($language);
+        $alternateUrl = $alternateCategory ? PublicTours::categoryUrl($alternate, $alternateCategory->slug) : PublicTours::indexUrl($alternate);
+        $title = $category?->name ?? __('tours.title');
+        $description = $category?->description ?: __('tours.intro');
+        $indexable = $filters === [];
 
-        return response()->view('site.tour-catalog', [
+        $alternates = [];
+        if ($indexable && (! $category || $alternateCategory)) {
+            $alternates[$language->value] = $catalogUrl;
+            $alternates[$alternate->value] = $alternateUrl;
+        }
+
+        $seoHead = app(SeoHead::class);
+        $breadcrumbs = [
+            ['name' => 'Vietnam Easy Rider', 'url' => PublicPages::homeUrl($language)],
+            ['name' => __('tours.title'), 'url' => PublicTours::indexUrl($language)],
+        ];
+        if ($category) {
+            $breadcrumbs[] = ['name' => $category->name, 'url' => $catalogUrl];
+        }
+
+        $seo = $seoHead->build([
+            'locale' => $language,
+            'title' => $title,
+            'description' => $description,
+            'canonicalPath' => $catalogUrl,
+            'alternates' => $alternates,
+            'indexable' => $indexable,
+            'page' => $results->currentPage(),
+            'schemas' => [$seoHead->breadcrumbSchema($breadcrumbs)],
+        ]);
+
+        $response = response()->view('site.tour-catalog', [
             'language' => $language,
-            'pageTitle' => $category?->name ?? __('tours.title'),
-            'pageDescription' => $category?->description ?: __('tours.intro'),
-            'alternateUrl' => $alternateCategory ? PublicTours::categoryUrl($alternate, $alternateCategory->slug) : PublicTours::indexUrl($alternate),
+            'pageTitle' => $title,
+            'pageDescription' => $description,
+            'seo' => $seo,
+            'alternateUrl' => $alternateUrl,
             'indexUrl' => PublicTours::indexUrl($language),
-            'catalogUrl' => $category ? PublicTours::categoryUrl($language, $category->slug) : PublicTours::indexUrl($language),
+            'catalogUrl' => $catalogUrl,
             'category' => $category,
             'filters' => $filters,
-            'results' => $results->withPath($category ? PublicTours::categoryUrl($language, $category->slug) : PublicTours::indexUrl($language)),
+            'results' => $results->withPath($catalogUrl),
             ...$tours->choices($language),
-        ])->header('X-Robots-Tag', 'noindex, nofollow');
+        ]);
+
+        return SeoHead::applyRobotsHeader($response, $indexable);
     }
 
     public function credits(): Response

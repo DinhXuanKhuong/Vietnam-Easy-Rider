@@ -25,6 +25,8 @@ class TourPublication
             $record->forceFill(['status' => PublishStatus::Published, 'published_at' => now()])->save();
             $this->audit($actor, $record, 'tour.publish', PublishStatus::Draft);
         });
+
+        app(PublicTours::class)->invalidate();
     }
 
     public function archive(User $actor, Tour $tour): void
@@ -53,6 +55,8 @@ class TourPublication
             $record->forceFill(['status' => $status])->save();
             $this->audit($actor, $record, 'tour.'.$ability, $before);
         });
+
+        app(PublicTours::class)->invalidate();
     }
 
     private function lock(Tour $tour): Tour

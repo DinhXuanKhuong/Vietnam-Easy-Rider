@@ -114,6 +114,8 @@ class SiteSettings
         } catch (Throwable $error) {
             report($error);
         }
+
+        app(SitemapGenerator::class)->invalidate();
     }
 
     /** @return array<string, array<string, mixed>> */

@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Enums\Locale;
 use App\Models\Rental;
 use App\Models\RentalPublicSlug;
+use App\Services\PublicPages;
 use App\Services\PublicRentals;
+use App\Support\SeoHead;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Symfony\Component\HttpFoundation\Response;
@@ -45,17 +47,53 @@ class RentalPageController
         $alternate = $locale->alternate();
         $alternateTranslation = $rental->translation($alternate);
 
-        return response()->view('site.rental-detail', [
+        $seoHead = app(SeoHead::class);
+        $pageTitle = $translation?->meta_title ?: ($translation?->title ?? __('rentals.untitled', locale: $locale->value));
+        $pageDescription = $translation?->meta_description ?: ($translation?->excerpt ?? '');
+        $ogImage = $preview ? null : $seoHead->mediaAbsoluteUrl($rental->cover, 'media.rentals.show');
+
+        $alternates = [];
+        if (! $preview && $translation && $alternateTranslation) {
+            $alternates[$locale->value] = PublicRentals::url($locale, $translation->slug);
+            $alternates[$alternate->value] = PublicRentals::url($alternate, $alternateTranslation->slug);
+        }
+
+        $schemas = [];
+        if (! $preview && $translation) {
+            $path = PublicRentals::url($locale, $translation->slug);
+            $schemas[] = $seoHead->breadcrumbSchema([
+                ['name' => 'Vietnam Easy Rider', 'url' => PublicPages::homeUrl($locale)],
+                ['name' => __('site.nav.rentals', [], $locale->value), 'url' => PublicRentals::indexUrl($locale)],
+                ['name' => $translation->title, 'url' => $path],
+            ]);
+            $schemas[] = $seoHead->serviceSchema($translation->title, $pageDescription, $path, $locale, $rental->price_vnd, $ogImage);
+        }
+
+        $seo = $seoHead->build([
+            'locale' => $locale,
+            'title' => $pageTitle,
+            'description' => $pageDescription,
+            'canonicalPath' => (! $preview && $translation) ? PublicRentals::url($locale, $translation->slug) : null,
+            'alternates' => $alternates,
+            'indexable' => ! $preview,
+            'preview' => $preview,
+            'ogImage' => $ogImage,
+            'schemas' => $schemas,
+        ]);
+
+        $response = response()->view('site.rental-detail', [
             'rental' => $rental,
             'language' => $locale,
             'translation' => $translation,
             'preview' => $preview,
-            'pageTitle' => $translation?->meta_title ?: ($translation?->title ?? __('rentals.untitled', locale: $locale->value)),
-            'pageDescription' => $translation?->meta_description ?: ($translation?->excerpt ?? ''),
+            'pageTitle' => $pageTitle,
+            'pageDescription' => $pageDescription,
+            'seo' => $seo,
             'alternateUrl' => $preview
                 ? URL::temporarySignedRoute('filament.admin.rentals.preview', now()->addMinutes(30), ['rental' => $rental, 'locale' => $alternate->value])
                 : ($alternateTranslation ? PublicRentals::url($alternate, $alternateTranslation->slug) : PublicRentals::indexUrl($alternate)),
-        ])->header('Cache-Control', $preview ? 'private, no-store' : 'public, no-cache')
-            ->header('X-Robots-Tag', 'noindex, nofollow');
+        ])->header('Cache-Control', $preview ? 'private, no-store' : 'public, no-cache');
+
+        return SeoHead::applyRobotsHeader($response, ! $preview);
     }
 }

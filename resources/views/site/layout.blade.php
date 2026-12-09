@@ -49,10 +49,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="robots" content="noindex, nofollow">
-    <meta name="description" content="{{ $pageDescription }}">
-    <title>{{ $pageTitle }} | {{ $brandName }}</title>
-    <link rel="alternate" hreflang="{{ $alternate->value }}" href="{{ $alternateHreflangUrl ?? $alternateUrl }}">
+    @include('site.seo-head')
     <link rel="stylesheet" href="/site-preview/style.css">
     <script src="/site-preview/preview.js" defer></script>
 </head>

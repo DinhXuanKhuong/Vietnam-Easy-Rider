@@ -69,6 +69,8 @@ class PublicRentals
         } catch (Throwable $error) {
             report($error);
         }
+
+        app(SitemapGenerator::class)->invalidate();
     }
 
     private function publishedIds(): array

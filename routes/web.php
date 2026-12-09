@@ -3,11 +3,14 @@
 use App\Enums\Locale;
 use App\Http\Controllers\InquiryController;
 use App\Http\Controllers\MediaController;
+use App\Http\Controllers\SeoController;
 use App\Http\Controllers\SiteController;
 use App\Http\Middleware\SetPublicLocale;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/en/', 302);
+Route::get('/robots.txt', [SeoController::class, 'robots'])->name('seo.robots');
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
 Route::get('/credits.html', [SiteController::class, 'credits']);
 Route::get('/media/tours/{image}/{size}', [MediaController::class, 'published'])
     ->whereUuid('image')->where('size', '[1-9][0-9]{0,3}')->name('media.tours.show');

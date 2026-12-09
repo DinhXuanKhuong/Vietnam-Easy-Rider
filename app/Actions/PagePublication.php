@@ -6,6 +6,7 @@ use App\Enums\Locale;
 use App\Enums\PublishStatus;
 use App\Models\Page;
 use App\Models\User;
+use App\Services\SitemapGenerator;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -113,5 +114,7 @@ class PagePublication
         } catch (Throwable $error) {
             report($error);
         }
+
+        app(SitemapGenerator::class)->invalidate();
     }
 }

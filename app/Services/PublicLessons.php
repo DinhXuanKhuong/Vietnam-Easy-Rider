@@ -51,5 +51,7 @@ class PublicLessons
         } catch (Throwable $error) {
             report($error);
         }
+
+        app(SitemapGenerator::class)->invalidate();
     }
 }

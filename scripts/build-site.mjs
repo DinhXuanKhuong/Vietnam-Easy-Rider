@@ -43,6 +43,12 @@ const localAssetUrls = html => html
   .replaceAll('"/style.css"', '"/site-preview/style.css"')
   .replaceAll('"/preview.js"', '"/site-preview/preview.js"');
 
+const injectSeoHead = (html, alternate, alternatePath) => html
+  .replace(/<title>.*?<\/title>/, "@include('site.seo-head')")
+  .replace(/<meta name="description" content="[^"]*">\s*/, '')
+  .replace(new RegExp(`<link rel="alternate" hreflang="${alternate}" href="${alternatePath}">\\s*`), '')
+  .replaceAll(`href="${alternatePath}" lang="${alternate}" hreflang="${alternate}"`, `href="{{ $alternateUrl }}" lang="${alternate}" hreflang="${alternate}"`);
+
 for (const page of await readdir(preview, { recursive: true })) {
   if (!page.endsWith('index.html') || page === 'index.html') continue;
 
@@ -51,11 +57,7 @@ for (const page of await readdir(preview, { recursive: true })) {
   if (page === 'en/tours/index.html' || page === 'vi/tour/index.html') {
     const alternate = lang === 'en' ? 'vi' : 'en';
     const alternatePath = lang === 'en' ? '/vi/tour/' : '/en/tours/';
-    const shell = html
-      .replace(/<title>.*?<\/title>/, '<title>{{ $pageTitle }} | Vietnam Easy Rider</title>')
-      .replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="{{ $pageDescription }}">')
-      .replaceAll(`href="${alternatePath}" lang="${alternate}" hreflang="${alternate}"`, `href="{{ $alternateUrl }}" lang="${alternate}" hreflang="${alternate}"`)
-      .replace(`hreflang="${alternate}" href="${alternatePath}"`, `hreflang="${alternate}" href="{{ $alternateUrl }}"`)
+    const shell = injectSeoHead(html, alternate, alternatePath)
       .replace(/<main id="content" tabindex="-1">[\s\S]*?<\/main>/, '<main id="content" tabindex="-1">@yield("tour-content")</main>')
       .replaceAll(' aria-current="page"', ' data-current-section');
     await mkdir(join(views, lang), { recursive: true });
@@ -64,11 +66,7 @@ for (const page of await readdir(preview, { recursive: true })) {
   if (page === 'en/motorbike-rental/index.html' || page === 'vi/thue-xe/index.html') {
     const alternate = lang === 'en' ? 'vi' : 'en';
     const alternatePath = lang === 'en' ? '/vi/thue-xe/' : '/en/motorbike-rental/';
-    const shell = html
-      .replace(/<title>.*?<\/title>/, '<title>{{ $pageTitle }} | Vietnam Easy Rider</title>')
-      .replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="{{ $pageDescription }}">')
-      .replaceAll(`href="${alternatePath}" lang="${alternate}" hreflang="${alternate}"`, `href="{{ $alternateUrl }}" lang="${alternate}" hreflang="${alternate}"`)
-      .replace(`hreflang="${alternate}" href="${alternatePath}"`, `hreflang="${alternate}" href="{{ $alternateUrl }}"`)
+    const shell = injectSeoHead(html, alternate, alternatePath)
       .replace(/<main id="content" tabindex="-1">[\s\S]*?<\/main>/, '<main id="content" tabindex="-1">@yield("rental-content")</main>')
       .replaceAll(' aria-current="page"', ' data-current-section');
     await mkdir(join(views, lang), { recursive: true });
@@ -77,11 +75,7 @@ for (const page of await readdir(preview, { recursive: true })) {
   if (page === 'en/riding-lessons/index.html' || page === 'vi/day-lai-xe/index.html') {
     const alternate = lang === 'en' ? 'vi' : 'en';
     const alternatePath = lang === 'en' ? '/vi/day-lai-xe/' : '/en/riding-lessons/';
-    const shell = html
-      .replace(/<title>.*?<\/title>/, '<title>{{ $pageTitle }} | Vietnam Easy Rider</title>')
-      .replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="{{ $pageDescription }}">')
-      .replaceAll(`href="${alternatePath}" lang="${alternate}" hreflang="${alternate}"`, `href="{{ $alternateUrl }}" lang="${alternate}" hreflang="${alternate}"`)
-      .replace(`hreflang="${alternate}" href="${alternatePath}"`, `hreflang="${alternate}" href="{{ $alternateUrl }}"`)
+    const shell = injectSeoHead(html, alternate, alternatePath)
       .replace(/<main id="content" tabindex="-1">[\s\S]*?<\/main>/, '<main id="content" tabindex="-1">@yield("lesson-content")</main>')
       .replaceAll(' aria-current="page"', ' data-current-section');
     await mkdir(join(views, lang), { recursive: true });
@@ -90,11 +84,7 @@ for (const page of await readdir(preview, { recursive: true })) {
   if (page === 'en/blog/index.html' || page === 'vi/blog/index.html') {
     const alternate = lang === 'en' ? 'vi' : 'en';
     const alternatePath = lang === 'en' ? '/vi/blog/' : '/en/blog/';
-    const shell = html
-      .replace(/<title>.*?<\/title>/, '<title>{{ $pageTitle }} | Vietnam Easy Rider</title>')
-      .replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="{{ $pageDescription }}">')
-      .replaceAll(`href="${alternatePath}" lang="${alternate}" hreflang="${alternate}"`, `href="{{ $alternateUrl }}" lang="${alternate}" hreflang="${alternate}"`)
-      .replace(`hreflang="${alternate}" href="${alternatePath}"`, `hreflang="${alternate}" href="{{ $alternateUrl }}"`)
+    const shell = injectSeoHead(html, alternate, alternatePath)
       .replace(/<main id="content" tabindex="-1">[\s\S]*?<\/main>/, '<main id="content" tabindex="-1">@yield("article-content")</main>')
       .replaceAll(' aria-current="page"', ' data-current-section');
     await mkdir(join(views, lang), { recursive: true });
