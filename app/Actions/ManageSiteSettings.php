@@ -5,6 +5,8 @@ namespace App\Actions;
 use App\Models\SiteSetting;
 use App\Models\User;
 use App\Services\SiteSettings;
+use App\Support\DirectContactLinks;
+use Closure;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
@@ -79,8 +81,28 @@ class ManageSiteSettings
             'contact.email' => ['nullable', 'email', 'max:160'],
             'contact.address_en' => ['nullable', 'string', 'max:255'],
             'contact.address_vi' => ['nullable', 'string', 'max:255'],
-            'contact.whatsapp_url' => ['nullable', 'string', 'max:500', 'url:https'],
-            'contact.zalo_url' => ['nullable', 'string', 'max:500', 'url:https'],
+            'contact.whatsapp_url' => [
+                'nullable',
+                'string',
+                'max:500',
+                'url:https',
+                static function (string $attribute, mixed $value, Closure $fail): void {
+                    if (is_string($value) && ! DirectContactLinks::isValidWhatsAppUrl($value)) {
+                        $fail('WhatsApp URL must be an official https://wa.me/<international-number> link without query parameters.');
+                    }
+                },
+            ],
+            'contact.zalo_url' => [
+                'nullable',
+                'string',
+                'max:500',
+                'url:https',
+                static function (string $attribute, mixed $value, Closure $fail): void {
+                    if (is_string($value) && ! DirectContactLinks::isValidZaloUrl($value)) {
+                        $fail('Zalo URL must be an official https://zalo.me/<id> or https://oa.zalo.me/<id> link without query parameters.');
+                    }
+                },
+            ],
             'contact.instagram_url' => ['nullable', 'string', 'max:500', 'url:https'],
             'contact.facebook_url' => ['nullable', 'string', 'max:500', 'url:https'],
 

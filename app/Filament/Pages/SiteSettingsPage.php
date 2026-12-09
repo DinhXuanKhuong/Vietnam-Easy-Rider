@@ -68,8 +68,16 @@ class SiteSettingsPage extends Page
                         TextInput::make('contact.email')->label('Contact email')->email()->maxLength(160),
                         TextInput::make('contact.address_en')->label('Address (EN)')->maxLength(255),
                         TextInput::make('contact.address_vi')->label('Address (VI)')->maxLength(255),
-                        TextInput::make('contact.whatsapp_url')->label('WhatsApp URL (HTTPS)')->maxLength(500)->rules(['nullable', 'url:https']),
-                        TextInput::make('contact.zalo_url')->label('Zalo URL (HTTPS)')->maxLength(500)->rules(['nullable', 'url:https']),
+                        TextInput::make('contact.whatsapp_url')
+                            ->label('WhatsApp URL (HTTPS)')
+                            ->helperText('Use official https://wa.me/<international-number> without query parameters.')
+                            ->maxLength(500)
+                            ->rules(['nullable', 'url:https']),
+                        TextInput::make('contact.zalo_url')
+                            ->label('Zalo URL (HTTPS)')
+                            ->helperText('Use official https://zalo.me/<id> without query parameters.')
+                            ->maxLength(500)
+                            ->rules(['nullable', 'url:https']),
                         TextInput::make('contact.instagram_url')->label('Instagram URL (HTTPS)')->maxLength(500)->rules(['nullable', 'url:https']),
                         TextInput::make('contact.facebook_url')->label('Facebook URL (HTTPS)')->maxLength(500)->rules(['nullable', 'url:https']),
                     ])->columns(2),
