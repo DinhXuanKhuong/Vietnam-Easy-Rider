@@ -4,7 +4,7 @@ namespace App\Services;
 
 use App\Actions\ManageRedirect;
 use App\Models\Redirect;
-use Illuminate\Support\Facades\Cache;
+use App\Support\PublicCache;
 use Throwable;
 
 class RedirectResolver
@@ -40,23 +40,13 @@ class RedirectResolver
 
     public function invalidate(): void
     {
-        try {
-            Cache::forget(self::CACHE_KEY);
-        } catch (Throwable $error) {
-            report($error);
-        }
+        app(PublicCache::class)->bump('redirects');
     }
 
     /** @return array<string, string> */
     private function activeMap(): array
     {
-        try {
-            return Cache::remember(self::CACHE_KEY, 30, fn (): array => $this->loadFromDatabase());
-        } catch (Throwable $error) {
-            report($error);
-
-            return $this->loadFromDatabase();
-        }
+        return app(PublicCache::class)->remember('redirects', 'map', fn (): array => $this->loadFromDatabase());
     }
 
     /** @return array<string, string> */

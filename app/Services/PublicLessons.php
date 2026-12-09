@@ -4,8 +4,7 @@ namespace App\Services;
 
 use App\Enums\Locale;
 use App\Models\LessonService;
-use Illuminate\Support\Facades\Cache;
-use Throwable;
+use App\Support\PublicCache;
 
 class PublicLessons
 {
@@ -21,37 +20,19 @@ class PublicLessons
 
     public function published(): ?LessonService
     {
-        $id = $this->publishedId();
-        if (! $id) {
-            return null;
-        }
+        $cached = app(PublicCache::class)->remember(
+            'lessons',
+            'published',
+            fn (): LessonService|false => LessonService::query()->published()
+                ->with(['translations', 'cover.translations'])
+                ->first() ?? false,
+        );
 
-        return LessonService::query()->published()
-            ->with(['translations', 'cover.translations'])
-            ->find($id);
-    }
-
-    private function publishedId(): ?int
-    {
-        try {
-            $id = Cache::remember('lessons.service.id', 30, fn (): int => (int) (LessonService::query()->published()->value('id') ?? 0));
-
-            return $id > 0 ? $id : null;
-        } catch (Throwable $error) {
-            report($error);
-
-            return LessonService::query()->published()->value('id');
-        }
+        return $cached instanceof LessonService ? $cached : null;
     }
 
     public function invalidate(): void
     {
-        try {
-            Cache::forget('lessons.service.id');
-        } catch (Throwable $error) {
-            report($error);
-        }
-
-        app(SitemapGenerator::class)->invalidate();
+        app(PublicCache::class)->bump('lessons');
     }
 }

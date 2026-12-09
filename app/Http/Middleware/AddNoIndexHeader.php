@@ -12,6 +12,7 @@ class AddNoIndexHeader
     {
         $response = $next($request);
         $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
+        $response->headers->set('Cache-Control', 'private, no-store');
 
         return $response;
     }

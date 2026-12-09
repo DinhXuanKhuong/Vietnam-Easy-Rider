@@ -3,16 +3,25 @@
 namespace App\Services;
 
 use App\Enums\Locale;
-use App\Models\Rental;
+use App\Enums\PublishStatus;
 use App\Models\RentalTranslation;
-use Illuminate\Database\Eloquent\Builder;
+use App\Support\PublicCache;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\Cache;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\View;
-use Throwable;
 
 class PublicRentals
 {
+    /** @var list<string> */
+    private const CARD_COLUMNS = [
+        'rental_translations.id',
+        'rental_translations.rental_id',
+        'rental_translations.locale',
+        'rental_translations.slug',
+        'rental_translations.title',
+        'rental_translations.excerpt',
+    ];
+
     public static function section(Locale $locale): string
     {
         return $locale === Locale::English ? 'motorbike-rental' : 'thue-xe';
@@ -40,41 +49,51 @@ class PublicRentals
 
     public function catalog(Locale $locale): LengthAwarePaginator
     {
-        return RentalTranslation::query()->select('rental_translations.*')
+        $page = max(1, Paginator::resolveCurrentPage());
+        if ($page <= 10) {
+            $payload = app(PublicCache::class)->remember(
+                'rentals',
+                "catalog:{$locale->value}:p{$page}",
+                function () use ($locale, $page): array {
+                    $paginator = $this->runCatalogQuery($locale, $page);
+
+                    return [
+                        'items' => $paginator->items(),
+                        'total' => $paginator->total(),
+                        'perPage' => $paginator->perPage(),
+                        'page' => $paginator->currentPage(),
+                    ];
+                },
+            );
+
+            return new LengthAwarePaginator(
+                $payload['items'],
+                $payload['total'],
+                $payload['perPage'],
+                $payload['page'],
+                ['path' => Paginator::resolveCurrentPath()],
+            );
+        }
+
+        return $this->runCatalogQuery($locale, $page);
+    }
+
+    private function runCatalogQuery(Locale $locale, int $page): LengthAwarePaginator
+    {
+        return RentalTranslation::query()->select(self::CARD_COLUMNS)
             ->join('rentals', 'rentals.id', '=', 'rental_translations.rental_id')
             ->where('rental_translations.locale', $locale->value)
-            ->whereIn('rentals.id', $this->publishedRentalIds())
-            ->whereHas('rental', fn (Builder $rental) => $rental->published())
+            ->where('rentals.status', PublishStatus::Published->value)
+            ->whereNotNull('rentals.published_at')
+            ->where('rentals.published_at', '<=', now())
             ->with(['rental.cover.translations'])
             ->orderByDesc('rentals.published_at')
             ->orderBy('rentals.id')
-            ->paginate(12);
-    }
-
-    private function publishedRentalIds(): array
-    {
-        try {
-            return Cache::remember('rentals.catalog.ids', 30, fn (): array => $this->publishedIds());
-        } catch (Throwable $error) {
-            report($error);
-
-            return $this->publishedIds();
-        }
+            ->paginate(12, ['*'], 'page', $page);
     }
 
     public function invalidate(): void
     {
-        try {
-            Cache::forget('rentals.catalog.ids');
-        } catch (Throwable $error) {
-            report($error);
-        }
-
-        app(SitemapGenerator::class)->invalidate();
-    }
-
-    private function publishedIds(): array
-    {
-        return Rental::query()->published()->pluck('id')->all();
+        app(PublicCache::class)->bump('rentals');
     }
 }

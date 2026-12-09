@@ -135,9 +135,12 @@ class SiteController
 
         abort_unless(View::exists($view), 404);
 
-        $context = $page === $language->contactPage() ? $this->contactContext($request, $language) : [];
+        $isContact = $page === $language->contactPage();
+        $context = $isContact ? $this->contactContext($request, $language) : [];
 
-        return response()->view($view, $context)->header('X-Robots-Tag', 'noindex, nofollow');
+        return response()->view($view, $context)
+            ->header('X-Robots-Tag', 'noindex, nofollow')
+            ->header('Cache-Control', $isContact ? 'private, no-store' : 'public, no-cache');
     }
 
     private function contactContext(Request $request, Locale $language): array
@@ -237,7 +240,7 @@ class SiteController
             'seo' => $seo,
             'alternateUrl' => PublicRentals::indexUrl($alternate),
             'results' => $results->withPath(PublicRentals::indexUrl($language)),
-        ]);
+        ])->header('Cache-Control', 'public, no-cache');
 
         return SeoHead::applyRobotsHeader($response, $seo['indexable']);
     }
@@ -299,7 +302,7 @@ class SiteController
             'filters' => $filters,
             'categories' => $articles->categories($language),
             'results' => $results->withPath($catalogUrl),
-        ]);
+        ])->header('Cache-Control', $filters === [] ? 'public, no-cache' : 'private, no-store');
 
         return SeoHead::applyRobotsHeader($response, $indexable);
     }
@@ -361,7 +364,7 @@ class SiteController
             'filters' => $filters,
             'results' => $results->withPath($catalogUrl),
             ...$tours->choices($language),
-        ]);
+        ])->header('Cache-Control', $filters === [] ? 'public, no-cache' : 'private, no-store');
 
         return SeoHead::applyRobotsHeader($response, $indexable);
     }

@@ -14,10 +14,9 @@ use App\Models\Rental;
 use App\Models\Review;
 use App\Models\Tour;
 use App\Models\TourCategory;
+use App\Support\PublicCache;
 use App\Support\SeoHead;
 use Carbon\CarbonInterface;
-use Illuminate\Support\Facades\Cache;
-use Throwable;
 
 class SitemapGenerator
 {
@@ -29,22 +28,12 @@ class SitemapGenerator
     {
         $ttl = (int) config('seo.sitemap_cache_ttl', 30);
 
-        try {
-            return Cache::remember(self::CACHE_KEY, $ttl, fn (): string => $this->buildXml());
-        } catch (Throwable $error) {
-            report($error);
-
-            return $this->buildXml();
-        }
+        return app(PublicCache::class)->remember('sitemap', 'xml', fn (): string => $this->buildXml(), $ttl);
     }
 
     public function invalidate(): void
     {
-        try {
-            Cache::forget(self::CACHE_KEY);
-        } catch (Throwable $error) {
-            report($error);
-        }
+        app(PublicCache::class)->bump('sitemap');
     }
 
     private function buildXml(): string

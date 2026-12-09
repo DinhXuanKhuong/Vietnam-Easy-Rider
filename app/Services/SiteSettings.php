@@ -3,9 +3,8 @@
 namespace App\Services;
 
 use App\Models\SiteSetting;
+use App\Support\PublicCache;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\Cache;
-use Throwable;
 
 class SiteSettings
 {
@@ -74,13 +73,7 @@ class SiteSettings
     /** @return array<string, array<string, mixed>> */
     public function all(): array
     {
-        try {
-            return Cache::remember(self::CACHE_KEY, 30, fn (): array => $this->loadFromDatabase());
-        } catch (Throwable $error) {
-            report($error);
-
-            return $this->loadFromDatabase();
-        }
+        return app(PublicCache::class)->remember('settings', 'all', fn (): array => $this->loadFromDatabase());
     }
 
     /** @return array<string, mixed> */
@@ -109,13 +102,7 @@ class SiteSettings
 
     public function invalidate(): void
     {
-        try {
-            Cache::forget(self::CACHE_KEY);
-        } catch (Throwable $error) {
-            report($error);
-        }
-
-        app(SitemapGenerator::class)->invalidate();
+        app(PublicCache::class)->bump('settings');
     }
 
     /** @return array<string, array<string, mixed>> */
