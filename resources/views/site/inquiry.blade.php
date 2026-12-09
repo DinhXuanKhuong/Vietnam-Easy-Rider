@@ -2,13 +2,24 @@
     <h2>{{ __('inquiry.heading') }}</h2>
     <p>{{ __('inquiry.intro') }}</p>
     @if (session('inquiry_received'))
-        <p role="status">{{ __('inquiry.success') }}</p>
+        <p role="status">
+            {{ __('inquiry.success') }}
+            @if (session('inquiry_reference'))
+                <strong>{{ __('inquiry.reference_label', ['reference' => session('inquiry_reference')]) }}</strong>
+            @endif
+        </p>
     @endif
     @if ($errors->any())
         <p role="alert">{{ __('inquiry.review_fields') }}</p>
     @endif
     @csrf
     <input type="hidden" name="request_id" value="{{ old('request_id', (string) \Illuminate\Support\Str::uuid()) }}">
+    <div class="visually-hidden" aria-hidden="true">
+        <label>
+            {{ __('inquiry.attributes.website') }}
+            <input type="text" name="website" value="" tabindex="-1" autocomplete="off">
+        </label>
+    </div>
     @if ($catalogTourId ?? null)
         <input type="hidden" name="tour_id" value="{{ $catalogTourId }}">
     @endif
@@ -31,11 +42,32 @@
             <input name="name" value="{{ old('name') }}" autocomplete="name" maxlength="120" required>
         </label>
         @error('name') <p class="field-error">{{ $message }}</p> @enderror
+        <p class="meta">{{ __('inquiry.contact_hint') }}</p>
         <label>
             {{ __('inquiry.attributes.email') }}
-            <input name="email" value="{{ old('email') }}" type="email" autocomplete="email" maxlength="254" required>
+            <input name="email" value="{{ old('email') }}" type="email" autocomplete="email" maxlength="254">
         </label>
         @error('email') <p class="field-error">{{ $message }}</p> @enderror
+        <label>
+            {{ __('inquiry.attributes.phone') }}
+            <input name="phone" value="{{ old('phone') }}" type="tel" autocomplete="tel" maxlength="32" placeholder="{{ __('inquiry.phone_placeholder') }}">
+        </label>
+        @error('phone') <p class="field-error">{{ $message }}</p> @enderror
+        <label>
+            {{ __('inquiry.attributes.start_date') }}
+            <input name="start_date" value="{{ old('start_date') }}" type="date">
+        </label>
+        @error('start_date') <p class="field-error">{{ $message }}</p> @enderror
+        <label>
+            {{ __('inquiry.attributes.end_date') }}
+            <input name="end_date" value="{{ old('end_date') }}" type="date">
+        </label>
+        @error('end_date') <p class="field-error">{{ $message }}</p> @enderror
+        <label>
+            {{ __('inquiry.attributes.party_size') }}
+            <input name="party_size" value="{{ old('party_size') }}" type="number" min="1" max="20">
+        </label>
+        @error('party_size') <p class="field-error">{{ $message }}</p> @enderror
         <label>
             {{ __('inquiry.attributes.message') }}
             @php($defaultMessage = ($tourTitle ?? null)

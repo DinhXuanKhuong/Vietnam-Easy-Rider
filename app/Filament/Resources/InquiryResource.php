@@ -17,11 +17,14 @@ class InquiryResource extends Resource
         return $table
             ->defaultSort('created_at', 'desc')
             ->columns([
+                TextColumn::make('public_reference')->label('Ref')->searchable(),
+                TextColumn::make('status')->badge(),
                 TextColumn::make('created_at')->dateTime(),
                 TextColumn::make('service')->badge(),
                 TextColumn::make('locale')->label('Language'),
                 TextColumn::make('name')->searchable(),
                 TextColumn::make('email')->searchable(),
+                TextColumn::make('phone')->searchable(),
                 TextColumn::make('message')->wrap(),
             ]);
     }
