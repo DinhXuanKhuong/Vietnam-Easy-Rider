@@ -81,6 +81,7 @@ class TourPageController
         ]);
 
         $response = response()->view('site.tour-detail', [
+            'currentSection' => 'tours',
             'tour' => $tour,
             'language' => $locale,
             'translation' => $translation,

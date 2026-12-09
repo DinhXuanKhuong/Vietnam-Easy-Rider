@@ -18,18 +18,11 @@
     $secondaryCta = ($cta['secondary_label_'.$locale] ?? null) ?: __('site.home.secondary_cta');
     $bookingNote = $cta['booking_note_'.$locale] ?? null;
 
-    $heroImageUrl = '/site-preview/media/ride-overlook.webp';
-    $heroImageAlt = $headline;
-    if (($heroMedia ?? null) && $heroMedia->variants !== []) {
-        $sizes = array_keys($heroMedia->variants);
-        rsort($sizes);
-        $heroImageUrl = route('media.site.show', ['image' => $heroMedia->public_id, 'size' => $sizes[0]], absolute: false);
-        $heroImageAlt = $heroMedia->altText($language) ?: $headline;
-    }
+    $heroImageAlt = ($heroMedia ?? null)?->altText($language) ?: $headline;
 @endphp
 
 @section('content')
-    <section class="wrap section hero">
+    <section class="wrap section hero-live">
         <div class="section-intro">
             <p class="eyebrow">{{ $eyebrow }}</p>
             <h1>{{ $headline }}</h1>
@@ -43,7 +36,20 @@
             </div>
         </div>
         <figure class="hero-media">
-            <img src="{{ $heroImageUrl }}" alt="{{ $heroImageAlt }}" loading="eager">
+            @if (($heroMedia ?? null) && $heroMedia->variants !== [])
+                @include('site.tour-image', [
+                    'image' => $heroMedia,
+                    'preview' => false,
+                    'eager' => true,
+                    'publicRoute' => 'media.site.show',
+                    'sizes' => '(max-width: 57rem) 100vw, 48vw',
+                ])
+            @else
+                <picture>
+                    <source media="(max-width: 38rem)" srcset="/site-preview/media/ride-overlook-mobile.webp">
+                    <img src="/site-preview/media/ride-overlook.webp" alt="{{ $heroImageAlt }}" width="900" height="600" loading="eager" fetchpriority="high" decoding="async">
+                </picture>
+            @endif
         </figure>
     </section>
 
@@ -73,7 +79,7 @@
             </header>
             <div class="cards">
                 @foreach ($featuredTours as $item)
-                    @include('site.tour-card', ['item' => $item])
+                    @include('site.tour-card', ['item' => $item, 'headingTag' => 'h3'])
                 @endforeach
             </div>
         </section>
@@ -87,7 +93,7 @@
             </header>
             <div class="cards">
                 @foreach ($featuredRentals as $item)
-                    @include('site.rental-card', ['item' => $item])
+                    @include('site.rental-card', ['item' => $item, 'headingTag' => 'h3'])
                 @endforeach
             </div>
         </section>
@@ -111,7 +117,7 @@
             </header>
             <div class="cards">
                 @foreach ($featuredArticles as $item)
-                    @include('site.article-card', ['item' => $item])
+                    @include('site.article-card', ['item' => $item, 'headingTag' => 'h3'])
                 @endforeach
             </div>
         </section>

@@ -9,6 +9,8 @@
 
     $locale = $language->value;
     $alternate = $language->alternate();
+    $siteSettings = $siteSettings ?? app(\App\Services\SiteSettings::class)->all();
+    $logoMedia = $logoMedia ?? app(\App\Services\PublicPages::class)->siteMedia($siteSettings['brand']['logo_media_id'] ?? null);
     $brandName = ($siteSettings['brand']['site_name'] ?? null) ?: 'Vietnam Easy Rider';
     $contact = $siteSettings['contact'] ?? [];
     $footer = $siteSettings['footer'] ?? [];
@@ -17,11 +19,16 @@
 
     $logoUrl = '/site-preview/media/vietnam-easy-rider-logo.png';
     $logoAlt = $brandName;
+    $logoWidth = 211;
+    $logoHeight = 87;
     if (($logoMedia ?? null) && $logoMedia->variants !== []) {
         $sizes = array_keys($logoMedia->variants);
         sort($sizes);
-        $logoUrl = route('media.site.show', ['image' => $logoMedia->public_id, 'size' => $sizes[0]], absolute: false);
+        $chosenSize = $sizes[0];
+        $logoUrl = route('media.site.show', ['image' => $logoMedia->public_id, 'size' => $chosenSize], absolute: false);
         $logoAlt = $logoMedia->altText($language) ?: $brandName;
+        $logoWidth = $logoMedia->variants[$chosenSize]['width'] ?? 211;
+        $logoHeight = $logoMedia->variants[$chosenSize]['height'] ?? 87;
     }
 
     $navItems = [
@@ -50,6 +57,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @include('site.seo-head')
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:wght@500;600;700&display=swap">
     <link rel="stylesheet" href="/site-preview/style.css">
     <script src="/site-preview/preview.js" defer></script>
 </head>
@@ -58,7 +68,7 @@
 <header class="masthead">
     <div class="wrap masthead-inner">
         <a class="wordmark" href="{{ PublicPages::homeUrl($language) }}">
-            <img class="brand-logo" src="{{ $logoUrl }}" alt="{{ $logoAlt }}" width="211" height="87">
+            <img class="brand-logo" src="{{ $logoUrl }}" alt="{{ $logoAlt }}" width="{{ $logoWidth }}" height="{{ $logoHeight }}" loading="eager" decoding="async">
         </a>
         <nav class="desktop" aria-label="{{ __('site.menu') }}">
             @foreach ($navItems as $item)
@@ -90,7 +100,7 @@
 <footer>
     <div class="wrap footer">
         <a class="wordmark" href="{{ PublicPages::homeUrl($language) }}">
-            <img class="brand-logo" src="{{ $logoUrl }}" alt="{{ $logoAlt }}" width="211" height="87">
+            <img class="brand-logo" src="{{ $logoUrl }}" alt="{{ $logoAlt }}" width="{{ $logoWidth }}" height="{{ $logoHeight }}" loading="lazy" decoding="async">
         </a>
         <div class="footer-summary">
             <p>{{ $footerSummary }}</p>

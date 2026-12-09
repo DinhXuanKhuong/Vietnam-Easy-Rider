@@ -230,6 +230,7 @@ class SiteController
         ]);
 
         $response = response()->view('site.rental-catalog', [
+            'currentSection' => 'rentals',
             'language' => $language,
             'pageTitle' => $title,
             'pageDescription' => $description,
@@ -286,6 +287,7 @@ class SiteController
         ]);
 
         $response = response()->view('site.article-catalog', [
+            'currentSection' => 'blog',
             'language' => $language,
             'pageTitle' => $title,
             'pageDescription' => $description,
@@ -347,6 +349,7 @@ class SiteController
         ]);
 
         $response = response()->view('site.tour-catalog', [
+            'currentSection' => 'tours',
             'language' => $language,
             'pageTitle' => $title,
             'pageDescription' => $description,

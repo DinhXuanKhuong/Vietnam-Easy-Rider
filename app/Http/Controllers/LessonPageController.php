@@ -71,6 +71,7 @@ class LessonPageController
         ]);
 
         $response = response()->view('site.lesson-detail', [
+            'currentSection' => 'lessons',
             'lesson' => $lessonService,
             'language' => $locale,
             'translation' => $translation,
