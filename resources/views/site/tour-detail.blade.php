@@ -66,6 +66,11 @@
     @endforeach
     @if (! $preview && $translation)
         <p><a class="button" href="{{ route('site.page', ['locale' => $language->value, 'page' => $english ? 'contact' : 'lien-he', 'service' => 'tours', 'tour-id' => $tour->id], absolute: false) }}">{{ __('tours.request') }}</a></p>
+        @include('site.direct-contact-cta', [
+            'language' => $language,
+            'serviceTitle' => $translation->title,
+            'publicUrl' => url(\App\Services\PublicTours::url($language, $translation->slug)),
+        ])
     @endif
 </article>
 @if ($related->isNotEmpty())

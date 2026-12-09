@@ -70,6 +70,16 @@ return [
         'email' => 'Email',
         'address' => 'Address',
     ],
+    'direct_contact' => [
+        'heading' => 'Or contact us directly',
+        'whatsapp' => 'WhatsApp',
+        'zalo' => 'Zalo',
+        'call' => 'Call :phone',
+        'email' => 'Email',
+        'whatsapp_message' => 'Hello Vietnam Easy Rider, I am interested in :item.',
+        'whatsapp_message_with_url' => 'Hello Vietnam Easy Rider, I am interested in :item (:url).',
+        'email_subject' => 'Inquiry: :item',
+    ],
     'reviews' => [
         'title' => 'Guest Reviews',
         'description' => 'Verified reviews from riders who explored Vietnam with our local Easy Rider guides.',

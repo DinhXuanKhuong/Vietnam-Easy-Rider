@@ -28,6 +28,13 @@
                 <a class="text-link" href="{{ \App\Services\PublicRentals::indexUrl($language) }}">{{ __('lessons.explore_rentals') }}</a>
                 <a class="text-link" href="{{ \App\Services\PublicTours::indexUrl($language) }}">{{ __('lessons.explore_tours') }}</a>
             </div>
+            @if (! $preview && $translation)
+                @include('site.direct-contact-cta', [
+                    'language' => $language,
+                    'serviceTitle' => $translation->title,
+                    'publicUrl' => url(\App\Services\PublicLessons::url($language)),
+                ])
+            @endif
         </section>
     </div>
     @if ($lesson->cover)

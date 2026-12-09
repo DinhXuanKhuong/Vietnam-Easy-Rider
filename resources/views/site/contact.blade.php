@@ -1,16 +1,20 @@
 @extends('site.layout')
 
 @php
-    $locale = $language->value;
-    $contact = $siteSettings['contact'] ?? [];
-    $phone = ($contact['phone'] ?? null) ?: '+84 772 219 890';
-    $telHref = 'tel:'.preg_replace('/[^+0-9]/', '', $phone);
-    $email = $contact['email'] ?? null;
-    $address = $contact['address_'.$locale] ?? null;
-    $whatsappUrl = ($contact['whatsapp_url'] ?? null) ?: 'https://wa.me/84772219890';
-    $zaloUrl = ($contact['zalo_url'] ?? null) ?: 'https://zalo.me/84772219890';
-    $instagramUrl = ($contact['instagram_url'] ?? null) ?: 'https://www.instagram.com/vietnam_dalat_easyrider/';
-    $facebookUrl = $contact['facebook_url'] ?? null;
+    $channels = app(\App\Support\DirectContactLinks::class)->forContext(
+        $language,
+        $tourTitle ?? $rentalTitle ?? null,
+    );
+    $phone = $channels['phone'];
+    $telHref = $channels['tel_href'];
+    $email = $channels['email'];
+    $mailtoHref = $channels['mailto_href'];
+    $address = $channels['address'];
+    $whatsappBase = $channels['whatsapp_base'];
+    $whatsappUrl = $channels['whatsapp_url'];
+    $zaloUrl = $channels['zalo_url'];
+    $instagramUrl = $channels['instagram_url'];
+    $facebookUrl = $channels['facebook_url'];
 @endphp
 
 @section('content')
@@ -33,13 +37,13 @@
                 <h2>{{ __('site.contact.channels_heading') }}</h2>
                 <ul class="contact-channels">
                     <li><span>{{ __('site.contact.phone') }}</span> <a href="{{ $telHref }}">{{ $phone }}</a></li>
-                    @if ($email)
-                        <li><span>{{ __('site.contact.email') }}</span> <a href="mailto:{{ $email }}">{{ $email }}</a></li>
+                    @if ($email && $mailtoHref)
+                        <li><span>{{ __('site.contact.email') }}</span> <a href="{{ $mailtoHref }}">{{ $email }}</a></li>
                     @endif
                     @if ($address)
                         <li><span>{{ __('site.contact.address') }}</span> <span>{{ $address }}</span></li>
                     @endif
-                    <li><span>WhatsApp</span> <a href="{{ $whatsappUrl }}" rel="noopener noreferrer">{{ $whatsappUrl }}</a></li>
+                    <li><span>WhatsApp</span> <a href="{{ $whatsappUrl }}" rel="noopener noreferrer">{{ $whatsappBase }}</a></li>
                     <li><span>Zalo</span> <a href="{{ $zaloUrl }}" rel="noopener noreferrer">{{ $zaloUrl }}</a></li>
                     <li><span>Instagram</span> <a href="{{ $instagramUrl }}" rel="noopener noreferrer">{{ $instagramUrl }}</a></li>
                     @if ($facebookUrl)

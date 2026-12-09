@@ -34,13 +34,15 @@
         ['key' => 'search', 'href' => PublicPages::searchUrl($language), 'label' => __('site.nav.search')],
     ];
 
-    $phone = ($contact['phone'] ?? null) ?: '+84 772 219 890';
-    $telHref = 'tel:'.preg_replace('/[^+0-9]/', '', $phone);
-    $whatsappUrl = ($contact['whatsapp_url'] ?? null) ?: 'https://wa.me/84772219890';
-    $zaloUrl = ($contact['zalo_url'] ?? null) ?: 'https://zalo.me/84772219890';
-    $instagramUrl = ($contact['instagram_url'] ?? null) ?: 'https://www.instagram.com/vietnam_dalat_easyrider/';
-    $facebookUrl = $contact['facebook_url'] ?? null;
-    $email = $contact['email'] ?? null;
+    $channels = app(\App\Support\DirectContactLinks::class)->forContext($language);
+    $phone = $channels['phone'];
+    $telHref = $channels['tel_href'];
+    $whatsappUrl = $channels['whatsapp_url'];
+    $zaloUrl = $channels['zalo_url'];
+    $instagramUrl = $channels['instagram_url'];
+    $facebookUrl = $channels['facebook_url'];
+    $email = $channels['email'];
+    $mailtoHref = $channels['mailto_href'];
 @endphp
 <!doctype html>
 <html lang="{{ $locale }}">
@@ -111,8 +113,8 @@
             <h2>{{ __('site.footer.contact_us') }}</h2>
             <ul class="contact-channels">
                 <li><span>{{ __('site.contact.phone') }}</span> <a href="{{ $telHref }}">{{ $phone }}</a></li>
-                @if ($email)
-                    <li><span>{{ __('site.contact.email') }}</span> <a href="mailto:{{ $email }}">{{ $email }}</a></li>
+                @if ($email && $mailtoHref)
+                    <li><span>{{ __('site.contact.email') }}</span> <a href="{{ $mailtoHref }}">{{ $email }}</a></li>
                 @endif
                 <li><span>WhatsApp</span> <a href="{{ $whatsappUrl }}" rel="noopener noreferrer">{{ $phone }}</a></li>
                 <li><span>Zalo</span> <a href="{{ $zaloUrl }}" rel="noopener noreferrer">{{ $phone }}</a></li>

@@ -70,6 +70,16 @@ return [
         'email' => 'Email',
         'address' => 'Địa chỉ',
     ],
+    'direct_contact' => [
+        'heading' => 'Hoặc liên hệ trực tiếp',
+        'whatsapp' => 'WhatsApp',
+        'zalo' => 'Zalo',
+        'call' => 'Gọi :phone',
+        'email' => 'Gửi email',
+        'whatsapp_message' => 'Xin chào Vietnam Easy Rider, tôi quan tâm đến :item.',
+        'whatsapp_message_with_url' => 'Xin chào Vietnam Easy Rider, tôi quan tâm đến :item (:url).',
+        'email_subject' => 'Yêu cầu tư vấn: :item',
+    ],
     'reviews' => [
         'title' => 'Đánh giá khách hàng',
         'description' => 'Nhận xét thực tế từ du khách đã đồng hành cùng đội ngũ Vietnam Easy Rider.',
