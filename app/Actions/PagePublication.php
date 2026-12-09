@@ -25,6 +25,8 @@ class PagePublication
             $record->forceFill(['status' => PublishStatus::Published, 'published_at' => now()])->save();
             $this->audit($actor, $record, 'page.publish', PublishStatus::Draft);
         });
+
+        $this->invalidateCache();
     }
 
     public function archive(User $actor, Page $page): void
@@ -42,6 +44,7 @@ class PagePublication
         Gate::forUser($actor)->authorize('updatePublished', $page);
         $this->validateForPublish($page);
         $this->audit($actor, $page, 'page.update_published', PublishStatus::Published);
+        $this->invalidateCache();
     }
 
     private function transition(User $actor, Page $page, string $ability, PublishStatus $status): void
@@ -53,6 +56,8 @@ class PagePublication
             $record->forceFill(['status' => $status])->save();
             $this->audit($actor, $record, 'page.'.$ability, $before);
         });
+
+        $this->invalidateCache();
     }
 
     private function lock(Page $page): Page
@@ -98,12 +103,15 @@ class PagePublication
             ], JSON_THROW_ON_ERROR),
         ]);
 
-        DB::afterCommit(function (): void {
-            try {
-                Cache::forget(self::CACHE_KEY);
-            } catch (Throwable $error) {
-                report($error);
-            }
-        });
+        DB::afterCommit(fn () => $this->invalidateCache());
+    }
+
+    private function invalidateCache(): void
+    {
+        try {
+            Cache::forget(self::CACHE_KEY);
+        } catch (Throwable $error) {
+            report($error);
+        }
     }
 }

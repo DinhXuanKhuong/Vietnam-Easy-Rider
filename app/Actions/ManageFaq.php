@@ -22,7 +22,7 @@ class ManageFaq
 
     public function save(User $actor, array $data, ?Faq $existing = null): Faq
     {
-        return DB::transaction(function () use ($actor, $data, $existing): Faq {
+        $faq = DB::transaction(function () use ($actor, $data, $existing): Faq {
             $faq = $existing ? Faq::query()->lockForUpdate()->findOrFail($existing->id) : new Faq;
             Gate::forUser($actor)->authorize($existing ? 'update' : 'create', $existing ? $faq : Faq::class);
 
@@ -73,11 +73,15 @@ class ManageFaq
 
             return $faq;
         });
+
+        $this->invalidateCache();
+
+        return $faq;
     }
 
     public function delete(User $actor, Faq $faq): bool
     {
-        return DB::transaction(function () use ($actor, $faq): bool {
+        $deleted = DB::transaction(function () use ($actor, $faq): bool {
             $locked = Faq::query()->lockForUpdate()->findOrFail($faq->id);
             Gate::forUser($actor)->authorize('delete', $locked);
 
@@ -88,6 +92,10 @@ class ManageFaq
 
             return (bool) $locked->delete();
         });
+
+        $this->invalidateCache();
+
+        return $deleted;
     }
 
     public function formData(Faq $faq): array
@@ -134,12 +142,15 @@ class ManageFaq
             'safe_changes' => json_encode($safeChanges, JSON_THROW_ON_ERROR),
         ]);
 
-        DB::afterCommit(function (): void {
-            try {
-                Cache::forget(self::CACHE_KEY);
-            } catch (Throwable $error) {
-                report($error);
-            }
-        });
+        DB::afterCommit(fn () => $this->invalidateCache());
+    }
+
+    private function invalidateCache(): void
+    {
+        try {
+            Cache::forget(self::CACHE_KEY);
+        } catch (Throwable $error) {
+            report($error);
+        }
     }
 }

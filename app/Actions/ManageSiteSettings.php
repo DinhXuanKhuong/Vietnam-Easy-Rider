@@ -131,6 +131,8 @@ class ManageSiteSettings
             DB::afterCommit(fn () => app(SiteSettings::class)->invalidate());
         });
 
+        app(SiteSettings::class)->invalidate();
+
         return $merged;
     }
 

@@ -21,7 +21,7 @@ class ManageReview
 
     public function save(User $actor, array $data, ?Review $existing = null): Review
     {
-        return DB::transaction(function () use ($actor, $data, $existing): Review {
+        $review = DB::transaction(function () use ($actor, $data, $existing): Review {
             $review = $existing ? Review::query()->lockForUpdate()->findOrFail($existing->id) : new Review;
             Gate::forUser($actor)->authorize($existing ? 'update' : 'create', $existing ? $review : Review::class);
 
@@ -82,11 +82,15 @@ class ManageReview
 
             return $review;
         });
+
+        $this->invalidateCache();
+
+        return $review;
     }
 
     public function delete(User $actor, Review $review): bool
     {
-        return DB::transaction(function () use ($actor, $review): bool {
+        $deleted = DB::transaction(function () use ($actor, $review): bool {
             $locked = Review::query()->lockForUpdate()->findOrFail($review->id);
             Gate::forUser($actor)->authorize('delete', $locked);
 
@@ -96,6 +100,10 @@ class ManageReview
 
             return (bool) $locked->delete();
         });
+
+        $this->invalidateCache();
+
+        return $deleted;
     }
 
     public function formData(Review $review): array
@@ -142,12 +150,15 @@ class ManageReview
             'safe_changes' => json_encode($safeChanges, JSON_THROW_ON_ERROR),
         ]);
 
-        DB::afterCommit(function (): void {
-            try {
-                Cache::forget(self::CACHE_KEY);
-            } catch (Throwable $error) {
-                report($error);
-            }
-        });
+        DB::afterCommit(fn () => $this->invalidateCache());
+    }
+
+    private function invalidateCache(): void
+    {
+        try {
+            Cache::forget(self::CACHE_KEY);
+        } catch (Throwable $error) {
+            report($error);
+        }
     }
 }

@@ -226,8 +226,9 @@ class ContentGovernanceTest extends TestCase
         // Audit log must not leak guest quote text.
         $audit = DB::table('audit_logs')->where('action', 'review.update')->latest('id')->first();
         $this->assertNotNull($audit);
-        $this->assertStringNotContainsString('Unforgettable ride', $audit->safe_changes);
-        $this->assertStringContainsString('"has_evidence":true', $audit->safe_changes);
+        $this->assertStringNotContainsString('Unforgettable ride', (string) $audit->safe_changes);
+        $changes = json_decode((string) $audit->safe_changes, true, flags: JSON_THROW_ON_ERROR);
+        $this->assertTrue($changes['has_evidence'] ?? false);
     }
 
     public function test_pages_bilingual_workflow_sanitization_and_permissions(): void
@@ -430,7 +431,8 @@ class ContentGovernanceTest extends TestCase
         // Audit log only records changed group keys, not raw contact/email values.
         $audit = DB::table('audit_logs')->where('action', 'site_settings.update')->latest('id')->first();
         $this->assertNotNull($audit);
-        $this->assertStringContainsString('"brand"', $audit->safe_changes);
-        $this->assertStringNotContainsString('hello@vietnameasyrider.example', $audit->safe_changes);
+        $changes = json_decode((string) $audit->safe_changes, true, flags: JSON_THROW_ON_ERROR);
+        $this->assertContains('brand', $changes['groups'] ?? []);
+        $this->assertStringNotContainsString('hello@vietnameasyrider.example', (string) $audit->safe_changes);
     }
 }
