@@ -99,6 +99,19 @@ class ViewInquiry extends ViewRecord
                     $this->refreshRecordState();
                     Notification::make()->success()->title('Internal note saved.')->send();
                 }),
+
+            Action::make('retryNotifications')
+                ->label('Retry failed notifications')
+                ->authorize(fn (Inquiry $record): bool => Gate::allows('update', $record) && $record->hasDeliveryFailure())
+                ->requiresConfirmation()
+                ->action(function (Inquiry $record): void {
+                    $requeued = app(ManageInquiry::class)->retryFailedNotifications(Filament::auth()->user(), $record);
+                    $this->refreshRecordState();
+                    Notification::make()
+                        ->success()
+                        ->title($requeued > 0 ? 'Failed notifications queued for retry.' : 'No failed notifications to retry.')
+                        ->send();
+                }),
         ];
     }
 
