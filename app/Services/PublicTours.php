@@ -3,20 +3,33 @@
 namespace App\Services;
 
 use App\Enums\Locale;
+use App\Enums\PublishStatus;
 use App\Models\RegionTranslation;
 use App\Models\Tour;
 use App\Models\TourCategoryTranslation;
 use App\Models\TourTranslation;
+use App\Support\PublicCache;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\Cache;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
-use Throwable;
 
 class PublicTours
 {
+    /** @var list<string> */
+    private const CARD_COLUMNS = [
+        'tour_translations.id',
+        'tour_translations.tour_id',
+        'tour_translations.locale',
+        'tour_translations.slug',
+        'tour_translations.title',
+        'tour_translations.excerpt',
+        'tour_translations.start_location',
+        'tour_translations.end_location',
+    ];
+
     public static function section(Locale $locale): string
     {
         return $locale === Locale::English ? 'tours' : 'tour';
@@ -73,7 +86,68 @@ class PublicTours
 
     public function catalog(Locale $locale, array $filters, ?TourCategoryTranslation $category = null): LengthAwarePaginator
     {
-        $query = $this->localizedTours($locale)->whereIn('tours.id', $this->publishedTourIds());
+        $page = max(1, Paginator::resolveCurrentPage());
+        if ($filters === [] && $page <= 10) {
+            $catKey = $category ? (string) $category->tour_category_id : 'all';
+            $payload = app(PublicCache::class)->remember(
+                'tours',
+                "catalog:{$locale->value}:{$catKey}:p{$page}",
+                function () use ($locale, $category, $page): array {
+                    $paginator = $this->runCatalogQuery($locale, [], $category, $page);
+
+                    return [
+                        'items' => $paginator->items(),
+                        'total' => $paginator->total(),
+                        'perPage' => $paginator->perPage(),
+                        'page' => $paginator->currentPage(),
+                    ];
+                },
+            );
+
+            return new LengthAwarePaginator(
+                $payload['items'],
+                $payload['total'],
+                $payload['perPage'],
+                $payload['page'],
+                ['path' => Paginator::resolveCurrentPath()],
+            );
+        }
+
+        return $this->runCatalogQuery($locale, $filters, $category, $page);
+    }
+
+    public function category(Locale $locale, string $slug): TourCategoryTranslation
+    {
+        return $this->categories($locale)->where('slug', $slug)->with('category.translations')->firstOrFail();
+    }
+
+    public function choices(Locale $locale): array
+    {
+        return app(PublicCache::class)->remember('tours', "choices:{$locale->value}", fn (): array => [
+            'regions' => RegionTranslation::query()->where('locale', $locale->value)
+                ->whereHas('region.tours', fn (Builder $tour) => $tour->published())
+                ->orderBy('name')->pluck('name', 'slug'),
+            'categories' => $this->categories($locale)->orderBy('name')->pluck('name', 'slug'),
+        ]);
+    }
+
+    /** @return Collection<int, TourTranslation> */
+    public function related(Tour $tour, Locale $locale): Collection
+    {
+        return app(PublicCache::class)->remember(
+            'tours',
+            "related:{$locale->value}:{$tour->id}",
+            fn (): Collection => $this->localizedTours($locale)->where('tours.id', '!=', $tour->id)
+                ->where(fn (Builder $query) => $query->where('tours.tour_category_id', $tour->tour_category_id)
+                    ->orWhere('tours.region_id', $tour->region_id))
+                ->orderByDesc('tours.is_featured')->orderByDesc('tours.published_at')->orderBy('tours.id')
+                ->limit(4)->get(),
+        );
+    }
+
+    private function runCatalogQuery(Locale $locale, array $filters, ?TourCategoryTranslation $category, int $page): LengthAwarePaginator
+    {
+        $query = $this->localizedTours($locale);
         if ($category) {
             $query->where('tours.tour_category_id', $category->tour_category_id);
         } elseif (isset($filters['category'])) {
@@ -101,32 +175,7 @@ class PublicTours
             default => $query->orderByDesc('tours.is_featured')->orderByDesc('tours.published_at'),
         };
 
-        return $query->orderBy('tours.id')->paginate(12)->appends($filters);
-    }
-
-    public function category(Locale $locale, string $slug): TourCategoryTranslation
-    {
-        return $this->categories($locale)->where('slug', $slug)->with('category.translations')->firstOrFail();
-    }
-
-    public function choices(Locale $locale): array
-    {
-        return [
-            'regions' => RegionTranslation::query()->where('locale', $locale->value)
-                ->whereHas('region.tours', fn (Builder $tour) => $tour->published())
-                ->orderBy('name')->pluck('name', 'slug'),
-            'categories' => $this->categories($locale)->orderBy('name')->pluck('name', 'slug'),
-        ];
-    }
-
-    /** @return Collection<int, TourTranslation> */
-    public function related(Tour $tour, Locale $locale): Collection
-    {
-        return $this->localizedTours($locale)->where('tours.id', '!=', $tour->id)
-            ->where(fn (Builder $query) => $query->where('tours.tour_category_id', $tour->tour_category_id)
-                ->orWhere('tours.region_id', $tour->region_id))
-            ->orderByDesc('tours.is_featured')->orderByDesc('tours.published_at')->orderBy('tours.id')
-            ->limit(4)->get();
+        return $query->orderBy('tours.id')->paginate(12, ['*'], 'page', $page)->appends($filters);
     }
 
     private function categories(Locale $locale): Builder
@@ -138,37 +187,17 @@ class PublicTours
 
     private function localizedTours(Locale $locale): Builder
     {
-        return TourTranslation::query()->select('tour_translations.*')
+        return TourTranslation::query()->select(self::CARD_COLUMNS)
             ->join('tours', 'tours.id', '=', 'tour_translations.tour_id')
             ->where('tour_translations.locale', $locale->value)
-            ->whereHas('tour', fn (Builder $tour) => $tour->published())
+            ->where('tours.status', PublishStatus::Published->value)
+            ->whereNotNull('tours.published_at')
+            ->where('tours.published_at', '<=', now())
             ->with(['tour.cover.translations']);
-    }
-
-    private function publishedTourIds(): array
-    {
-        try {
-            return Cache::remember('tours.catalog.ids', 30, fn (): array => $this->publishedIds());
-        } catch (Throwable $error) {
-            report($error);
-
-            return $this->publishedIds();
-        }
     }
 
     public function invalidate(): void
     {
-        try {
-            Cache::forget('tours.catalog.ids');
-        } catch (Throwable $error) {
-            report($error);
-        }
-
-        app(SitemapGenerator::class)->invalidate();
-    }
-
-    private function publishedIds(): array
-    {
-        return Tour::query()->published()->pluck('id')->all();
+        app(PublicCache::class)->bump('tours');
     }
 }
