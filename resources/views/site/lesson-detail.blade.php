@@ -1,6 +1,6 @@
-@extends('site.generated.'.$language->value.'.lesson-shell')
+@extends('site.layout')
 
-@section('lesson-content')
+@section('content')
 @php
     $english = $language === \App\Enums\Locale::English;
     $currencyLocale = $english ? 'en_US' : 'vi_VN';

@@ -10,7 +10,7 @@
         </a>
     @endif
     <div class="card-body">
-        <h2><a href="{{ $detail }}">{{ $item->title }}</a></h2>
+        <{{ $headingTag ?? 'h2' }}><a href="{{ $detail }}">{{ $item->title }}</a></{{ $headingTag ?? 'h2' }}>
         @if ($item->excerpt)
             <p>{{ $item->excerpt }}</p>
         @endif

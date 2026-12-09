@@ -82,6 +82,7 @@ class RentalPageController
         ]);
 
         $response = response()->view('site.rental-detail', [
+            'currentSection' => 'rentals',
             'rental' => $rental,
             'language' => $locale,
             'translation' => $translation,

@@ -17,15 +17,38 @@ await Promise.all([
   cp(join(preview, 'preview.js'), join(assets, 'preview.js')),
 ]);
 
-const css = await readFile(join(preview, 'style.css'), 'utf8');
+const googleFontsLinks = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:wght@500;600;700&display=swap">';
+const css = (await readFile(join(preview, 'style.css'), 'utf8'))
+  .replace(/^@import url\('https:\/\/fonts\.googleapis\.com\/[^']*'\);\s*/m, '');
 await writeFile(join(assets, 'style.css'), css + `
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important }
+}
+.hero-live { background: var(--forest); color: var(--white); display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(1.5rem, 4vw, 3rem); align-items: center; padding: clamp(1.5rem, 4vw, 3rem); margin-top: 1.5rem }
+.hero-live .section-intro { margin-bottom: 0 }
+.hero-live h1, .hero-live p { color: var(--white) }
+.hero-live .eyebrow, .hero-live .meta { color: #f3e6d0; font-weight: 600; margin: 0 0 .5rem }
+.hero-live .text-link { color: var(--white); text-decoration: underline }
+.hero-live .hero-media { margin: 0; aspect-ratio: 3 / 2; overflow: hidden; background: var(--sand) }
+.card h3 { font-family: var(--display); color: var(--forest); line-height: 1.15; margin: 0; font-weight: 600; font-size: clamp(1.33rem, 2.35vw, 1.78rem); text-wrap: pretty; overflow-wrap: break-word; min-width: 0 }
+.card h3 a { text-decoration: none }
+.card h3 a:hover { text-decoration: underline }
+.contact-layout { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .9fr); gap: clamp(1.5rem, 4vw, 3rem); align-items: start; margin-top: 1.5rem }
+.contact-aside { background: var(--paper); border: 1px solid var(--sand); padding: clamp(1rem, 3vw, 2rem) }
+.form-status { background: #edf5ef; border: 1px solid var(--forest); color: var(--forest); padding: .85rem 1rem; margin-bottom: 1rem }
+.form-alert { background: #fdf0ec; border: 1px solid var(--terracotta); color: #763a28; padding: .85rem 1rem; margin-bottom: 1rem; font-weight: 600 }
 .form .consent { display: flex; gap: .65rem; align-items: center; min-height: 44px }
 .form .consent input { min-height: 24px; width: 24px; flex: none }
-.form .field-error { color: var(--terracotta); margin: 0 }
+.form .field-error { color: #763a28; font-weight: 600; margin: 0 }
+.direct-contact-cta { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--sand) }
 .footer-links { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin: .75rem 0 }
 .footer-links a { min-height: 44px; display: inline-flex; align-items: center }
 .prose-content { max-width: 72ch; overflow-wrap: anywhere }
 .prose-content h2, .prose-content h3 { margin-top: 1.5rem }
+.article-body img, .prose-content img { max-width: 100%; height: auto }
+.prose-content table { display: block; max-width: 100%; overflow-x: auto }
+.prose-content pre { overflow-x: auto; max-width: 100% }
 .faq-list { display: grid; gap: .75rem; max-width: 76ch }
 .faq-item { border: 1px solid var(--line, rgba(0, 0, 0, .14)); border-radius: .5rem; padding: .75rem 1rem }
 .faq-item summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center }
@@ -36,14 +59,19 @@ await writeFile(join(assets, 'style.css'), css + `
 .search-groups { display: grid; gap: 2rem; margin-top: 1.5rem }
 .empty-state { border: 1px dashed var(--line, rgba(0, 0, 0, .2)); border-radius: .5rem; padding: 1.25rem; max-width: 68ch }
 .review-card blockquote { margin: .5rem 0; font-style: italic }
+@media (max-width: 57rem) {
+  .hero-live, .contact-layout { grid-template-columns: minmax(0, 1fr) }
+}
 `);
 
 const localAssetUrls = html => html
   .replaceAll('"/media/', '"/site-preview/media/')
+  .replaceAll('<link rel="stylesheet" href="/style.css">', googleFontsLinks + '<link rel="stylesheet" href="/site-preview/style.css">')
   .replaceAll('"/style.css"', '"/site-preview/style.css"')
   .replaceAll('"/preview.js"', '"/site-preview/preview.js"');
 
 const injectSeoHead = (html, alternate, alternatePath) => html
+  .replace(/<meta name="robots" content="[^"]*">\s*/i, '')
   .replace(/<title>.*?<\/title>/, "@include('site.seo-head')")
   .replace(/<meta name="description" content="[^"]*">\s*/, '')
   .replace(new RegExp(`<link rel="alternate" hreflang="${alternate}" href="${alternatePath}">\\s*`), '')

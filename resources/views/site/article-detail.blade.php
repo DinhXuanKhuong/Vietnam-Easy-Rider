@@ -1,6 +1,6 @@
-@extends('site.generated.'.$language->value.'.article-shell')
+@extends('site.layout')
 
-@section('article-content')
+@section('content')
 @php
     $english = $language === \App\Enums\Locale::English;
     $publishedLabel = $article->published_at?->timezone('Asia/Ho_Chi_Minh')->format($english ? 'M j, Y' : 'd/m/Y');
@@ -41,13 +41,22 @@
             {!! $sanitizedBody !!}
         </div>
     @endif
+    @if (! $preview)
+        <section class="note">
+            <h2>{{ $english ? 'Ready to ride the Central Highlands?' : 'Sẵn sàng khám phá Tây Nguyên?' }}</h2>
+            <div class="trip-actions">
+                <a class="button" href="{{ \App\Services\PublicTours::indexUrl($language) }}">{{ __('site.home.primary_cta') }}</a>
+                <a class="text-link" href="{{ \App\Services\PublicPages::pageUrl($language, \App\Enums\PageKey::Contact) }}">{{ __('site.home.secondary_cta') }}</a>
+            </div>
+        </section>
+    @endif
 </article>
 @if ($relatedTours->isNotEmpty())
     <section class="wrap section related">
         <h2>{{ __('articles.related_tours') }}</h2>
         <div class="cards">
             @foreach ($relatedTours as $item)
-                @include('site.tour-card', ['item' => $item])
+                @include('site.tour-card', ['item' => $item, 'headingTag' => 'h3'])
             @endforeach
         </div>
     </section>
@@ -57,7 +66,7 @@
         <h2>{{ __('articles.related_rentals') }}</h2>
         <div class="cards">
             @foreach ($relatedRentals as $item)
-                @include('site.rental-card', ['item' => $item])
+                @include('site.rental-card', ['item' => $item, 'headingTag' => 'h3'])
             @endforeach
         </div>
     </section>

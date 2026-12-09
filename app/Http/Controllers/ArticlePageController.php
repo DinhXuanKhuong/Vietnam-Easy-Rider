@@ -83,6 +83,7 @@ class ArticlePageController
         ]);
 
         $response = response()->view('site.article-detail', [
+            'currentSection' => 'blog',
             'article' => $article,
             'language' => $locale,
             'translation' => $translation,

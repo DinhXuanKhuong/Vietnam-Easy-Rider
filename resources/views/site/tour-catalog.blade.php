@@ -1,6 +1,6 @@
-@extends('site.generated.'.$language->value.'.tour-shell')
+@extends('site.layout')
 
-@section('tour-content')
+@section('content')
     <section class="wrap section catalog">
         @if ($category)
             <p><a class="text-link" href="{{ $indexUrl }}">{{ __('tours.all') }}</a></p>

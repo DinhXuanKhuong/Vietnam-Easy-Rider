@@ -1,6 +1,6 @@
-@extends('site.generated.'.$language->value.'.tour-shell')
+@extends('site.layout')
 
-@section('tour-content')
+@section('content')
 @php($english = $language === \App\Enums\Locale::English)
 <article class="wrap section article">
     @if ($preview)
@@ -17,7 +17,11 @@
     @if ($tour->price_vnd !== null)
         <p><strong>{{ __('tours.price_'.$tour->price_unit->value, ['amount' => \Illuminate\Support\Number::format($tour->price_vnd, locale: $english ? 'en_US' : 'vi_VN')]) }}</strong></p>
     @endif
-    @include('site.tour-image', ['image' => $tour->cover, 'eager' => true])
+    @if ($tour->cover)
+        <div class="photo wide-photo">
+            @include('site.tour-image', ['image' => $tour->cover, 'eager' => true])
+        </div>
+    @endif
     @if ($translation?->body)
         <p>{!! nl2br(e($translation->body)) !!}</p>
     @endif
@@ -30,7 +34,11 @@
                     <strong>{{ $dayText?->title }}</strong>
                     <p>{{ $dayText?->destination }}</p>
                     <p>{{ $dayText?->description }}</p>
-                    @include('site.tour-image', ['image' => $day->media])
+                    @if ($day->media)
+                        <div class="photo">
+                            @include('site.tour-image', ['image' => $day->media])
+                        </div>
+                    @endif
                 </li>
             @endforeach
         </ol>
@@ -44,7 +52,7 @@
                     <li>
                         {{ $stopText->name }}
                         @if (! $preview && ($mapUrl = $stop->mapUrl()))
-                            <a class="text-link" href="{{ $mapUrl }}" rel="noreferrer" aria-label="{{ __('tours.map').' · '.$stopText->name }}">{{ __('tours.map') }}</a>
+                            <a class="text-link" href="{{ $mapUrl }}" rel="noopener noreferrer" aria-label="{{ __('tours.map').' · '.$stopText->name }}">{{ __('tours.map') }}</a>
                         @endif
                     </li>
                 @endif
@@ -61,9 +69,18 @@
             </ul>
         @endif
     @endforeach
-    @foreach ($tour->gallery as $photo)
-        @include('site.tour-image', ['image' => $photo])
-    @endforeach
+    @if ($tour->gallery->isNotEmpty())
+        <section>
+            <h2>{{ $english ? 'Gallery' : 'Thư viện ảnh' }}</h2>
+            <div class="cards">
+                @foreach ($tour->gallery as $photo)
+                    <div class="photo">
+                        @include('site.tour-image', ['image' => $photo])
+                    </div>
+                @endforeach
+            </div>
+        </section>
+    @endif
     @if (! $preview && $translation)
         <p><a class="button" href="{{ route('site.page', ['locale' => $language->value, 'page' => $english ? 'contact' : 'lien-he', 'service' => 'tours', 'tour-id' => $tour->id], absolute: false) }}">{{ __('tours.request') }}</a></p>
         @include('site.direct-contact-cta', [
@@ -78,7 +95,7 @@
         <h2>{{ __('tours.related') }}</h2>
         <div class="cards">
             @foreach ($related as $item)
-                @include('site.tour-card', ['item' => $item])
+                @include('site.tour-card', ['item' => $item, 'headingTag' => 'h3'])
             @endforeach
         </div>
     </section>
