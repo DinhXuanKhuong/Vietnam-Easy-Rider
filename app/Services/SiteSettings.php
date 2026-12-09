@@ -89,6 +89,24 @@ class SiteSettings
         return $this->all()[$key] ?? [];
     }
 
+    /** @return list<int> */
+    public function publicMediaIds(): array
+    {
+        $settings = $this->all();
+        $ids = [];
+
+        foreach ([
+            $settings['brand']['logo_media_id'] ?? null,
+            $settings['hero']['image_media_id'] ?? null,
+        ] as $id) {
+            if (is_int($id) && $id > 0) {
+                $ids[] = $id;
+            }
+        }
+
+        return array_values(array_unique($ids));
+    }
+
     public function invalidate(): void
     {
         try {
