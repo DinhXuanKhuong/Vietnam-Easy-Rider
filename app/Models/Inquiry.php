@@ -2,9 +2,70 @@
 
 namespace App\Models;
 
+use App\Enums\InquiryService;
+use App\Enums\InquiryStatus;
+use App\Enums\Locale;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Inquiry extends Model
 {
-    protected $fillable = ['request_id', 'locale', 'service', 'name', 'email', 'message', 'consented_at'];
+    protected $attributes = [
+        'status' => InquiryStatus::New->value,
+    ];
+
+    protected $fillable = [
+        'request_id',
+        'public_reference',
+        'locale',
+        'service',
+        'tour_id',
+        'rental_id',
+        'name',
+        'email',
+        'phone',
+        'start_date',
+        'end_date',
+        'party_size',
+        'message',
+        'snapshot',
+        'consented_at',
+        'status',
+        'assigned_to',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'locale' => Locale::class,
+            'service' => InquiryService::class,
+            'status' => InquiryStatus::class,
+            'start_date' => 'immutable_date',
+            'end_date' => 'immutable_date',
+            'party_size' => 'integer',
+            'snapshot' => 'array',
+            'consented_at' => 'immutable_datetime',
+        ];
+    }
+
+    public function tour(): BelongsTo
+    {
+        return $this->belongsTo(Tour::class);
+    }
+
+    public function rental(): BelongsTo
+    {
+        return $this->belongsTo(Rental::class);
+    }
+
+    public function assignee(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assigned_to');
+    }
+
+    public function outboxEntries(): HasMany
+    {
+        return $this->hasMany(NotificationOutbox::class);
+    }
 }

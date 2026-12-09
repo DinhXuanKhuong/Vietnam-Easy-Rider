@@ -2,42 +2,25 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\SubmitInquiry;
 use App\Enums\Locale;
-use App\Models\Inquiry;
+use App\Http\Requests\StoreInquiryRequest;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class InquiryController
 {
-    public function __invoke(Request $request, string $locale): RedirectResponse
+    public function __invoke(StoreInquiryRequest $request, SubmitInquiry $submitInquiry, string $locale): RedirectResponse
     {
+        $language = Locale::from($locale);
         $contact = route('site.page', [
             'locale' => $locale,
-            'page' => Locale::from($locale)->contactPage(),
+            'page' => $language->contactPage(),
         ], absolute: false);
 
-        $data = $request->validate([
-            'request_id' => ['required', 'uuid'],
-            'service' => ['required', Rule::in(['tours', 'hire', 'lessons'])],
-            'name' => ['required', 'string', 'max:120'],
-            'email' => ['required', 'string', 'email', 'max:254'],
-            'message' => ['required', 'string', 'max:1200'],
-            'consent' => ['accepted'],
-        ], attributes: __('inquiry.attributes'));
+        $inquiry = $submitInquiry->handle($language, $request->validated());
 
-        Inquiry::query()->firstOrCreate(
-            ['request_id' => $data['request_id']],
-            [
-                'locale' => $locale,
-                'service' => $data['service'],
-                'name' => $data['name'],
-                'email' => $data['email'],
-                'message' => $data['message'],
-                'consented_at' => now(),
-            ],
-        );
-
-        return redirect($contact)->with('inquiry_received', true);
+        return redirect($contact)
+            ->with('inquiry_received', true)
+            ->with('inquiry_reference', $inquiry->public_reference);
     }
 }
