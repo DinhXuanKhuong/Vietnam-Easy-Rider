@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\InquiryService;
 use App\Enums\InquiryStatus;
 use App\Enums\Locale;
+use App\Enums\OutboxState;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -67,5 +68,19 @@ class Inquiry extends Model
     public function outboxEntries(): HasMany
     {
         return $this->hasMany(NotificationOutbox::class);
+    }
+
+    public function notes(): HasMany
+    {
+        return $this->hasMany(InquiryNote::class)->orderByDesc('created_at')->orderByDesc('id');
+    }
+
+    public function hasDeliveryFailure(): bool
+    {
+        if ($this->relationLoaded('outboxEntries')) {
+            return $this->outboxEntries->contains(fn (NotificationOutbox $entry): bool => $entry->state === OutboxState::Failed);
+        }
+
+        return $this->outboxEntries()->where('state', OutboxState::Failed->value)->exists();
     }
 }
