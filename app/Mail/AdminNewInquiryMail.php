@@ -1,0 +1,60 @@
+<?php
+
+namespace App\Mail;
+
+use App\Models\Inquiry;
+use App\Support\NotificationRecipients;
+use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Address;
+use Illuminate\Mail\Mailables\Content;
+use Illuminate\Mail\Mailables\Envelope;
+
+class AdminNewInquiryMail extends Mailable
+{
+    public function __construct(
+        public readonly Inquiry $inquiry,
+        public readonly ?string $adminUrl = null,
+    ) {}
+
+    public function envelope(): Envelope
+    {
+        $locale = $this->inquiry->locale->value;
+        $serviceLabel = __('inquiry.services.'.$this->inquiry->service->value, [], $locale);
+        $fromAddress = (string) config('mail.from.address');
+        $fromName = NotificationRecipients::sanitizeHeaderName((string) config('mail.from.name')) ?? config('app.name', 'Vietnam Easy Rider');
+
+        $replyTo = [];
+        $guestEmail = NotificationRecipients::sanitizeEmail($this->inquiry->email);
+        if ($guestEmail !== null) {
+            $replyTo[] = new Address(
+                $guestEmail,
+                NotificationRecipients::sanitizeHeaderName($this->inquiry->name),
+            );
+        }
+
+        return new Envelope(
+            from: new Address($fromAddress, $fromName),
+            replyTo: $replyTo,
+            subject: __('mail.admin_new_inquiry.subject', [
+                'reference' => $this->inquiry->public_reference ?? ('#'.$this->inquiry->id),
+                'service' => $serviceLabel,
+            ], $locale),
+        );
+    }
+
+    public function content(): Content
+    {
+        $locale = $this->inquiry->locale->value;
+
+        return new Content(
+            view: 'mail.admin-new-inquiry',
+            text: 'mail.admin-new-inquiry-text',
+            with: [
+                'locale' => $locale,
+                'inquiry' => $this->inquiry,
+                'serviceLabel' => __('inquiry.services.'.$this->inquiry->service->value, [], $locale),
+                'adminUrl' => $this->adminUrl,
+            ],
+        );
+    }
+}

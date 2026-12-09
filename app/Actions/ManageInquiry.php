@@ -3,6 +3,7 @@
 namespace App\Actions;
 
 use App\Enums\InquiryStatus;
+use App\Enums\OutboxState;
 use App\Models\Inquiry;
 use App\Models\InquiryNote;
 use App\Models\User;
@@ -107,6 +108,33 @@ class ManageInquiry
             ]);
 
             return $created;
+        });
+    }
+
+    public function retryFailedNotifications(User $actor, Inquiry $inquiry): int
+    {
+        return DB::transaction(function () use ($actor, $inquiry): int {
+            $locked = Inquiry::query()->lockForUpdate()->findOrFail($inquiry->id);
+            Gate::forUser($actor)->authorize('update', $locked);
+
+            $count = $locked->outboxEntries()
+                ->where('state', OutboxState::Failed->value)
+                ->update([
+                    'state' => OutboxState::Pending->value,
+                    'attempts' => 0,
+                    'next_attempt_at' => now(),
+                    'last_error_code' => null,
+                    'updated_at' => now(),
+                ]);
+
+            if ($count > 0) {
+                $this->audit($actor, $locked, 'inquiry.outbox_retry', [
+                    'ref' => $locked->public_reference,
+                    'count' => $count,
+                ]);
+            }
+
+            return $count;
         });
     }
 
