@@ -58,6 +58,11 @@ class Media extends Model
         return $this->hasMany(LessonService::class, 'cover_media_id');
     }
 
+    public function coveredArticles(): HasMany
+    {
+        return $this->hasMany(Article::class, 'cover_media_id');
+    }
+
     #[Scope]
     protected function publiclyAvailable(Builder $query): void
     {
@@ -67,7 +72,8 @@ class Media extends Model
                 ->orWhereHas('itineraryDays.tour', fn (Builder $tour) => $tour->published())
                 ->orWhereHas('coveredRentals', fn (Builder $rental) => $rental->published())
                 ->orWhereHas('rentals', fn (Builder $rental) => $rental->published())
-                ->orWhereHas('coveredLessonServices', fn (Builder $lesson) => $lesson->published());
+                ->orWhereHas('coveredLessonServices', fn (Builder $lesson) => $lesson->published())
+                ->orWhereHas('coveredArticles', fn (Builder $article) => $article->published());
         });
     }
 }

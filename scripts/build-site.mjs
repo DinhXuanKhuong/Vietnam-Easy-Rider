@@ -73,6 +73,19 @@ for (const page of await readdir(preview, { recursive: true })) {
     await mkdir(join(views, lang), { recursive: true });
     await writeFile(join(views, lang, 'lesson-shell.blade.php'), shell);
   }
+  if (page === 'en/blog/index.html' || page === 'vi/blog/index.html') {
+    const alternate = lang === 'en' ? 'vi' : 'en';
+    const alternatePath = lang === 'en' ? '/vi/blog/' : '/en/blog/';
+    const shell = html
+      .replace(/<title>.*?<\/title>/, '<title>{{ $pageTitle }} | Vietnam Easy Rider</title>')
+      .replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="{{ $pageDescription }}">')
+      .replaceAll(`href="${alternatePath}" lang="${alternate}" hreflang="${alternate}"`, `href="{{ $alternateUrl }}" lang="${alternate}" hreflang="${alternate}"`)
+      .replace(`hreflang="${alternate}" href="${alternatePath}"`, `hreflang="${alternate}" href="{{ $alternateUrl }}"`)
+      .replace(/<main id="content" tabindex="-1">[\s\S]*?<\/main>/, '<main id="content" tabindex="-1">@yield("article-content")</main>')
+      .replaceAll(' aria-current="page"', ' data-current-section');
+    await mkdir(join(views, lang), { recursive: true });
+    await writeFile(join(views, lang, 'article-shell.blade.php'), shell);
+  }
   if (page === 'en/contact/index.html' || page === 'vi/lien-he/index.html') {
     if (!html.includes('id="design-form"')) throw new Error(`Contact template changed: ${page}`);
     html = html.replace(/data-language-switch href="[^"]*"/, 'data-language-switch href="{{ $alternateContactUrl }}"')

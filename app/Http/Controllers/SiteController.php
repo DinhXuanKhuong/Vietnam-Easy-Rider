@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Enums\Locale;
+use App\Models\ArticleCategoryTranslation;
 use App\Models\RentalTranslation;
 use App\Models\TourCategoryTranslation;
 use App\Models\TourTranslation;
+use App\Services\PublicArticles;
 use App\Services\PublicLessons;
 use App\Services\PublicRentals;
 use App\Services\PublicTours;
@@ -23,6 +25,8 @@ class SiteController
         PublicRentals $rentals,
         LessonPageController $lessonPage,
         PublicLessons $lessons,
+        ArticlePageController $articlePage,
+        PublicArticles $articles,
         string $locale,
         ?string $page = null,
     ): Response {
@@ -30,6 +34,7 @@ class SiteController
         $section = PublicTours::section($language);
         $rentalSection = PublicRentals::section($language);
         $lessonSection = PublicLessons::section($language);
+        $articleSection = PublicArticles::section($language);
         $segments = explode('/', $page ?? '');
         if ($page === $section) {
             $catalog = $this->catalog($request, $language, $tours);
@@ -62,6 +67,21 @@ class SiteController
             $managedLesson = $lessonPage->show($language, $lessons);
             if ($managedLesson) {
                 return $managedLesson;
+            }
+        }
+        if ($page === $articleSection) {
+            $articleCatalog = $this->articleCatalog($request, $language, $articles);
+            if ($articleCatalog) {
+                return $articleCatalog;
+            }
+        }
+        if (count($segments) === 3 && $segments[0] === $articleSection && $segments[1] === PublicArticles::categorySegment($language)) {
+            return $this->articleCatalog($request, $language, $articles, $articles->category($language, $segments[2]));
+        }
+        if (count($segments) === 2 && $segments[0] === $articleSection) {
+            $managedArticle = $articlePage->show($language, $segments[1]);
+            if ($managedArticle) {
+                return $managedArticle;
             }
         }
 
@@ -151,6 +171,33 @@ class SiteController
             'pageDescription' => __('rentals.intro'),
             'alternateUrl' => PublicRentals::indexUrl($alternate),
             'results' => $results->withPath(PublicRentals::indexUrl($language)),
+        ])->header('X-Robots-Tag', 'noindex, nofollow');
+    }
+
+    private function articleCatalog(Request $request, Locale $language, PublicArticles $articles, ?ArticleCategoryTranslation $category = null): ?Response
+    {
+        $filters = $articles->filters($request->query());
+        if ($category) {
+            unset($filters['category']);
+        }
+        $results = $articles->catalog($language, $filters, $category);
+        if (! $category && $filters === [] && $results->total() === 0) {
+            return null;
+        }
+        $alternate = $language->alternate();
+        $alternateCategory = $category?->category->translations->firstWhere('locale', '===', $alternate);
+
+        return response()->view('site.article-catalog', [
+            'language' => $language,
+            'pageTitle' => $category?->meta_title ?: ($category?->name ?? __('articles.title')),
+            'pageDescription' => $category?->meta_description ?: ($category?->description ?: __('articles.intro')),
+            'alternateUrl' => $alternateCategory ? PublicArticles::categoryUrl($alternate, $alternateCategory->slug) : PublicArticles::indexUrl($alternate),
+            'indexUrl' => PublicArticles::indexUrl($language),
+            'catalogUrl' => $category ? PublicArticles::categoryUrl($language, $category->slug) : PublicArticles::indexUrl($language),
+            'category' => $category,
+            'filters' => $filters,
+            'categories' => $articles->categories($language),
+            'results' => $results->withPath($category ? PublicArticles::categoryUrl($language, $category->slug) : PublicArticles::indexUrl($language)),
         ])->header('X-Robots-Tag', 'noindex, nofollow');
     }
 
