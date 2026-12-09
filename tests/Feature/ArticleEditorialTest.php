@@ -275,6 +275,7 @@ class ArticleEditorialTest extends TestCase
 
     public function test_blog_paginates_twelve_with_featured_first(): void
     {
+        $this->freezeSecond();
         $category = $this->category('Guides', 'Hướng dẫn', 'guides', 'huong-dan');
         for ($i = 1; $i <= 12; $i++) {
             $this->publishedArticle($category, sprintf('Guide %02d', $i), sprintf('Bài %02d', $i));

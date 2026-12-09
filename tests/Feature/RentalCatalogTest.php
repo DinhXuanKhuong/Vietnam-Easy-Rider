@@ -260,6 +260,7 @@ class RentalCatalogTest extends TestCase
 
     public function test_rental_catalog_paginates_twelve_and_hides_draft_and_archived_records(): void
     {
+        $this->freezeSecond();
         for ($i = 1; $i <= 13; $i++) {
             $this->publishedRental(sprintf('Bike %02d', $i), sprintf('Xe %02d', $i));
         }

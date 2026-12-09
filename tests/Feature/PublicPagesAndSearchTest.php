@@ -270,7 +270,7 @@ class PublicPagesAndSearchTest extends TestCase
         $futureTour->forceFill(['status' => PublishStatus::Published, 'published_at' => now()->addDay()])->save();
         $futureTour->translations()->create(['locale' => 'en', 'slug' => 'future-lak', 'title' => 'Future UniqueKeyword Tour', 'excerpt' => 'UniqueKeyword', 'body' => 'Future']);
 
-        $rental = Rental::query()->create(['price_daily_vnd' => 350000, 'engine_cc' => 150]);
+        $rental = Rental::query()->create(['price_vnd' => 350000]);
         $rental->forceFill(['status' => PublishStatus::Published, 'published_at' => now()->subHour()])->save();
         $rental->translations()->create(['locale' => 'en', 'slug' => 'crf-unique', 'title' => 'Honda CRF UniqueKeyword', 'excerpt' => 'Offroad bike', 'body' => 'Body']);
 
