@@ -62,9 +62,9 @@ class TourForm
                         ])->columns(2),
                 ]),
                 Tab::make('Pricing')->schema([
-                    TextInput::make('price_vnd')->label('Full tour price (VND)')->suffix('VND')->integer()->minValue(0)->maxValue(99999999999999)->live(onBlur: true),
-                    TextInput::make('price_usd')->label('Full tour price (USD)')->prefix('$')->suffix('USD')->integer()->minValue(0)->maxValue(999999999)->helperText('Shown on the English version. Leave blank to auto-convert from VND.'),
-                    Select::make('price_unit')->label('Price unit')->options(['person' => 'Per person', 'group' => 'Per group'])->default('person')->required(),
+                    TextInput::make('price_vnd')->label('Tour price / day (VND)')->suffix('VND / day')->integer()->minValue(0)->maxValue(99999999999999)->live(onBlur: true),
+                    TextInput::make('price_usd')->label('Tour price / day (USD)')->prefix('$')->suffix('USD / day')->integer()->minValue(0)->maxValue(999999999)->helperText('Shown on the English version. Leave blank to auto-convert from VND.'),
+                    Select::make('price_unit')->label('Price unit')->options(['person' => 'Per person / day', 'group' => 'Per group / day'])->default('person')->required(),
                 ])->columns(2),
                 Tab::make('Media')->schema([
                     self::media('cover_media_id', 'Cover image')->live(),

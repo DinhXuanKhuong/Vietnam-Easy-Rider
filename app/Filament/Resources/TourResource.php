@@ -34,8 +34,8 @@ class TourResource extends Resource
                 TextColumn::make('translations.title')->label('Tour')->placeholder('Untitled draft')->searchable(),
                 TextColumn::make('status')->badge(),
                 TextColumn::make('duration_days')->label('Days')->sortable(),
-                TextColumn::make('price_vnd')->label('Price (VND)')->numeric()->sortable(),
-                TextColumn::make('price_usd')->label('Price (USD)')->prefix('$')->numeric()->sortable(),
+                TextColumn::make('price_vnd')->label('Price / day (VND)')->numeric()->sortable(),
+                TextColumn::make('price_usd')->label('Price / day (USD)')->prefix('$')->numeric()->sortable(),
                 TextColumn::make('updated_at')->dateTime()->sortable(),
             ])
             ->recordActions([ViewAction::make(), EditAction::make(), ListTours::duplicateAction()]);

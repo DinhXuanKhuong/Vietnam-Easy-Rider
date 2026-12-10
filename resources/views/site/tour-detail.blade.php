@@ -41,7 +41,7 @@
             @endif
             @if ($formattedPrice)
                 <div>
-                    <span class="fact-label">{{ $english ? 'Full tour price' : 'Giá trọn gói' }}</span>
+                    <span class="fact-label">{{ $english ? 'Tour rate' : 'Giá tour' }}</span>
                     <strong class="tabular price-accent">{{ $formattedPrice }}</strong>
                 </div>
             @endif

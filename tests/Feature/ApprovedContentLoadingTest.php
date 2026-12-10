@@ -132,13 +132,13 @@ class ApprovedContentLoadingTest extends TestCase
 
         $this->get('/en/tours/buon-ma-thuot-to-da-lat-2-days')->assertOk()
             ->assertSee('Buon Ma Thuot to Da Lat via Lak Lake')
-            ->assertSee('$75 USD')
+            ->assertSee('$75 USD / person / day')
             ->assertSee('Dray Nur Waterfall')
             ->assertSee('Lak Lake');
 
         $this->get('/vi/tour/buon-ma-thuot-di-da-lat-2-ngay')->assertOk()
             ->assertSee('Tour Xe Máy Buôn Ma Thuột – Đà Lạt Qua Hồ Lắk')
-            ->assertSee('2.000.000')
+            ->assertSee('2.000.000 ₫ / người / ngày')
             ->assertSee('Thác Dray Nur');
 
         // Published rentals & riding lessons show USD on EN and VND on VI
@@ -161,10 +161,11 @@ class ApprovedContentLoadingTest extends TestCase
             ->assertSee('footer-grid')
             ->assertSee('footer-bottom');
 
-        // Story card CSS centers .story-card.prose-content instead of left-aligning via .prose-content
+        // Story card CSS centers .story-card.prose-content and footer uses compact editorial rhythm
         $css = file_get_contents(public_path('site-preview/style.css'));
         $this->assertStringContainsString('.story-card, .story-card.prose-content', (string) $css);
         $this->assertStringContainsString('margin-inline: auto', (string) $css);
+        $this->assertStringContainsString('padding-block: 1.75rem 1.5rem', (string) $css);
 
         // Draft tours do NOT leak to public visitors
         $this->get('/en/tours/buon-ma-thuot-to-nha-trang-2-days')->assertNotFound();
