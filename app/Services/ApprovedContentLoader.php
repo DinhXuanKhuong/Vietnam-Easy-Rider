@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Actions\LessonServicePublication;
+use App\Actions\RentalPublication;
 use App\Actions\StoreMedia;
 use App\Actions\TourPublication;
 use App\Enums\AdminRole;
@@ -37,6 +39,8 @@ class ApprovedContentLoader
     public function __construct(
         private readonly StoreMedia $storeMedia,
         private readonly TourPublication $tourPublication,
+        private readonly RentalPublication $rentalPublication,
+        private readonly LessonServicePublication $lessonServicePublication,
         private readonly PublicCache $cache,
     ) {}
 
@@ -56,8 +60,8 @@ class ApprovedContentLoader
         $this->syncSettings($media);
         $taxonomies = $this->syncTaxonomies();
         $tours = $this->syncTours($owner, $media, $taxonomies);
-        $rentals = $this->syncRentals($media);
-        $lesson = $this->syncLessonService($media);
+        $rentals = $this->syncRentals($owner, $media);
+        $lesson = $this->syncLessonService($owner, $media);
         $pages = $this->syncPages();
         $faqs = $this->syncFaqs();
         $article = $this->syncArticle($owner, $media, $taxonomies['article_category'], $tours['published']);
@@ -68,8 +72,8 @@ class ApprovedContentLoader
             'media_synced' => count($media),
             'published_tours' => [$tours['published']->id],
             'draft_tours' => array_map(fn (Tour $tour): int => $tour->id, $tours['drafts']),
-            'draft_rentals' => array_map(fn (Rental $rental): int => $rental->id, $rentals),
-            'draft_lesson_id' => $lesson->id,
+            'published_rentals' => array_map(fn (Rental $rental): int => $rental->id, $rentals),
+            'published_lesson_id' => $lesson->id,
             'published_pages' => $pages['published'],
             'draft_pages' => $pages['draft'],
             'visible_faqs' => $faqs,
@@ -375,6 +379,7 @@ class ApprovedContentLoader
                 'duration_nights' => 1,
                 'distance_km' => 210,
                 'price_vnd' => 2000000,
+                'price_usd' => 75,
                 'price_unit' => PriceUnit::Person,
                 'is_featured' => true,
             ],
@@ -385,7 +390,7 @@ class ApprovedContentLoader
                     'title' => 'Buon Ma Thuot to Da Lat via Lak Lake (2 Days)',
                     'slug' => 'buon-ma-thuot-to-da-lat-2-days',
                     'excerpt' => 'A 2-day, 1-night private Easy Rider motorbike journey from Buon Ma Thuot through Dray Nur Waterfall, Lak Lake, and Ta Nung Pass into Da Lat.',
-                    'body' => 'Ride back roads across the Central Highlands from Buon Ma Thuot to Da Lat with an experienced local Easy Rider guide. Day 1 explores basalt waterfalls and coffee plantations before arriving at tranquil Lak Lake. Day 2 climbs through pine-covered highland passes, silk and coffee farms, and rural villages into Da Lat. Full tour price is 2,000,000 VND per person with no advance deposit required.',
+                    'body' => 'Ride back roads across the Central Highlands from Buon Ma Thuot to Da Lat with an experienced local Easy Rider guide. Day 1 explores basalt waterfalls and coffee plantations before arriving at tranquil Lak Lake. Day 2 climbs through pine-covered highland passes, silk and coffee farms, and rural villages into Da Lat. Full tour price is $75 USD per person with no advance deposit required.',
                     'start_location' => 'Buon Ma Thuot',
                     'end_location' => 'Da Lat',
                     'included' => [
@@ -649,6 +654,11 @@ class ApprovedContentLoader
             if ($tour->exists && $attributes['price_vnd'] === null && $tour->price_vnd !== null) {
                 $attributes['price_vnd'] = $tour->price_vnd;
             }
+            if ($tour->exists && ($attributes['price_usd'] ?? null) === null && $tour->price_usd !== null) {
+                $attributes['price_usd'] = $tour->price_usd;
+            } elseif (($attributes['price_usd'] ?? null) === null && ($attributes['price_vnd'] ?? null) === 2000000) {
+                $attributes['price_usd'] = 75;
+            }
 
             $tour->fill($attributes);
             $tour->cover_media_id = $cover->id;
@@ -709,18 +719,20 @@ class ApprovedContentLoader
      * @param  array<string, Media>  $media
      * @return list<Rental>
      */
-    private function syncRentals(array $media): array
+    private function syncRentals(User $owner, array $media): array
     {
         $specs = [
             [
                 'en_slug' => 'honda-crf300l',
                 'cover' => $media['crf300l'],
+                'price_vnd' => 1300000,
+                'price_usd' => 50,
                 'translations' => [
                     Locale::English->value => [
                         'title' => 'Honda CRF300L Dual-Sport Rental',
                         'slug' => 'honda-crf300l',
                         'excerpt' => 'Lightweight 300cc dual-sport motorbike maintained in Buon Ma Thuot for Central Highlands passes and dirt tracks.',
-                        'body' => 'Draft rental listing prepared for Owner daily rate and deposit confirmation. Ideal for experienced riders exploring highland loops, forest trails, and multi-day self-guided rides from Buon Ma Thuot.',
+                        'body' => 'Explore the Central Highlands at your own pace on our regularly serviced Honda CRF300L. Ideal for experienced riders tackling highland loops, forest trails, and multi-day self-guided journeys from Buon Ma Thuot, backed by local mechanical support and certified helmets.',
                         'specifications' => "Engine: 286cc liquid-cooled single\nTransmission: 6-speed manual\nIncludes: Certified helmet, phone mount, rear luggage rack",
                         'meta_title' => 'Rent Honda CRF300L in Buon Ma Thuot | Vietnam Easy Rider',
                         'meta_description' => 'Rent a well-maintained Honda CRF300L dual-sport motorbike in Buon Ma Thuot for Central Highlands touring with helmet, luggage rack, and local support.',
@@ -729,7 +741,7 @@ class ApprovedContentLoader
                         'title' => 'Thuê Xe Địa Hình Honda CRF300L',
                         'slug' => 'thue-xe-honda-crf300l',
                         'excerpt' => 'Xe côn tay địa hình 300cc bảo dưỡng định kỳ tại Buôn Ma Thuột, phù hợp cung đèo Tây Nguyên và đường đất.',
-                        'body' => 'Bản nháp thuê xe chờ Owner xác nhận giá thuê theo ngày và điều khoản nhận xe. Phù hợp cho người lái có kinh nghiệm khám phá cung đường Tây Nguyên từ Buôn Ma Thuột.',
+                        'body' => 'Tự do khám phá Tây Nguyên theo nhịp của bạn cùng Honda CRF300L được bảo dưỡng định kỳ tại Buôn Ma Thuột. Phù hợp cho người lái có kinh nghiệm đi cung đèo, đường đất và hành trình nhiều ngày, kèm mũ bảo hiểm đạt chuẩn và hỗ trợ kỹ thuật địa phương.',
                         'specifications' => "Động cơ: 286cc làm mát bằng dung dịch\nHộp số: Côn tay 6 cấp\nĐi kèm: Mũ bảo hiểm đạt chuẩn, giá đỡ điện thoại, baga hành lý",
                         'meta_title' => 'Thuê Xe Honda CRF300L Tại Buôn Ma Thuột | Easy Rider',
                         'meta_description' => 'Thuê xe địa hình Honda CRF300L bảo dưỡng chuẩn tại Buôn Ma Thuột cho hành trình Tây Nguyên, kèm mũ bảo hiểm, baga hành lý và hỗ trợ địa phương.',
@@ -739,12 +751,14 @@ class ApprovedContentLoader
             [
                 'en_slug' => 'honda-air-blade',
                 'cover' => $media['air_blade'],
+                'price_vnd' => 1300000,
+                'price_usd' => 50,
                 'translations' => [
                     Locale::English->value => [
                         'title' => 'Honda Air Blade Automatic Scooter Rental',
                         'slug' => 'honda-air-blade',
                         'excerpt' => 'Reliable automatic scooter in Buon Ma Thuot for city cafés, Dray Nur Waterfall day trips, and Lak Lake loops.',
-                        'body' => 'Draft rental listing prepared for Owner daily rate and deposit confirmation. Smooth automatic transmission with under-seat storage for relaxed rides around Buon Ma Thuot and nearby waterfalls.',
+                        'body' => 'Enjoy smooth, effortless riding around Buon Ma Thuot on a well-kept Honda Air Blade automatic scooter. With roomy under-seat storage, two certified helmets, and rain ponchos included, it is ideal for coffee farm visits, Dray Nur Waterfall, and relaxed Lak Lake day loops.',
                         'specifications' => "Engine: 125cc–160cc eSP+ automatic\nTransmission: Automatic CVT\nIncludes: 2 helmets, rain ponchos, under-seat storage",
                         'meta_title' => 'Rent Honda Air Blade in Buon Ma Thuot | Easy Rider',
                         'meta_description' => 'Rent a reliable Honda Air Blade automatic scooter in Buon Ma Thuot for easy city riding, coffee farm visits, and waterfall day trips around Dak Lak.',
@@ -753,7 +767,7 @@ class ApprovedContentLoader
                         'title' => 'Thuê Xe Tay Ga Honda Air Blade',
                         'slug' => 'thue-xe-honda-air-blade',
                         'excerpt' => 'Xe tay ga êm ái tại Buôn Ma Thuột, phù hợp đi quán cà phê, tham quan thác Dray Nur và dạo quanh Hồ Lắk.',
-                        'body' => 'Bản nháp thuê xe chờ Owner xác nhận giá thuê theo ngày và điều khoản nhận xe. Xe tay ga dễ lái, cốp rộng, phù hợp khám phá Buôn Ma Thuột và các điểm tham quan trong ngày.',
+                        'body' => 'Di chuyển nhẹ nhàng quanh Buôn Ma Thuột trên mẫu xe tay ga Honda Air Blade được chăm sóc kỹ lưỡng. Xe có cốp chứa đồ rộng, đi kèm 2 mũ bảo hiểm đạt chuẩn và áo mưa, rất tiện cho chuyến thăm rẫy cà phê, thác Dray Nur và dạo quanh Hồ Lắk trong ngày.',
                         'specifications' => "Động cơ: 125cc–160cc eSP+\nHộp số: Tay ga tự động\nĐi kèm: 2 mũ bảo hiểm, áo mưa và cốp chứa đồ rộng",
                         'meta_title' => 'Thuê Xe Honda Air Blade Buôn Ma Thuột | Easy Rider',
                         'meta_description' => 'Thuê xe tay ga Honda Air Blade tại Buôn Ma Thuột để di chuyển thuận tiện trong thành phố, thăm rẫy cà phê và đi thác Dray Nur trong ngày.',
@@ -768,8 +782,11 @@ class ApprovedContentLoader
                 ->whereHas('translations', fn ($q) => $q->where('locale', Locale::English->value)->where('slug', $spec['en_slug']))
                 ->first() ?? new Rental;
 
-            if (! $rental->exists) {
-                $rental->price_vnd = null;
+            if ($rental->price_vnd === null) {
+                $rental->price_vnd = $spec['price_vnd'];
+            }
+            if ($rental->price_usd === null) {
+                $rental->price_usd = $spec['price_usd'];
             }
             $rental->cover_media_id = $spec['cover']->id;
             $rental->save();
@@ -781,6 +798,11 @@ class ApprovedContentLoader
                 );
             }
 
+            if ($rental->status !== PublishStatus::Published) {
+                $this->rentalPublication->publish($owner, $rental);
+                $rental->refresh();
+            }
+
             $rentals[] = $rental->fresh();
         }
 
@@ -788,12 +810,17 @@ class ApprovedContentLoader
     }
 
     /** @param array<string, Media> $media */
-    private function syncLessonService(array $media): LessonService
+    private function syncLessonService(User $owner, array $media): LessonService
     {
         $lesson = LessonService::query()->firstOrNew(['singleton_key' => 1]);
-        if (! $lesson->exists) {
-            $lesson->price_vnd = null;
-            $lesson->price_unit = LessonPriceUnit::Session;
+        if ($lesson->price_vnd === null) {
+            $lesson->price_vnd = 1300000;
+            $lesson->price_unit = LessonPriceUnit::Day;
+        } elseif ($lesson->price_vnd === 1300000 && $lesson->price_unit === LessonPriceUnit::Session) {
+            $lesson->price_unit = LessonPriceUnit::Day;
+        }
+        if ($lesson->price_usd === null) {
+            $lesson->price_usd = 50;
         }
         $lesson->cover_media_id = $media['scooter_road']->id;
         $lesson->save();
@@ -802,8 +829,8 @@ class ApprovedContentLoader
             ['locale' => Locale::English->value],
             [
                 'title' => 'Motorbike Riding Lessons in Buon Ma Thuot',
-                'body' => 'Draft service description awaiting Owner session price confirmation. Learn safe throttle control, braking, balance, and Vietnamese road awareness on quiet paved roads with patient local instructors.',
-                'price_unit_label' => 'per session',
+                'body' => 'Build real road confidence at your own pace with patient local Easy Rider instructors. Practise smooth throttle control, braking, slow-speed balance, and Vietnamese traffic awareness on quiet paved highland roads before heading out on your own.',
+                'price_unit_label' => null,
                 'meta_title' => 'Motorbike Riding Lessons in Buon Ma Thuot | Easy Rider',
                 'meta_description' => 'Learn to ride a scooter or manual motorbike safely in Buon Ma Thuot with patient local Easy Rider instructors on quiet highland practice roads.',
             ],
@@ -813,12 +840,17 @@ class ApprovedContentLoader
             ['locale' => Locale::Vietnamese->value],
             [
                 'title' => 'Dạy Lái Xe Máy Tại Buôn Ma Thuột',
-                'body' => 'Bản nháp dịch vụ chờ Owner xác nhận học phí theo buổi. Thực hành kiểm soát tay ga, phanh, giữ thăng bằng và kỹ năng xử lý đường đèo trên cung đường vắng cùng hướng dẫn viên tận tâm.',
-                'price_unit_label' => 'mỗi buổi',
+                'body' => 'Luyện tay lái tự tin theo nhịp riêng cùng hướng dẫn viên Easy Rider bản địa tận tâm. Bạn sẽ thực hành kiểm soát tay ga, phanh, giữ thăng bằng ở tốc độ chậm và kỹ năng xử lý tình huống giao thông Việt Nam trên cung đường nhựa yên tĩnh tại cao nguyên.',
+                'price_unit_label' => null,
                 'meta_title' => 'Dạy Lái Xe Máy Tại Buôn Ma Thuột | Vietnam Easy Rider',
                 'meta_description' => 'Học lái xe tay ga và xe côn tay an toàn tại Buôn Ma Thuột cùng hướng dẫn viên Easy Rider bản địa trên cung đường thực hành yên tĩnh.',
             ],
         );
+
+        if ($lesson->status !== PublishStatus::Published) {
+            $this->lessonServicePublication->publish($owner, $lesson);
+            $lesson->refresh();
+        }
 
         return $lesson->fresh();
     }
