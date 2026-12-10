@@ -93,8 +93,8 @@ class SiteFlowTest extends TestCase
             ->assertSee('/site-preview/media/vietnam-easy-rider-logo.png')
             ->assertSee('2 days, 1 night')
             ->assertSee('Dray Nur / Dray Sap')
-            ->assertSee('Full tour price')
-            ->assertSee('USD 75 per person')
+            ->assertSee('Tour rate')
+            ->assertSee('USD 75 / person / day')
             ->assertSee('Hotel accommodation')
             ->assertSee('Admission fees for sightseeing stops')
             ->assertSee('at least 10 days before departure')
@@ -105,8 +105,8 @@ class SiteFlowTest extends TestCase
         $this->get('/vi/tour/buon-ma-thuot-di-da-lat')->assertOk()
             ->assertSee('2 ngày, 1 đêm')
             ->assertSee('Tà Nung')
-            ->assertSee('Giá trọn tour')
-            ->assertSee('2.000.000 ₫ mỗi người')
+            ->assertSee('Giá tour')
+            ->assertSee('2.000.000 ₫ / người / ngày')
             ->assertSee('Phòng khách sạn')
             ->assertSee('Vé vào cửa các điểm tham quan')
             ->assertSee('ít nhất 10 ngày so với ngày khởi hành')
@@ -114,7 +114,7 @@ class SiteFlowTest extends TestCase
             ->assertDontSee('USD 75');
 
         $this->get('/en/tours/buon-ma-thuot-to-nha-trang')->assertOk()
-            ->assertDontSee('Full tour price')
+            ->assertDontSee('Tour rate')
             ->assertDontSee('No deposit or advance payment is required.');
     }
 

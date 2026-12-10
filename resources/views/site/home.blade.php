@@ -99,11 +99,17 @@
     @endif
 
     @if ($lessonService && $lessonTranslation)
+        @php
+            $lessonPrice = app(\App\Support\PriceFormatter::class)->formatLesson($lessonService, $language, $lessonTranslation->price_unit_label);
+        @endphp
         <section class="wrap section section-compact-top">
             <div class="lesson-banner">
                 <div>
                     <p class="meta">{{ __('site.home.lessons_heading') }}</p>
                     <h2>{{ $lessonTranslation->title }}</h2>
+                    @if ($lessonPrice !== null)
+                        <p class="catalog-facts"><strong class="tabular price-accent">{{ $lessonPrice }}</strong></p>
+                    @endif
                 </div>
                 <a class="button" href="{{ PublicLessons::url($language) }}">{{ __('site.home.lessons_cta') }}</a>
             </div>

@@ -3,7 +3,8 @@
 return [
     'untitled' => 'Riding lessons',
     'intro' => 'Practise motorbike controls, braking and slow turns at your own pace with a local instructor.',
-    'price' => ':amount VND / :unit',
+    'price' => '$:amount USD / :unit',
+    'unit_day' => 'day',
     'unit_session' => 'session',
     'unit_course' => 'course',
     'before_heading' => 'How lessons work',

@@ -4,6 +4,7 @@ return [
     'untitled' => 'Dịch vụ dạy lái xe',
     'intro' => 'Tập làm quen xe, phanh và vào cua chậm theo nhịp của bạn cùng người hướng dẫn địa phương.',
     'price' => ':amount ₫ / :unit',
+    'unit_day' => 'ngày',
     'unit_session' => 'buổi',
     'unit_course' => 'khóa',
     'before_heading' => 'Cách sắp xếp buổi học',

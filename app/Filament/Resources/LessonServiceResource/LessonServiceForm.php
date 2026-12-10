@@ -21,8 +21,9 @@ class LessonServiceForm
         return $schema->components([
             Tabs::make('Riding Lessons')->columnSpanFull()->tabs([
                 Tab::make('General')->schema([
-                    TextInput::make('price_vnd')->label('Lesson price')->suffix('VND')->integer()->minValue(0)->maxValue(99999999999999)->live(onBlur: true),
-                    Select::make('price_unit')->label('Price unit')->options(['session' => 'Per session', 'course' => 'Per course'])->default('session')->required(),
+                    TextInput::make('price_vnd')->label('Lesson price (VND)')->suffix('VND')->integer()->minValue(0)->maxValue(99999999999999)->live(onBlur: true),
+                    TextInput::make('price_usd')->label('Lesson price (USD)')->prefix('$')->suffix('USD')->integer()->minValue(0)->maxValue(999999999)->helperText('Shown on the English version. Leave blank to auto-convert from VND.'),
+                    Select::make('price_unit')->label('Price unit')->options(['day' => 'Per day', 'session' => 'Per session', 'course' => 'Per course'])->default('day')->required(),
                     TextEntry::make('missing')->label('Draft checklist')->columnSpanFull()->state(self::missingFields(...)),
                 ])->columns(2),
                 Tab::make('English')->schema(self::translationFields('en'))->columns(2),

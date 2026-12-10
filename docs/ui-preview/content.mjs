@@ -1,10 +1,11 @@
 export const copy = {
   en: {
-    home: 'Home', tours: 'Tours', hire: 'Motorbike rental', lessons: 'Riding lessons', journal: 'Journal', about: 'About', contact: 'Contact',
+    home: 'Home', tours: 'Tours', hire: 'Motorbike rental', lessons: 'Riding lessons', journal: 'Journal', about: 'About', contact: 'Contact', search: 'Search',
+    infoHeading: 'Information', reviews: 'Guest reviews', faq: 'FAQ', terms: 'Terms & conditions', privacy: 'Privacy policy', searchSite: 'Search site', phoneLabel: 'Phone', originLabel: 'Original Da Lat home:', location: 'Buon Ma Thuot, Dak Lak', copyright: '© Vietnam Easy Rider · Buon Ma Thuot, Dak Lak',
     headline: 'Motorbike tours from Buon Ma Thuot.', intro: 'Ride from Vietnam’s coffee highlands to Da Lat, the coast or the Mekong Delta with a local guide.', explore: 'Explore tours',
     heroAlt: 'A motorbike overlooking a green valley beneath a blue sky', skip: 'Skip to content', menu: 'Menu', language: 'Language',
     night: 'night', nights: 'nights', highlights: 'Route highlights',
-    tourPrice: 'Full tour price', perPerson: 'per person',
+    tourPrice: 'Tour rate', perPerson: '/ person / day',
     included: 'What’s included', changes: 'Changes and cancellations',
     changeNotice: days => `Please let us know at least ${days} days before departure if you need to change or cancel your booking.`,
     paymentTerms: 'No deposit or advance payment is required.',
@@ -30,11 +31,12 @@ export const copy = {
     fallback: 'Trip planning', missing: 'Page not found', missingDesc: 'Use the navigation to keep exploring.'
   },
   vi: {
-    home: 'Trang chủ', tours: 'Tour', hire: 'Thuê xe máy', lessons: 'Dạy lái xe', journal: 'Cẩm nang', about: 'Giới thiệu', contact: 'Liên hệ',
+    home: 'Trang chủ', tours: 'Tour', hire: 'Thuê xe máy', lessons: 'Dạy lái xe', journal: 'Cẩm nang', about: 'Giới thiệu', contact: 'Liên hệ', search: 'Tìm kiếm',
+    infoHeading: 'Thông tin', reviews: 'Đánh giá khách đi tour', faq: 'Câu hỏi thường gặp', terms: 'Điều khoản', privacy: 'Chính sách bảo mật', searchSite: 'Tìm trên trang', phoneLabel: 'Điện thoại', originLabel: 'Trang gốc tại Đà Lạt:', location: 'Buôn Ma Thuột, Đắk Lắk', copyright: '© Vietnam Easy Rider · Buôn Ma Thuột, Đắk Lắk',
     headline: 'Tour xe máy từ Buôn Ma Thuột.', intro: 'Cùng hướng dẫn viên địa phương đi từ cao nguyên cà phê đến Đà Lạt, miền biển hoặc đồng bằng sông Cửu Long.', explore: 'Khám phá tour',
     heroAlt: 'Xe máy trên điểm dừng nhìn xuống thung lũng xanh', skip: 'Đến nội dung', menu: 'Menu', language: 'Ngôn ngữ',
     night: 'đêm', nights: 'đêm', highlights: 'Điểm nổi bật',
-    tourPrice: 'Giá trọn tour', perPerson: 'mỗi người',
+    tourPrice: 'Giá tour', perPerson: '/ người / ngày',
     included: 'Dịch vụ bao gồm', changes: 'Đổi hoặc hủy tour',
     changeNotice: days => `Vui lòng báo trước ít nhất ${days} ngày so với ngày khởi hành nếu bạn cần đổi hoặc hủy tour.`,
     paymentTerms: 'Không cần đặt cọc hoặc thanh toán trước.',

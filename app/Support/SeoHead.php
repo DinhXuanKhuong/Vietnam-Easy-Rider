@@ -247,13 +247,9 @@ class SeoHead
             $schema['image'] = $imageUrl;
         }
 
-        if ($tour->price_vnd !== null) {
-            $schema['offers'] = [
-                '@type' => 'Offer',
-                'priceCurrency' => 'VND',
-                'price' => $tour->price_vnd,
-                'url' => $schema['url'],
-            ];
+        $offer = app(PriceFormatter::class)->schemaOffer($locale, $tour->price_usd, $tour->price_vnd, $schema['url']);
+        if ($offer !== null) {
+            $schema['offers'] = $offer;
         }
 
         return $schema;
@@ -267,6 +263,7 @@ class SeoHead
         Locale $locale,
         ?int $priceVnd,
         ?string $imageUrl,
+        ?int $priceUsd = null,
     ): array {
         $settings = $this->siteSettings->all();
         $brandName = ($settings['brand']['site_name'] ?? null) ?: 'Vietnam Easy Rider';
@@ -290,13 +287,9 @@ class SeoHead
             $schema['image'] = $imageUrl;
         }
 
-        if ($priceVnd !== null) {
-            $schema['offers'] = [
-                '@type' => 'Offer',
-                'priceCurrency' => 'VND',
-                'price' => $priceVnd,
-                'url' => $url,
-            ];
+        $offer = app(PriceFormatter::class)->schemaOffer($locale, $priceUsd, $priceVnd, $url);
+        if ($offer !== null) {
+            $schema['offers'] = $offer;
         }
 
         return $schema;
