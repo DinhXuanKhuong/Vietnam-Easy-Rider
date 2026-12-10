@@ -1,0 +1,1075 @@
+<?php
+
+namespace App\Services;
+
+use App\Actions\StoreMedia;
+use App\Actions\TourPublication;
+use App\Enums\AdminRole;
+use App\Enums\FaqGroup;
+use App\Enums\LessonPriceUnit;
+use App\Enums\Locale;
+use App\Enums\PageKey;
+use App\Enums\PriceUnit;
+use App\Enums\PublishStatus;
+use App\Models\Article;
+use App\Models\ArticleCategory;
+use App\Models\Faq;
+use App\Models\LessonService;
+use App\Models\Media;
+use App\Models\MediaTranslation;
+use App\Models\Page;
+use App\Models\Region;
+use App\Models\Rental;
+use App\Models\SiteSetting;
+use App\Models\Tour;
+use App\Models\TourCategory;
+use App\Models\TourDay;
+use App\Models\TourStop;
+use App\Models\User;
+use App\Support\PublicCache;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use RuntimeException;
+
+class ApprovedContentLoader
+{
+    public function __construct(
+        private readonly StoreMedia $storeMedia,
+        private readonly TourPublication $tourPublication,
+        private readonly PublicCache $cache,
+    ) {}
+
+    /** @return array<string, mixed> */
+    public function load(User $owner, ?string $mediaDirectory = null): array
+    {
+        if ($owner->admin_role !== AdminRole::Owner && ! $owner->is_admin) {
+            throw new RuntimeException('ApprovedContentLoader requires an Owner admin account.');
+        }
+
+        $mediaDir = $mediaDirectory ?? base_path('docs/ui-preview/media');
+        if (! is_dir($mediaDir)) {
+            throw new RuntimeException("Owner media directory not found: {$mediaDir}");
+        }
+
+        $media = $this->syncMedia($owner, $mediaDir);
+        $this->syncSettings($media);
+        $taxonomies = $this->syncTaxonomies();
+        $tours = $this->syncTours($owner, $media, $taxonomies);
+        $rentals = $this->syncRentals($media);
+        $lesson = $this->syncLessonService($media);
+        $pages = $this->syncPages();
+        $faqs = $this->syncFaqs();
+        $article = $this->syncArticle($owner, $media, $taxonomies['article_category'], $tours['published']);
+
+        $this->invalidateAllCaches();
+
+        return [
+            'media_synced' => count($media),
+            'published_tours' => [$tours['published']->id],
+            'draft_tours' => array_map(fn (Tour $tour): int => $tour->id, $tours['drafts']),
+            'draft_rentals' => array_map(fn (Rental $rental): int => $rental->id, $rentals),
+            'draft_lesson_id' => $lesson->id,
+            'published_pages' => $pages['published'],
+            'draft_pages' => $pages['draft'],
+            'visible_faqs' => $faqs,
+            'draft_article_id' => $article->id,
+        ];
+    }
+
+    /** @return array<string, Media> */
+    private function syncMedia(User $owner, string $mediaDir): array
+    {
+        $catalog = [
+            'logo' => [
+                'file' => 'vietnam-easy-rider-logo.png',
+                'mime' => 'image/png',
+                'en' => 'Vietnam Easy Rider emblem logo',
+                'vi' => 'Biểu trưng thương hiệu Vietnam Easy Rider',
+            ],
+            'hero' => [
+                'file' => 'vintage-easy-rider-hero.webp',
+                'mime' => 'image/webp',
+                'en' => 'Archival photograph of original Vietnam Easy Rider guides cruising side-by-side with travellers on classic motorbikes',
+                'vi' => 'Ảnh tư liệu các hướng dẫn viên Vietnam Easy Rider nguyên bản đồng hành cùng du khách trên những chiếc xe máy cổ điển',
+            ],
+            'da_lat' => [
+                'file' => 'da-lat-fields.webp',
+                'mime' => 'image/webp',
+                'en' => 'Terraced farmland and pine hills along the Buon Ma Thuot to Da Lat motorbike route',
+                'vi' => 'Ruộng bậc thang và đồi thông trên cung đường xe máy Buôn Ma Thuột đi Đà Lạt',
+            ],
+            'waterfall' => [
+                'file' => 'highland-waterfall.webp',
+                'mime' => 'image/webp',
+                'en' => 'Dray Nur waterfall cascading over basalt cliffs near Buon Ma Thuot',
+                'vi' => 'Thác Dray Nur đổ nước qua vách đá bazan gần Buôn Ma Thuột',
+            ],
+            'overlook_riders' => [
+                'file' => 'riders-at-overlook.webp',
+                'mime' => 'image/webp',
+                'en' => 'Easy Rider guides and travellers pausing at a highland valley viewpoint',
+                'vi' => 'Hướng dẫn viên Easy Rider và du khách dừng chân ngắm thung lũng cao nguyên',
+            ],
+            'nha_trang' => [
+                'file' => 'nha-trang-coast.webp',
+                'mime' => 'image/webp',
+                'en' => 'Turquoise coastline descending from the Central Highlands to Nha Trang',
+                'vi' => 'Bờ biển xanh ngọc khi đổ đèo từ Tây Nguyên xuống Nha Trang',
+            ],
+            'hoi_an' => [
+                'file' => 'hoi-an-river.webp',
+                'mime' => 'image/webp',
+                'en' => 'Thu Bon riverfront in Hoi An at the finish of the Ho Chi Minh trail ride',
+                'vi' => 'Bờ sông Thu Bồn tại Hội An ở chặng cuối hành trình đường Trường Sơn',
+            ],
+            'crf300l' => [
+                'file' => 'honda-crf300l.webp',
+                'mime' => 'image/webp',
+                'en' => 'Honda CRF300L dual-sport motorbike prepared for Central Highlands touring',
+                'vi' => 'Xe côn tay địa hình Honda CRF300L sẵn sàng cho hành trình Tây Nguyên',
+            ],
+            'air_blade' => [
+                'file' => 'honda-air-blade.webp',
+                'mime' => 'image/webp',
+                'en' => 'Honda Air Blade automatic scooter for Buon Ma Thuot city and lake rides',
+                'vi' => 'Xe tay ga Honda Air Blade phù hợp di chuyển tại Buôn Ma Thuột và vùng lân cận',
+            ],
+            'scooter_road' => [
+                'file' => 'scooter-on-road.webp',
+                'mime' => 'image/webp',
+                'en' => 'Rider practising motorbike control on a quiet paved highland road',
+                'vi' => 'Học viên thực hành điều khiển xe máy trên cung đường nhựa vắng xe tại cao nguyên',
+            ],
+        ];
+
+        $result = [];
+        foreach ($catalog as $key => $spec) {
+            $existing = MediaTranslation::query()
+                ->where('locale', Locale::English->value)
+                ->where('alt_text', $spec['en'])
+                ->first()?->media;
+
+            if ($existing instanceof Media && $this->mediaVariantsExist($existing)) {
+                $existing->translations()->updateOrCreate(
+                    ['locale' => Locale::Vietnamese->value],
+                    ['alt_text' => $spec['vi']],
+                );
+                $result[$key] = $existing;
+
+                continue;
+            }
+
+            $sourcePath = $mediaDir.'/'.$spec['file'];
+            $encodedSourcePath = $sourcePath.'.b64';
+            $tmpCopy = tempnam(sys_get_temp_dir(), 'ver_media_');
+            if ($tmpCopy === false) {
+                throw new RuntimeException("Unable to stage media asset: {$sourcePath}");
+            }
+
+            if (is_file($sourcePath)) {
+                if (! copy($sourcePath, $tmpCopy)) {
+                    @unlink($tmpCopy);
+                    throw new RuntimeException("Unable to stage media asset: {$sourcePath}");
+                }
+            } elseif (is_file($encodedSourcePath)) {
+                $decoded = base64_decode((string) preg_replace('/\s+/', '', (string) file_get_contents($encodedSourcePath)), true);
+                if ($decoded === false || $decoded === '' || file_put_contents($tmpCopy, $decoded) === false) {
+                    @unlink($tmpCopy);
+                    throw new RuntimeException("Unable to decode media asset: {$encodedSourcePath}");
+                }
+            } else {
+                @unlink($tmpCopy);
+                throw new RuntimeException("Missing approved media asset: {$sourcePath}");
+            }
+
+            try {
+                $upload = new UploadedFile($tmpCopy, $spec['file'], $spec['mime'], null, true);
+                $result[$key] = $this->storeMedia->handle($owner, $upload, [
+                    Locale::English->value => $spec['en'],
+                    Locale::Vietnamese->value => $spec['vi'],
+                ]);
+            } finally {
+                @unlink($tmpCopy);
+            }
+        }
+
+        return $result;
+    }
+
+    private function mediaVariantsExist(Media $media): bool
+    {
+        if (! is_array($media->variants) || $media->variants === []) {
+            return false;
+        }
+
+        $disk = Storage::disk($media->disk);
+        foreach (array_keys($media->variants) as $size) {
+            if (! $disk->exists($media->path.'/'.$size.'.webp')) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /** @param array<string, Media> $media */
+    private function syncSettings(array $media): void
+    {
+        $existingContact = SiteSetting::query()->where('key', 'contact')->first()?->value;
+        $preservedEmail = '';
+        if (is_array($existingContact) && is_string($existingContact['email'] ?? null)) {
+            $candidate = trim($existingContact['email']);
+            if ($candidate !== '' && ! str_ends_with(strtolower($candidate), '.test') && ! str_ends_with(strtolower($candidate), '@example.com')) {
+                $preservedEmail = $candidate;
+            }
+        }
+
+        $settings = [
+            'brand' => [
+                'site_name' => 'Vietnam Easy Rider',
+                'tagline_en' => 'Original Easy Rider Heritage · Buon Ma Thuot Branch',
+                'tagline_vi' => 'Di Sản Easy Rider Nguyên Bản · Chi Nhánh Buôn Ma Thuột',
+                'logo_media_id' => $media['logo']->id,
+            ],
+            'contact' => [
+                'phone' => '+84 772 219 890',
+                'email' => $preservedEmail,
+                'address_en' => 'Buon Ma Thuot, Dak Lak, Vietnam',
+                'address_vi' => 'Buôn Ma Thuột, Đắk Lắk, Việt Nam',
+                'whatsapp_url' => 'https://wa.me/84772219890',
+                'zalo_url' => 'https://zalo.me/84772219890',
+                'instagram_url' => 'https://www.instagram.com/vietnam_dalat_easyrider/',
+                'facebook_url' => '',
+            ],
+            'cta' => [
+                'primary_label_en' => 'Explore tours',
+                'primary_label_vi' => 'Xem các tour',
+                'secondary_label_en' => 'Plan your ride',
+                'secondary_label_vi' => 'Tư vấn hành trình',
+                'booking_note_en' => 'No deposit or advance payment required. Free reschedule or cancellation at least 10 days before departure.',
+                'booking_note_vi' => 'Không cần đặt cọc trước. Miễn phí đổi hoặc hủy lịch ít nhất 10 ngày trước ngày khởi hành.',
+            ],
+            'hero' => [
+                'eyebrow_en' => 'Est. 2000 in Da Lat · Buon Ma Thuot Branch',
+                'eyebrow_vi' => 'Từ Đà Lạt năm 2000 · Chi nhánh Buôn Ma Thuột',
+                'headline_en' => 'Original Vietnam Easy Rider — now riding from Buon Ma Thuot.',
+                'headline_vi' => 'Vietnam Easy Rider nguyên bản — nay đã có mặt tại Buôn Ma Thuột.',
+                'subheadline_en' => 'Expanded from our original Da Lat home (vietnameasyrider.net), our Buon Ma Thuot branch opens a closer gateway to Dak Lak coffee highlands, waterfalls, Lak Lake, Da Lat, Nha Trang, and Hoi An.',
+                'subheadline_vi' => 'Mở rộng từ đội ngũ nguyên bản tại Đà Lạt (vietnameasyrider.net), chi nhánh Buôn Ma Thuột giúp du khách tiếp cận gần hơn với thủ phủ cà phê, thác Dray Nur, Hồ Lắk, Đà Lạt, Nha Trang và Hội An.',
+                'image_media_id' => $media['hero']->id,
+            ],
+            'footer' => [
+                'about_en' => 'The Buon Ma Thuot branch of Vietnam Original Easy Rider (vietnameasyrider.net) — private guided motorbike tours, rentals, and riding lessons across the Central Highlands.',
+                'about_vi' => 'Chi nhánh Buôn Ma Thuột của Vietnam Original Easy Rider (vietnameasyrider.net) — tour xe máy có hướng dẫn viên riêng, thuê xe và dạy lái khắp Tây Nguyên.',
+                'copyright_en' => '© Vietnam Easy Rider · Buon Ma Thuot, Dak Lak',
+                'copyright_vi' => '© Vietnam Easy Rider · Buôn Ma Thuột, Đắk Lắk',
+            ],
+            'currency' => [
+                'show_usd_reference' => true,
+                'vnd_per_usd' => 26667,
+            ],
+        ];
+
+        foreach ($settings as $key => $value) {
+            SiteSetting::query()->updateOrCreate(['key' => $key], ['value' => $value]);
+        }
+    }
+
+    /** @return array{highlands: Region, coast: Region, multi_day: TourCategory, article_category: ArticleCategory} */
+    private function syncTaxonomies(): array
+    {
+        $highlands = $this->upsertRegion('central-highlands', 'tay-nguyen', 'Central Highlands', 'Tây Nguyên', 10);
+        $coast = $this->upsertRegion('central-coast', 'duyen-hai-mien-trung', 'Central Coast', 'Duyên Hải Miền Trung', 20);
+        $multiDay = $this->upsertTourCategory('multi-day-easy-rider', 'tour-nhieu-ngay', 'Multi-Day Easy Rider', 'Tour Nhiều Ngày', 10);
+        $articleCategory = $this->upsertArticleCategory('route-guides', 'cam-nang-cung-duong', 'Route Guides', 'Cẩm Nang Cung Đường', 10);
+
+        return [
+            'highlands' => $highlands,
+            'coast' => $coast,
+            'multi_day' => $multiDay,
+            'article_category' => $articleCategory,
+        ];
+    }
+
+    private function upsertRegion(string $enSlug, string $viSlug, string $enName, string $viName, int $sortOrder): Region
+    {
+        $region = Region::query()
+            ->whereHas('translations', fn ($q) => $q->where('locale', Locale::English->value)->where('slug', $enSlug))
+            ->first() ?? new Region;
+
+        $region->fill(['sort_order' => $sortOrder]);
+        $region->forceFill([
+            'status' => PublishStatus::Published,
+            'published_at' => $region->published_at ?? now()->subDay(),
+        ])->save();
+
+        $region->translations()->updateOrCreate(
+            ['locale' => Locale::English->value],
+            ['name' => $enName, 'slug' => $enSlug],
+        );
+        $region->translations()->updateOrCreate(
+            ['locale' => Locale::Vietnamese->value],
+            ['name' => $viName, 'slug' => $viSlug],
+        );
+
+        return $region;
+    }
+
+    private function upsertTourCategory(string $enSlug, string $viSlug, string $enName, string $viName, int $sortOrder): TourCategory
+    {
+        $category = TourCategory::query()
+            ->whereHas('translations', fn ($q) => $q->where('locale', Locale::English->value)->where('slug', $enSlug))
+            ->first() ?? new TourCategory;
+
+        $category->fill(['sort_order' => $sortOrder]);
+        $category->forceFill(['status' => PublishStatus::Published])->save();
+
+        $category->translations()->updateOrCreate(
+            ['locale' => Locale::English->value],
+            ['name' => $enName, 'slug' => $enSlug],
+        );
+        $category->translations()->updateOrCreate(
+            ['locale' => Locale::Vietnamese->value],
+            ['name' => $viName, 'slug' => $viSlug],
+        );
+
+        return $category;
+    }
+
+    private function upsertArticleCategory(string $enSlug, string $viSlug, string $enName, string $viName, int $sortOrder): ArticleCategory
+    {
+        $category = ArticleCategory::query()
+            ->whereHas('translations', fn ($q) => $q->where('locale', Locale::English->value)->where('slug', $enSlug))
+            ->first() ?? new ArticleCategory;
+
+        $category->fill(['sort_order' => $sortOrder]);
+        $category->forceFill(['status' => PublishStatus::Published])->save();
+
+        $category->translations()->updateOrCreate(
+            ['locale' => Locale::English->value],
+            ['name' => $enName, 'slug' => $enSlug],
+        );
+        $category->translations()->updateOrCreate(
+            ['locale' => Locale::Vietnamese->value],
+            ['name' => $viName, 'slug' => $viSlug],
+        );
+
+        return $category;
+    }
+
+    /**
+     * @param  array<string, Media>  $media
+     * @param  array{highlands: Region, coast: Region, multi_day: TourCategory, article_category: ArticleCategory}  $taxonomies
+     * @return array{published: Tour, drafts: list<Tour>}
+     */
+    private function syncTours(User $owner, array $media, array $taxonomies): array
+    {
+        // Tour #1: Owner-approved in issue #4 and docs/BUON_MA_THUOT_DA_LAT_TOUR.md (2,000,000 VND / person, 2D1N)
+        $daLat = $this->upsertTour(
+            enSlug: 'buon-ma-thuot-to-da-lat-2-days',
+            attributes: [
+                'region_id' => $taxonomies['highlands']->id,
+                'tour_category_id' => $taxonomies['multi_day']->id,
+                'duration_days' => 2,
+                'duration_nights' => 1,
+                'distance_km' => 210,
+                'price_vnd' => 2000000,
+                'price_unit' => PriceUnit::Person,
+                'is_featured' => true,
+            ],
+            cover: $media['da_lat'],
+            gallery: [$media['waterfall'], $media['overlook_riders']],
+            translations: [
+                Locale::English->value => [
+                    'title' => 'Buon Ma Thuot to Da Lat via Lak Lake (2 Days)',
+                    'slug' => 'buon-ma-thuot-to-da-lat-2-days',
+                    'excerpt' => 'A 2-day, 1-night private Easy Rider motorbike journey from Buon Ma Thuot through Dray Nur Waterfall, Lak Lake, and Ta Nung Pass into Da Lat.',
+                    'body' => 'Ride back roads across the Central Highlands from Buon Ma Thuot to Da Lat with an experienced local Easy Rider guide. Day 1 explores basalt waterfalls and coffee plantations before arriving at tranquil Lak Lake. Day 2 climbs through pine-covered highland passes, silk and coffee farms, and rural villages into Da Lat. Full tour price is 2,000,000 VND per person with no advance deposit required.',
+                    'start_location' => 'Buon Ma Thuot',
+                    'end_location' => 'Da Lat',
+                    'included' => [
+                        '1 night hotel accommodation at Lak Lake',
+                        'Admission fees for all scheduled sightseeing stops',
+                        'Experienced English-speaking local Easy Rider guide and motorbike',
+                        'Certified helmet, rain gear, and luggage strapping',
+                    ],
+                    'excluded' => [
+                        'Personal meals and drinks',
+                        'Personal travel insurance and gratuities',
+                    ],
+                    'meta_title' => 'Buon Ma Thuot to Da Lat Motorbike Tour 2D1N | Easy Rider',
+                    'meta_description' => 'Book the 2-day Buon Ma Thuot to Da Lat Easy Rider motorbike tour via Dray Nur Waterfall and Lak Lake. 2,000,000 VND per person, hotel & entry tickets included.',
+                ],
+                Locale::Vietnamese->value => [
+                    'title' => 'Tour Xe Máy Buôn Ma Thuột – Đà Lạt Qua Hồ Lắk (2N1Đ)',
+                    'slug' => 'buon-ma-thuot-di-da-lat-2-ngay',
+                    'excerpt' => 'Hành trình Easy Rider 2 ngày 1 đêm từ Buôn Ma Thuột qua thác Dray Nur, Hồ Lắk và đèo Tà Nung đến Đà Lạt cùng hướng dẫn viên bản địa.',
+                    'body' => 'Khám phá cung đường Tây Nguyên nối liền Buôn Ma Thuột và Đà Lạt bằng xe máy cùng hướng dẫn viên Easy Rider địa phương. Ngày 1 tham quan thác Dray Nur, rẫy cà phê và nghỉ đêm bên Hồ Lắk yên bình. Ngày 2 vượt đèo Tà Nung qua rừng thông, làng nghề tơ tằm và nông trại cà phê vào thành phố Đà Lạt. Giá trọn gói 2.000.000 ₫/khách, không cần đặt cọc trước.',
+                    'start_location' => 'Buôn Ma Thuột',
+                    'end_location' => 'Đà Lạt',
+                    'included' => [
+                        '1 đêm lưu trú khách sạn tại Hồ Lắk',
+                        'Vé tham quan các điểm dừng trong hành trình',
+                        'Hướng dẫn viên Easy Rider bản địa và xe máy bảo dưỡng chuẩn',
+                        'Mũ bảo hiểm đạt chuẩn, áo mưa và chằng hành lý chống nước',
+                    ],
+                    'excluded' => [
+                        'Bữa ăn và đồ uống cá nhân',
+                        'Bảo hiểm du lịch cá nhân và tiền thưởng tùy chọn',
+                    ],
+                    'meta_title' => 'Tour Xe Máy Buôn Ma Thuột – Đà Lạt 2N1Đ | Easy Rider',
+                    'meta_description' => 'Tour xe máy Easy Rider 2 ngày 1 đêm từ Buôn Ma Thuột đi Đà Lạt qua thác Dray Nur và Hồ Lắk. Giá trọn gói 2.000.000 ₫/khách, gồm khách sạn và vé tham quan.',
+                ],
+            ],
+            days: [
+                [
+                    'day_number' => 1,
+                    'media_id' => $media['waterfall']->id,
+                    'en' => [
+                        'title' => 'Buon Ma Thuot to Lak Lake via Dray Nur Waterfall',
+                        'destination' => 'Lak Lake',
+                        'description' => 'Depart Buon Ma Thuot along quiet coffee plantation roads to Dray Nur and Dray Sap waterfalls, stop at local villages and pepper farms, and arrive at Lak Lake in the late afternoon.',
+                    ],
+                    'vi' => [
+                        'title' => 'Buôn Ma Thuột – Thác Dray Nur – Hồ Lắk',
+                        'destination' => 'Hồ Lắk',
+                        'description' => 'Khởi hành từ Buôn Ma Thuột theo đường rẫy cà phê đến cụm thác Dray Nur – Dray Sáp, ghé thăm buôn làng và vườn tiêu địa phương trước khi đến Hồ Lắk vào buổi chiều.',
+                    ],
+                ],
+                [
+                    'day_number' => 2,
+                    'media_id' => $media['da_lat']->id,
+                    'en' => [
+                        'title' => 'Lak Lake to Da Lat over Ta Nung Pass',
+                        'destination' => 'Da Lat',
+                        'description' => 'Enjoy morning views over Lak Lake, cross rural valleys and minority villages, stop at a highland coffee farm and silk workshop, then ascend Ta Nung Pass into Da Lat.',
+                    ],
+                    'vi' => [
+                        'title' => 'Hồ Lắk – Đèo Tà Nung – Đà Lạt',
+                        'destination' => 'Đà Lạt',
+                        'description' => 'Ngắm bình minh Hồ Lắk, chạy qua các thung lũng và buôn làng vùng cao, dừng chân tại trang trại cà phê và xưởng ươm tơ trước khi chinh phục đèo Tà Nung vào Đà Lạt.',
+                    ],
+                ],
+            ],
+            stops: [
+                ['position' => 1, 'latitude' => '12.666700', 'longitude' => '108.037800', 'en' => 'Buon Ma Thuot', 'vi' => 'Buôn Ma Thuột'],
+                ['position' => 2, 'latitude' => '12.554200', 'longitude' => '107.888600', 'en' => 'Dray Nur Waterfall', 'vi' => 'Thác Dray Nur'],
+                ['position' => 3, 'latitude' => '12.423900', 'longitude' => '108.174200', 'en' => 'Lak Lake', 'vi' => 'Hồ Lắk'],
+                ['position' => 4, 'latitude' => '11.911400', 'longitude' => '108.353600', 'en' => 'Ta Nung Pass', 'vi' => 'Đèo Tà Nung'],
+                ['position' => 5, 'latitude' => '11.940400', 'longitude' => '108.458300', 'en' => 'Da Lat', 'vi' => 'Đà Lạt'],
+            ],
+        );
+
+        if ($daLat->status !== PublishStatus::Published) {
+            $this->tourPublication->publish($owner, $daLat);
+            $daLat->refresh();
+        }
+
+        // Tour #2 (DRAFT — awaiting Owner price confirmation in Filament before publishing)
+        $nhaTrang = $this->upsertTour(
+            enSlug: 'buon-ma-thuot-to-nha-trang-2-days',
+            attributes: [
+                'region_id' => $taxonomies['coast']->id,
+                'tour_category_id' => $taxonomies['multi_day']->id,
+                'duration_days' => 2,
+                'duration_nights' => 1,
+                'distance_km' => 195,
+                'price_vnd' => null,
+                'price_unit' => PriceUnit::Person,
+                'is_featured' => false,
+            ],
+            cover: $media['nha_trang'],
+            gallery: [$media['overlook_riders']],
+            translations: [
+                Locale::English->value => [
+                    'title' => 'Buon Ma Thuot to Nha Trang Coast (2 Days)',
+                    'slug' => 'buon-ma-thuot-to-nha-trang-2-days',
+                    'excerpt' => 'Ride from Buon Ma Thuot through Phoenix Pass and rural highland valleys down to the turquoise coastline of Nha Trang.',
+                    'body' => 'Draft route prepared for Owner price and inclusion approval. Ride east from the coffee plateau of Buon Ma Thuot over Phoenix Pass toward the beaches and coastal fishing villages of Nha Trang.',
+                    'start_location' => 'Buon Ma Thuot',
+                    'end_location' => 'Nha Trang',
+                    'included' => ['Experienced local Easy Rider guide and motorbike', 'Certified helmet and rain gear'],
+                    'excluded' => ['Personal meals and drinks'],
+                    'meta_title' => 'Buon Ma Thuot to Nha Trang Motorbike Tour | Easy Rider',
+                    'meta_description' => 'Discover the scenic Easy Rider motorbike route from Buon Ma Thuot over Phoenix Pass to Nha Trang beaches with experienced local guides.',
+                ],
+                Locale::Vietnamese->value => [
+                    'title' => 'Tour Xe Máy Buôn Ma Thuột – Nha Trang (2N1Đ)',
+                    'slug' => 'buon-ma-thuot-di-nha-trang-2-ngay',
+                    'excerpt' => 'Hành trình xe máy từ cao nguyên Buôn Ma Thuột vượt đèo Phượng Hoàng xuống bờ biển Nha Trang.',
+                    'body' => 'Bản nháp lộ trình chờ Owner xác nhận giá và điều khoản bao gồm. Xuất phát từ Buôn Ma Thuột qua đèo Phượng Hoàng, thung lũng nông thôn và làng chài ven biển đến Nha Trang.',
+                    'start_location' => 'Buôn Ma Thuột',
+                    'end_location' => 'Nha Trang',
+                    'included' => ['Hướng dẫn viên Easy Rider bản địa và xe máy', 'Mũ bảo hiểm đạt chuẩn và áo mưa'],
+                    'excluded' => ['Bữa ăn và đồ uống cá nhân'],
+                    'meta_title' => 'Tour Xe Máy Buôn Ma Thuột – Nha Trang 2N1Đ | Easy Rider',
+                    'meta_description' => 'Hành trình xe máy Easy Rider từ Buôn Ma Thuột vượt đèo Phượng Hoàng xuống biển Nha Trang cùng hướng dẫn viên bản địa giàu kinh nghiệm.',
+                ],
+            ],
+            days: [
+                [
+                    'day_number' => 1,
+                    'media_id' => $media['overlook_riders']->id,
+                    'en' => [
+                        'title' => 'Buon Ma Thuot to M Drak Highland Valley',
+                        'destination' => 'M Drak',
+                        'description' => 'Leave Buon Ma Thuot via quiet agricultural back roads, rubber plantations, and highland villages toward M Drak.',
+                    ],
+                    'vi' => [
+                        'title' => 'Buôn Ma Thuột – Thung Lũng M Đrắk',
+                        'destination' => 'M Đrắk',
+                        'description' => 'Rời Buôn Ma Thuột theo các cung đường nông thôn, rừng cao su và buôn làng Tây Nguyên hướng về M Đrắk.',
+                    ],
+                ],
+                [
+                    'day_number' => 2,
+                    'media_id' => $media['nha_trang']->id,
+                    'en' => [
+                        'title' => 'Phoenix Pass Descent to Nha Trang Coast',
+                        'destination' => 'Nha Trang',
+                        'description' => 'Descend sweeping bends on Phoenix Pass, visit coastal salt fields and fishing harbours, and finish in Nha Trang.',
+                    ],
+                    'vi' => [
+                        'title' => 'Đổ Đèo Phượng Hoàng Xuống Biển Nha Trang',
+                        'destination' => 'Nha Trang',
+                        'description' => 'Chinh phục những khúc cua đèo Phượng Hoàng, ghé thăm đồng muối và cảng cá trước khi kết thúc tại Nha Trang.',
+                    ],
+                ],
+            ],
+            stops: [
+                ['position' => 1, 'latitude' => '12.666700', 'longitude' => '108.037800', 'en' => 'Buon Ma Thuot', 'vi' => 'Buôn Ma Thuột'],
+                ['position' => 2, 'latitude' => '12.742000', 'longitude' => '108.738000', 'en' => 'Phoenix Pass', 'vi' => 'Đèo Phượng Hoàng'],
+                ['position' => 3, 'latitude' => '12.238800', 'longitude' => '109.196700', 'en' => 'Nha Trang', 'vi' => 'Nha Trang'],
+            ],
+        );
+
+        // Tour #3 (DRAFT — awaiting Owner price confirmation in Filament before publishing)
+        $hoiAn = $this->upsertTour(
+            enSlug: 'buon-ma-thuot-to-hoi-an-4-days',
+            attributes: [
+                'region_id' => $taxonomies['highlands']->id,
+                'tour_category_id' => $taxonomies['multi_day']->id,
+                'duration_days' => 4,
+                'duration_nights' => 3,
+                'distance_km' => 540,
+                'price_vnd' => null,
+                'price_unit' => PriceUnit::Person,
+                'is_featured' => false,
+            ],
+            cover: $media['hoi_an'],
+            gallery: [$media['hero']],
+            translations: [
+                Locale::English->value => [
+                    'title' => 'Buon Ma Thuot to Hoi An via Ho Chi Minh Trail (4 Days)',
+                    'slug' => 'buon-ma-thuot-to-hoi-an-4-days',
+                    'excerpt' => 'A 4-day highland expedition riding north from Buon Ma Thuot through Kon Tum and Kham Duc along the Ho Chi Minh Trail to Hoi An.',
+                    'body' => 'Draft itinerary prepared for Owner price and inclusion approval. Follow historic mountain passes and ethnic minority villages through Pleiku, Kon Tum, and Kham Duc before arriving in Hoi An Ancient Town.',
+                    'start_location' => 'Buon Ma Thuot',
+                    'end_location' => 'Hoi An',
+                    'included' => ['Experienced local Easy Rider guide and motorbike', 'Certified helmet and rain gear'],
+                    'excluded' => ['Personal meals and drinks'],
+                    'meta_title' => 'Buon Ma Thuot to Hoi An Motorbike Tour 4D3N | Easy Rider',
+                    'meta_description' => 'Ride the historic Ho Chi Minh Trail from Buon Ma Thuot through Kon Tum and mountain passes to Hoi An Ancient Town with local Easy Rider guides.',
+                ],
+                Locale::Vietnamese->value => [
+                    'title' => 'Tour Xe Máy Buôn Ma Thuột – Hội An Đường Trường Sơn (4N3Đ)',
+                    'slug' => 'buon-ma-thuot-di-hoi-an-4-ngay',
+                    'excerpt' => 'Hành trình 4 ngày vượt Tây Nguyên theo đường Hồ Chí Minh qua Kon Tum, Khâm Đức đến phố cổ Hội An.',
+                    'body' => 'Bản nháp lộ trình chờ Owner xác nhận giá và điều khoản bao gồm. Chạy dọc đường Trường Sơn qua Pleiku, Kon Tum và Khâm Đức để khám phá văn hóa bản địa trước khi đến Hội An.',
+                    'start_location' => 'Buôn Ma Thuột',
+                    'end_location' => 'Hội An',
+                    'included' => ['Hướng dẫn viên Easy Rider bản địa và xe máy', 'Mũ bảo hiểm đạt chuẩn và áo mưa'],
+                    'excluded' => ['Bữa ăn và đồ uống cá nhân'],
+                    'meta_title' => 'Tour Xe Máy Buôn Ma Thuột – Hội An 4N3Đ | Easy Rider',
+                    'meta_description' => 'Chinh phục cung đường Trường Sơn 4 ngày 3 đêm từ Buôn Ma Thuột qua Kon Tum đến phố cổ Hội An cùng đội ngũ hướng dẫn viên Easy Rider bản địa.',
+                ],
+            ],
+            days: [
+                [
+                    'day_number' => 1,
+                    'media_id' => $media['hero']->id,
+                    'en' => ['title' => 'Buon Ma Thuot to Pleiku', 'destination' => 'Pleiku', 'description' => 'Ride north across red-soil basalt hills, pepper plantations, and volcanic crater lakes toward Pleiku.'],
+                    'vi' => ['title' => 'Buôn Ma Thuột – Pleiku', 'destination' => 'Pleiku', 'description' => 'Chạy ngược lên phía Bắc qua đồi đất đỏ bazan, vườn tiêu và hồ núi lửa hướng về Pleiku.'],
+                ],
+                [
+                    'day_number' => 2,
+                    'media_id' => $media['overlook_riders']->id,
+                    'en' => ['title' => 'Pleiku to Kon Tum', 'destination' => 'Kon Tum', 'description' => 'Visit Bahnar communal Rong houses, suspension bridges, and the wooden church in Kon Tum.'],
+                    'vi' => ['title' => 'Pleiku – Kon Tum', 'destination' => 'Kon Tum', 'description' => 'Tham quan nhà Rông của người Ba Na, cầu treo và nhà thờ gỗ tại Kon Tum.'],
+                ],
+                [
+                    'day_number' => 3,
+                    'media_id' => $media['waterfall']->id,
+                    'en' => ['title' => 'Kon Tum to Kham Duc on Ho Chi Minh Trail', 'destination' => 'Kham Duc', 'description' => 'Climb Lo Xo Pass through primary mountain forest along the historic Ho Chi Minh Trail.'],
+                    'vi' => ['title' => 'Kon Tum – Khâm Đức Trên Đường Hồ Chí Minh', 'destination' => 'Khâm Đức', 'description' => 'Vượt đèo Lò Xo xuyên rừng nguyên sinh trên tuyến đường Hồ Chí Minh lịch sử.'],
+                ],
+                [
+                    'day_number' => 4,
+                    'media_id' => $media['hoi_an']->id,
+                    'en' => ['title' => 'Kham Duc to Hoi An Ancient Town', 'destination' => 'Hoi An', 'description' => 'Descend to the Thu Bon river valley, visit rural craft villages, and arrive in Hoi An.'],
+                    'vi' => ['title' => 'Khâm Đức – Phố Cổ Hội An', 'destination' => 'Hội An', 'description' => 'Xuống thung lũng sông Thu Bồn, ghé các làng nghề truyền thống và kết thúc tại Hội An.'],
+                ],
+            ],
+            stops: [
+                ['position' => 1, 'latitude' => '12.666700', 'longitude' => '108.037800', 'en' => 'Buon Ma Thuot', 'vi' => 'Buôn Ma Thuột'],
+                ['position' => 2, 'latitude' => '14.349700', 'longitude' => '108.000500', 'en' => 'Kon Tum', 'vi' => 'Kon Tum'],
+                ['position' => 3, 'latitude' => '15.880100', 'longitude' => '108.338000', 'en' => 'Hoi An', 'vi' => 'Hội An'],
+            ],
+        );
+
+        return [
+            'published' => $daLat,
+            'drafts' => [$nhaTrang, $hoiAn],
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     * @param  list<Media>  $gallery
+     * @param  array<string, array<string, mixed>>  $translations
+     * @param  list<array<string, mixed>>  $days
+     * @param  list<array<string, mixed>>  $stops
+     */
+    private function upsertTour(
+        string $enSlug,
+        array $attributes,
+        Media $cover,
+        array $gallery,
+        array $translations,
+        array $days,
+        array $stops,
+    ): Tour {
+        return DB::transaction(function () use ($enSlug, $attributes, $cover, $gallery, $translations, $days, $stops): Tour {
+            $tour = Tour::query()
+                ->whereHas('translations', fn ($q) => $q->where('locale', Locale::English->value)->where('slug', $enSlug))
+                ->first() ?? new Tour;
+
+            // Preserve Owner-set price if already configured on an existing draft/published record
+            if ($tour->exists && $attributes['price_vnd'] === null && $tour->price_vnd !== null) {
+                $attributes['price_vnd'] = $tour->price_vnd;
+            }
+
+            $tour->fill($attributes);
+            $tour->cover_media_id = $cover->id;
+            $tour->save();
+
+            foreach (Locale::cases() as $locale) {
+                $tour->translations()->updateOrCreate(
+                    ['locale' => $locale->value],
+                    $translations[$locale->value],
+                );
+            }
+
+            $gallerySync = [];
+            foreach ($gallery as $index => $item) {
+                $gallerySync[$item->id] = ['sort_order' => ($index + 1) * 10];
+            }
+            $tour->gallery()->sync($gallerySync);
+
+            $dayNumbers = [];
+            foreach ($days as $daySpec) {
+                $dayNumbers[] = $daySpec['day_number'];
+                $day = TourDay::query()->updateOrCreate(
+                    ['tour_id' => $tour->id, 'day_number' => $daySpec['day_number']],
+                    ['media_id' => $daySpec['media_id']],
+                );
+
+                foreach (Locale::cases() as $locale) {
+                    $day->translations()->updateOrCreate(
+                        ['locale' => $locale->value],
+                        $daySpec[$locale->value],
+                    );
+                }
+            }
+            $tour->days()->whereNotIn('day_number', $dayNumbers)->delete();
+
+            $positions = [];
+            foreach ($stops as $stopSpec) {
+                $positions[] = $stopSpec['position'];
+                $stop = TourStop::query()->updateOrCreate(
+                    ['tour_id' => $tour->id, 'position' => $stopSpec['position']],
+                    ['latitude' => $stopSpec['latitude'], 'longitude' => $stopSpec['longitude']],
+                );
+
+                foreach (Locale::cases() as $locale) {
+                    $stop->translations()->updateOrCreate(
+                        ['locale' => $locale->value],
+                        ['name' => $stopSpec[$locale->value]],
+                    );
+                }
+            }
+            $tour->stops()->whereNotIn('position', $positions)->delete();
+
+            return $tour->fresh();
+        });
+    }
+
+    /**
+     * @param  array<string, Media>  $media
+     * @return list<Rental>
+     */
+    private function syncRentals(array $media): array
+    {
+        $specs = [
+            [
+                'en_slug' => 'honda-crf300l',
+                'cover' => $media['crf300l'],
+                'translations' => [
+                    Locale::English->value => [
+                        'title' => 'Honda CRF300L Dual-Sport Rental',
+                        'slug' => 'honda-crf300l',
+                        'excerpt' => 'Lightweight 300cc dual-sport motorbike maintained in Buon Ma Thuot for Central Highlands passes and dirt tracks.',
+                        'body' => 'Draft rental listing prepared for Owner daily rate and deposit confirmation. Ideal for experienced riders exploring highland loops, forest trails, and multi-day self-guided rides from Buon Ma Thuot.',
+                        'specifications' => "Engine: 286cc liquid-cooled single\nTransmission: 6-speed manual\nIncludes: Certified helmet, phone mount, rear luggage rack",
+                        'meta_title' => 'Rent Honda CRF300L in Buon Ma Thuot | Vietnam Easy Rider',
+                        'meta_description' => 'Rent a well-maintained Honda CRF300L dual-sport motorbike in Buon Ma Thuot for Central Highlands touring with helmet, luggage rack, and local support.',
+                    ],
+                    Locale::Vietnamese->value => [
+                        'title' => 'Thuê Xe Địa Hình Honda CRF300L',
+                        'slug' => 'thue-xe-honda-crf300l',
+                        'excerpt' => 'Xe côn tay địa hình 300cc bảo dưỡng định kỳ tại Buôn Ma Thuột, phù hợp cung đèo Tây Nguyên và đường đất.',
+                        'body' => 'Bản nháp thuê xe chờ Owner xác nhận giá thuê theo ngày và điều khoản nhận xe. Phù hợp cho người lái có kinh nghiệm khám phá cung đường Tây Nguyên từ Buôn Ma Thuột.',
+                        'specifications' => "Động cơ: 286cc làm mát bằng dung dịch\nHộp số: Côn tay 6 cấp\nĐi kèm: Mũ bảo hiểm đạt chuẩn, giá đỡ điện thoại, baga hành lý",
+                        'meta_title' => 'Thuê Xe Honda CRF300L Tại Buôn Ma Thuột | Easy Rider',
+                        'meta_description' => 'Thuê xe địa hình Honda CRF300L bảo dưỡng chuẩn tại Buôn Ma Thuột cho hành trình Tây Nguyên, kèm mũ bảo hiểm, baga hành lý và hỗ trợ địa phương.',
+                    ],
+                ],
+            ],
+            [
+                'en_slug' => 'honda-air-blade',
+                'cover' => $media['air_blade'],
+                'translations' => [
+                    Locale::English->value => [
+                        'title' => 'Honda Air Blade Automatic Scooter Rental',
+                        'slug' => 'honda-air-blade',
+                        'excerpt' => 'Reliable automatic scooter in Buon Ma Thuot for city cafés, Dray Nur Waterfall day trips, and Lak Lake loops.',
+                        'body' => 'Draft rental listing prepared for Owner daily rate and deposit confirmation. Smooth automatic transmission with under-seat storage for relaxed rides around Buon Ma Thuot and nearby waterfalls.',
+                        'specifications' => "Engine: 125cc–160cc eSP+ automatic\nTransmission: Automatic CVT\nIncludes: 2 helmets, rain ponchos, under-seat storage",
+                        'meta_title' => 'Rent Honda Air Blade in Buon Ma Thuot | Easy Rider',
+                        'meta_description' => 'Rent a reliable Honda Air Blade automatic scooter in Buon Ma Thuot for easy city riding, coffee farm visits, and waterfall day trips around Dak Lak.',
+                    ],
+                    Locale::Vietnamese->value => [
+                        'title' => 'Thuê Xe Tay Ga Honda Air Blade',
+                        'slug' => 'thue-xe-honda-air-blade',
+                        'excerpt' => 'Xe tay ga êm ái tại Buôn Ma Thuột, phù hợp đi quán cà phê, tham quan thác Dray Nur và dạo quanh Hồ Lắk.',
+                        'body' => 'Bản nháp thuê xe chờ Owner xác nhận giá thuê theo ngày và điều khoản nhận xe. Xe tay ga dễ lái, cốp rộng, phù hợp khám phá Buôn Ma Thuột và các điểm tham quan trong ngày.',
+                        'specifications' => "Động cơ: 125cc–160cc eSP+\nHộp số: Tay ga tự động\nĐi kèm: 2 mũ bảo hiểm, áo mưa và cốp chứa đồ rộng",
+                        'meta_title' => 'Thuê Xe Honda Air Blade Buôn Ma Thuột | Easy Rider',
+                        'meta_description' => 'Thuê xe tay ga Honda Air Blade tại Buôn Ma Thuột để di chuyển thuận tiện trong thành phố, thăm rẫy cà phê và đi thác Dray Nur trong ngày.',
+                    ],
+                ],
+            ],
+        ];
+
+        $rentals = [];
+        foreach ($specs as $spec) {
+            $rental = Rental::query()
+                ->whereHas('translations', fn ($q) => $q->where('locale', Locale::English->value)->where('slug', $spec['en_slug']))
+                ->first() ?? new Rental;
+
+            if (! $rental->exists) {
+                $rental->price_vnd = null;
+            }
+            $rental->cover_media_id = $spec['cover']->id;
+            $rental->save();
+
+            foreach (Locale::cases() as $locale) {
+                $rental->translations()->updateOrCreate(
+                    ['locale' => $locale->value],
+                    $spec['translations'][$locale->value],
+                );
+            }
+
+            $rentals[] = $rental->fresh();
+        }
+
+        return $rentals;
+    }
+
+    /** @param array<string, Media> $media */
+    private function syncLessonService(array $media): LessonService
+    {
+        $lesson = LessonService::query()->firstOrNew(['singleton_key' => 1]);
+        if (! $lesson->exists) {
+            $lesson->price_vnd = null;
+            $lesson->price_unit = LessonPriceUnit::Session;
+        }
+        $lesson->cover_media_id = $media['scooter_road']->id;
+        $lesson->save();
+
+        $lesson->translations()->updateOrCreate(
+            ['locale' => Locale::English->value],
+            [
+                'title' => 'Motorbike Riding Lessons in Buon Ma Thuot',
+                'body' => 'Draft service description awaiting Owner session price confirmation. Learn safe throttle control, braking, balance, and Vietnamese road awareness on quiet paved roads with patient local instructors.',
+                'price_unit_label' => 'per session',
+                'meta_title' => 'Motorbike Riding Lessons in Buon Ma Thuot | Easy Rider',
+                'meta_description' => 'Learn to ride a scooter or manual motorbike safely in Buon Ma Thuot with patient local Easy Rider instructors on quiet highland practice roads.',
+            ],
+        );
+
+        $lesson->translations()->updateOrCreate(
+            ['locale' => Locale::Vietnamese->value],
+            [
+                'title' => 'Dạy Lái Xe Máy Tại Buôn Ma Thuột',
+                'body' => 'Bản nháp dịch vụ chờ Owner xác nhận học phí theo buổi. Thực hành kiểm soát tay ga, phanh, giữ thăng bằng và kỹ năng xử lý đường đèo trên cung đường vắng cùng hướng dẫn viên tận tâm.',
+                'price_unit_label' => 'mỗi buổi',
+                'meta_title' => 'Dạy Lái Xe Máy Tại Buôn Ma Thuột | Vietnam Easy Rider',
+                'meta_description' => 'Học lái xe tay ga và xe côn tay an toàn tại Buôn Ma Thuột cùng hướng dẫn viên Easy Rider bản địa trên cung đường thực hành yên tĩnh.',
+            ],
+        );
+
+        return $lesson->fresh();
+    }
+
+    /** @return array{published: list<string>, draft: list<string>} */
+    private function syncPages(): array
+    {
+        $specs = [
+            PageKey::Home->value => [
+                'publish' => true,
+                'en' => [
+                    'title' => 'Original Vietnam Easy Rider — Buon Ma Thuot Branch',
+                    'summary' => 'Expanded from our original Da Lat team (vietnameasyrider.net) into Buon Ma Thuot for closer access to the Central Highlands, motorbike tours, rentals, and riding lessons.',
+                    'body' => '<h2>From Da Lat\'s Original Easy Riders to Buon Ma Thuot</h2><p>Since 2000, our family of riders at <a href="https://vietnameasyrider.net/" rel="noopener noreferrer">Vietnam Original Dalat Easy Rider (vietnameasyrider.net)</a> has introduced travellers to the unhurried back roads of Vietnam on two wheels. To make the heart of the Central Highlands easier to reach, we opened our dedicated Buon Ma Thuot branch right in Vietnam\'s coffee capital.</p><p>Start your journey minutes from basalt waterfalls, red-soil coffee plantations, and Lak Lake — whether you ride pillion with a veteran local guide to Da Lat, Nha Trang, and Hoi An, rent a well-kept motorbike, or learn to ride safely on quiet highland roads.</p><h2>Unhurried Pace, Transparent Booking</h2><p>Every route is planned directly with the guide who rides with you via WhatsApp, Zalo, or our inquiry form. No advance deposit is required, and schedule changes or cancellations are free at least 10 days before departure.</p>',
+                    'meta_title' => 'Vietnam Easy Rider | Buon Ma Thuot Branch (Est. 2000)',
+                    'meta_description' => 'The Buon Ma Thuot branch of Vietnam Original Easy Rider (vietnameasyrider.net): guided Central Highlands motorbike tours, bike rentals, and riding lessons.',
+                ],
+                'vi' => [
+                    'title' => 'Vietnam Easy Rider Nguyên Bản — Chi Nhánh Buôn Ma Thuột',
+                    'summary' => 'Mở rộng từ đội ngũ nguyên bản tại Đà Lạt (vietnameasyrider.net) sang Buôn Ma Thuột, giúp du khách tiếp cận gần hơn với tour xe máy Tây Nguyên, thuê xe và dạy lái.',
+                    'body' => '<h2>Từ Đội Ngũ Easy Rider Nguyên Bản Đà Lạt Đến Buôn Ma Thuột</h2><p>Từ năm 2000, tập thể hướng dẫn viên <a href="https://vietnameasyrider.net/" rel="noopener noreferrer">Vietnam Original Dalat Easy Rider (vietnameasyrider.net)</a> đã đồng hành cùng du khách quốc tế và trong nước rong ruổi qua những cung đường quê yên bình của Việt Nam. Để hành trình khám phá Tây Nguyên trở nên gần gũi và thuận tiện hơn, chúng tôi mở rộng chi nhánh chính thức ngay tại Buôn Ma Thuột — thủ phủ cà phê Đắk Lắk.</p><p>Chỉ cách vài phút chạy xe từ thác đá bazan, những rẫy cà phê đất đỏ và Hồ Lắk thơ mộng, bạn có thể ngồi sau xe cùng hướng dẫn viên dày dạn kinh nghiệm đi Đà Lạt, Nha Trang, Hội An, hoặc chọn thuê xe bảo dưỡng chuẩn và học lái xe an toàn trên những cung đường vắng.</p><h2>Lịch Trình Linh Hoạt, Đặt Tour Minh Bạch</h2><p>Bạn trao đổi trực tiếp với người dẫn đường qua WhatsApp, Zalo hoặc biểu mẫu tư vấn. Không cần đặt cọc trước và miễn phí đổi hoặc hủy lịch ít nhất 10 ngày trước ngày khởi hành.</p>',
+                    'meta_title' => 'Vietnam Easy Rider | Chi Nhánh Buôn Ma Thuột (Từ 2000)',
+                    'meta_description' => 'Chi nhánh Buôn Ma Thuột của Vietnam Original Easy Rider (vietnameasyrider.net): tour xe máy Tây Nguyên có hướng dẫn viên, thuê xe và dạy lái an toàn.',
+                ],
+            ],
+            PageKey::About->value => [
+                'publish' => true,
+                'en' => [
+                    'title' => 'About Vietnam Easy Rider — Buon Ma Thuot Branch',
+                    'summary' => 'Rooted in Vietnam Original Dalat Easy Rider (vietnameasyrider.net, est. 2000) and expanded to Buon Ma Thuot so travellers can step straight into the Central Highlands.',
+                    'body' => '<h2>Our Roots: Original Dalat Easy Rider Since 2000</h2><p>Long before highways and tour buses filled the highlands, our guides began riding out of Da Lat in 2000 under <a href="https://vietnameasyrider.net/" rel="noopener noreferrer">vietnameasyrider.net</a> (70 Phan Dinh Phung St, Da Lat). For more than two decades, our purpose has stayed timeless: skip the tourist crowds, take the quiet back roads, share roadside coffee with local farmers, and turn every mile into a story worth remembering.</p><h2>Why We Opened Our Buon Ma Thuot Branch</h2><p>Many travellers told us they wanted to begin their Easy Rider adventure deeper in the Central Highlands without backtracking. Opening our Buon Ma Thuot branch in Dak Lak puts our guides right at the crossroads of the coffee plateau — minutes from Dray Nur Waterfall, Lak Lake, Ede and M\'Nong villages, and the scenic mountain passes leading to Da Lat, Nha Trang, and the historic Ho Chi Minh Trail to Hoi An.</p><h2>Same Team, Same Roadbook Promise</h2><p>Whether you book through our original Da Lat base or right here in Buon Ma Thuot, you ride with the same seasoned local team: well-maintained motorbikes, certified helmets, unhurried private itineraries tailored to your rhythm, plus reliable motorbike rentals and patient riding lessons for independent travellers. No deposit is required to reserve, and rescheduling or cancellation is free at least 10 days before departure.</p>',
+                    'meta_title' => 'About Us | Original Vietnam Easy Rider Buon Ma Thuot',
+                    'meta_description' => 'Founded in Da Lat in 2000 (vietnameasyrider.net), we opened our Buon Ma Thuot branch to bring authentic Easy Rider motorbike journeys closer to travellers.',
+                ],
+                'vi' => [
+                    'title' => 'Về Vietnam Easy Rider — Chi Nhánh Buôn Ma Thuột',
+                    'summary' => 'Khởi nguồn từ Vietnam Original Dalat Easy Rider (vietnameasyrider.net, từ năm 2000) và mở rộng chi nhánh tại Buôn Ma Thuột để kết nối gần hơn với du khách khám phá Tây Nguyên.',
+                    'body' => '<h2>Khởi Nguồn: Original Dalat Easy Rider Từ Năm 2000</h2><p>Từ năm 2000 tại số 70 Phan Đình Phùng, Đà Lạt, những người anh em đầu tiên của <a href="https://vietnameasyrider.net/" rel="noopener noreferrer">vietnameasyrider.net</a> đã bắt đầu đưa du khách rời xa tuyến quốc lộ ồn ào để đi vào những con đường đất đỏ, đèo núi và bản làng yên bình. Hơn hai thập kỷ trôi qua, tinh thần Easy Rider nguyên bản vẫn vẹn nguyên: đi chậm lại để cảm nhận văn hóa bản địa, nhâm nhi ly cà phê bên đường và biến mỗi chặng đường thành một kỷ niệm đáng nhớ.</p><h2>Vì Sao Chúng Tôi Mở Chi Nhánh Tại Buôn Ma Thuột</h2><p>Rất nhiều du khách mong muốn khởi hành ngay từ trái tim Tây Nguyên để tiết kiệm thời gian di chuyển. Chi nhánh Buôn Ma Thuột (Đắk Lắk) ra đời như một điểm hẹn gần gũi hơn — nằm ngay giao lộ của cao nguyên cà phê, kết nối thuận tiện tới thác Dray Nur, Hồ Lắk, các buôn làng Ê Đê – M\'Nông cùng những cung đèo tuyệt đẹp đi Đà Lạt, Nha Trang và đường Trường Sơn tới Hội An.</p><h2>Cùng Một Đội Ngũ, Trọn Vẹn Một Lời Hứa</h2><p>Dù bạn đồng hành từ trụ sở gốc tại Đà Lạt hay xuất phát từ chi nhánh Buôn Ma Thuột, chất lượng phục vụ luôn đồng nhất: hướng dẫn viên bản địa giàu kinh nghiệm, xe máy bảo dưỡng định kỳ, mũ bảo hiểm đạt chuẩn, lịch trình riêng theo nhịp độ của bạn, cùng dịch vụ thuê xe và dạy lái tận tâm. Chúng tôi không yêu cầu đặt cọc trước và hỗ trợ đổi hoặc hủy lịch miễn phí ít nhất 10 ngày trước ngày đi.</p>',
+                    'meta_title' => 'Về Chúng Tôi | Vietnam Easy Rider Chi Nhánh Buôn Ma Thuột',
+                    'meta_description' => 'Khởi nguồn từ Đà Lạt năm 2000 (vietnameasyrider.net), chúng tôi mở chi nhánh Buôn Ma Thuột để đưa hành trình Easy Rider Tây Nguyên đến gần du khách hơn.',
+                ],
+            ],
+            PageKey::Contact->value => [
+                'publish' => true,
+                'en' => [
+                    'title' => 'Contact Vietnam Easy Rider',
+                    'summary' => 'Message us directly on WhatsApp, Zalo, phone, or via the inquiry form to plan your Buon Ma Thuot ride.',
+                    'body' => '<p>Tell us your preferred dates, route idea, group size, and whether you want to ride pillion or self-ride. We coordinate pickup and drop-off directly with you in Buon Ma Thuot.</p>',
+                    'meta_title' => 'Contact Vietnam Easy Rider | Plan Your Motorbike Tour',
+                    'meta_description' => 'Contact Vietnam Easy Rider in Buon Ma Thuot via WhatsApp, Zalo, phone (+84 772 219 890), or inquiry form to plan your Central Highlands ride.',
+                ],
+                'vi' => [
+                    'title' => 'Liên Hệ Vietnam Easy Rider',
+                    'summary' => 'Liên hệ trực tiếp qua WhatsApp, Zalo, điện thoại hoặc biểu mẫu tư vấn để lên lịch trình từ Buôn Ma Thuột.',
+                    'body' => '<p>Hãy chia sẻ ngày dự kiến, cung đường quan tâm, số lượng khách và nhu cầu ngồi sau hay tự lái. Chúng tôi sẽ thống nhất điểm đón trả trực tiếp cùng bạn tại Buôn Ma Thuột.</p>',
+                    'meta_title' => 'Liên Hệ Vietnam Easy Rider | Tư Vấn Tour Xe Máy',
+                    'meta_description' => 'Liên hệ Vietnam Easy Rider tại Buôn Ma Thuột qua WhatsApp, Zalo, điện thoại (+84 772 219 890) hoặc biểu mẫu để tư vấn tour và thuê xe máy.',
+                ],
+            ],
+            // Legal pages remain Draft until Owner approves final legal wording
+            PageKey::Terms->value => [
+                'publish' => false,
+                'en' => [
+                    'title' => 'Terms & Booking Policy',
+                    'summary' => 'Booking, rescheduling, cancellation, and rider safety policy for Vietnam Easy Rider.',
+                    'body' => '<h2>Booking & Cancellation</h2><p>No deposit or advance payment is required when reserving a standard Easy Rider tour. Please notify us at least 10 days before departure to reschedule or cancel free of charge.</p><h2>Safety & Equipment</h2><p>All passengers and self-riders wear certified helmets and follow Vietnamese traffic regulations.</p>',
+                    'meta_title' => 'Terms & Booking Policy | Vietnam Easy Rider',
+                    'meta_description' => 'Review booking, 10-day free cancellation, no-deposit policy, and rider safety guidelines for Vietnam Easy Rider tours from Buon Ma Thuot.',
+                ],
+                'vi' => [
+                    'title' => 'Điều Khoản & Chính Sách Đặt Tour',
+                    'summary' => 'Quy định đặt lịch, đổi hủy miễn phí trước 10 ngày và an toàn hành trình của Vietnam Easy Rider.',
+                    'body' => '<h2>Đặt Lịch & Đổi Hủy</h2><p>Tour Easy Rider tiêu chuẩn không yêu cầu đặt cọc trước. Quý khách vui lòng thông báo ít nhất 10 ngày trước ngày khởi hành để đổi hoặc hủy lịch miễn phí.</p><h2>An Toàn & Trang Bị</h2><p>Tất cả hành khách và người tự lái đều đội mũ bảo hiểm đạt chuẩn và tuân thủ luật giao thông Việt Nam.</p>',
+                    'meta_title' => 'Điều Khoản & Chính Sách Đặt Tour | Vietnam Easy Rider',
+                    'meta_description' => 'Xem quy định đặt tour không cần đặt cọc, đổi hủy miễn phí trước 10 ngày và tiêu chuẩn an toàn hành trình của Vietnam Easy Rider.',
+                ],
+            ],
+            PageKey::Privacy->value => [
+                'publish' => false,
+                'en' => [
+                    'title' => 'Privacy Policy',
+                    'summary' => 'How Vietnam Easy Rider collects, uses, and protects your inquiry contact details.',
+                    'body' => '<h2>Inquiry Data Use</h2><p>Contact details submitted through our inquiry form (name, email, phone, and trip preferences) are used solely to respond to your booking or rental inquiry and coordinate pickup with your guide.</p><h2>Data Protection</h2><p>We do not sell or share guest contact details with third-party marketers.</p>',
+                    'meta_title' => 'Privacy Policy | Vietnam Easy Rider',
+                    'meta_description' => 'Learn how Vietnam Easy Rider protects your inquiry contact details and uses them strictly to coordinate your motorbike tour, rental, or lesson.',
+                ],
+                'vi' => [
+                    'title' => 'Chính Sách Bảo Mật',
+                    'summary' => 'Cách Vietnam Easy Rider thu thập, sử dụng và bảo vệ thông tin liên hệ của khách hàng.',
+                    'body' => '<h2>Mục Đích Sử Dụng Thông Tin</h2><p>Thông tin khách hàng gửi qua biểu mẫu tư vấn (họ tên, email, số điện thoại và nhu cầu chuyến đi) chỉ được dùng để phản hồi tư vấn và thống nhất lịch đón trả cùng hướng dẫn viên.</p><h2>Bảo Vệ Dữ Liệu</h2><p>Chúng tôi không bán hoặc chia sẻ thông tin cá nhân của khách cho bên thứ ba vì mục đích quảng cáo.</p>',
+                    'meta_title' => 'Chính Sách Bảo Mật | Vietnam Easy Rider',
+                    'meta_description' => 'Tìm hiểu cách Vietnam Easy Rider bảo vệ thông tin liên hệ của khách hàng và chỉ sử dụng cho việc tư vấn, điều phối tour và thuê xe máy.',
+                ],
+            ],
+        ];
+
+        $published = [];
+        $draft = [];
+
+        foreach ($specs as $pageKey => $spec) {
+            $page = Page::query()->firstOrNew(['page_key' => $pageKey]);
+            if ($spec['publish']) {
+                $page->forceFill([
+                    'status' => PublishStatus::Published,
+                    'published_at' => $page->published_at ?? now()->subDay(),
+                ])->save();
+                $published[] = $pageKey;
+            } else {
+                // Never downgrade a page that the Owner has already published
+                if (! $page->exists) {
+                    $page->forceFill(['status' => PublishStatus::Draft])->save();
+                }
+                if ($page->status === PublishStatus::Published) {
+                    $published[] = $pageKey;
+                } else {
+                    $draft[] = $pageKey;
+                }
+            }
+
+            foreach (Locale::cases() as $locale) {
+                $page->translations()->updateOrCreate(
+                    ['locale' => $locale->value],
+                    $spec[$locale->value],
+                );
+            }
+        }
+
+        return ['published' => $published, 'draft' => $draft];
+    }
+
+    private function syncFaqs(): int
+    {
+        $items = [
+            [
+                'group' => FaqGroup::Tours->value,
+                'sort_order' => 10,
+                'en' => [
+                    'question' => 'Do I need a motorbike licence for an Easy Rider tour?',
+                    'answer' => 'No licence is required when you ride pillion behind your local Easy Rider guide. If you prefer to self-ride alongside your guide, you need a valid licence recognised in Vietnam.',
+                ],
+                'vi' => [
+                    'question' => 'Đi tour Easy Rider có cần bằng lái xe máy không?',
+                    'answer' => 'Bạn không cần bằng lái nếu ngồi sau hướng dẫn viên Easy Rider bản địa. Nếu muốn tự lái theo đoàn, bạn cần có bằng lái hợp lệ tại Việt Nam.',
+                ],
+            ],
+            [
+                'group' => FaqGroup::Booking->value,
+                'sort_order' => 20,
+                'en' => [
+                    'question' => 'Do I need to pay a deposit or can I reschedule my tour?',
+                    'answer' => 'No deposit or advance payment is required. You can reschedule or cancel free of charge as long as you let us know at least 10 days before departure.',
+                ],
+                'vi' => [
+                    'question' => 'Đặt tour có cần đặt cọc không và chính sách đổi lịch như thế nào?',
+                    'answer' => 'Bạn không cần đặt cọc hay thanh toán trước. Bạn có thể đổi hoặc hủy lịch miễn phí khi thông báo trước ngày khởi hành ít nhất 10 ngày.',
+                ],
+            ],
+            [
+                'group' => FaqGroup::Tours->value,
+                'sort_order' => 30,
+                'en' => [
+                    'question' => 'What is included in the Buon Ma Thuot to Da Lat 2-day tour?',
+                    'answer' => 'The 2,000,000 VND per person price includes 1 night hotel accommodation at Lak Lake, admission fees for scheduled sightseeing stops, an experienced guide, motorbike, helmet, and luggage strapping.',
+                ],
+                'vi' => [
+                    'question' => 'Tour Buôn Ma Thuột – Đà Lạt 2 ngày 1 đêm bao gồm những gì?',
+                    'answer' => 'Giá 2.000.000 ₫/khách đã bao gồm 1 đêm khách sạn tại Hồ Lắk, vé tham quan các điểm trong lịch trình, hướng dẫn viên bản địa, xe máy, mũ bảo hiểm và chằng hành lý.',
+                ],
+            ],
+            [
+                'group' => FaqGroup::Booking->value,
+                'sort_order' => 40,
+                'en' => [
+                    'question' => 'How are pickup, drop-off, and luggage handled?',
+                    'answer' => 'Pickup and drop-off points in Buon Ma Thuot and Da Lat are agreed directly with your guide. Main bags are strapped securely to the rear rack with waterproof covers.',
+                ],
+                'vi' => [
+                    'question' => 'Điểm đón trả và hành lý được sắp xếp ra sao?',
+                    'answer' => 'Điểm đón và trả khách tại Buôn Ma Thuột và Đà Lạt được thống nhất trực tiếp với hướng dẫn viên. Hành lý chính được chằng chắc chắn ở baga sau kèm áo bọc chống nước.',
+                ],
+            ],
+        ];
+
+        foreach ($items as $item) {
+            $faq = Faq::query()->firstOrNew([
+                'group' => $item['group'],
+                'sort_order' => $item['sort_order'],
+            ]);
+            $faq->forceFill(['is_visible' => true])->save();
+
+            foreach (Locale::cases() as $locale) {
+                $faq->translations()->updateOrCreate(
+                    ['locale' => $locale->value],
+                    $item[$locale->value],
+                );
+            }
+        }
+
+        return count($items);
+    }
+
+    /** @param array<string, Media> $media */
+    private function syncArticle(User $owner, array $media, ArticleCategory $category, Tour $daLatTour): Article
+    {
+        $enSlug = 'planning-buon-ma-thuot-to-da-lat-motorbike-ride';
+        $article = Article::query()
+            ->whereHas('translations', fn ($q) => $q->where('locale', Locale::English->value)->where('slug', $enSlug))
+            ->first() ?? new Article;
+
+        $article->fill([
+            'article_category_id' => $category->id,
+            'author_display_name' => 'Vietnam Easy Rider Team',
+            'is_featured' => true,
+        ]);
+        $article->author_id = $owner->id;
+        $article->cover_media_id = $media['overlook_riders']->id;
+        $article->save();
+
+        $article->translations()->updateOrCreate(
+            ['locale' => Locale::English->value],
+            [
+                'slug' => $enSlug,
+                'title' => 'Planning Your Buon Ma Thuot to Da Lat Motorbike Ride',
+                'excerpt' => 'Best seasons, packing tips, waterfall stops, and what to expect on the 2-day Central Highlands ride from Buon Ma Thuot to Da Lat.',
+                'body' => '<h2>Why Ride the Highland Route</h2><p>Travelling between Buon Ma Thuot and Da Lat by motorbike lets you leave highway traffic behind for basalt waterfalls, Lak Lake mornings, and pine-lined mountain passes.</p><h2>What to Pack</h2><p>Bring a light windproof jacket for Da Lat evenings, closed-toe shoes, sunscreen, and a small daypack. Main luggage rides securely on the rear rack.</p>',
+                'meta_title' => 'Buon Ma Thuot to Da Lat Motorbike Guide | Easy Rider',
+                'meta_description' => 'Plan your 2-day motorbike ride from Buon Ma Thuot to Da Lat via Dray Nur Waterfall and Lak Lake with local season, packing, and route tips.',
+            ],
+        );
+
+        $article->translations()->updateOrCreate(
+            ['locale' => Locale::Vietnamese->value],
+            [
+                'slug' => 'kinh-nghiem-di-xe-may-buon-ma-thuot-da-lat',
+                'title' => 'Kinh Nghiệm Đi Xe Máy Từ Buôn Ma Thuột Đến Đà Lạt',
+                'excerpt' => 'Thời điểm đẹp nhất, hành lý cần chuẩn bị và các điểm dừng đáng nhớ trên cung đường 2 ngày từ Buôn Ma Thuột đi Đà Lạt.',
+                'body' => '<h2>Vì Sao Nên Đi Cung Đường Cao Nguyên</h2><p>Hành trình xe máy nối Buôn Ma Thuột và Đà Lạt đưa bạn rời xa quốc lộ đông đúc để ghé thác Dray Nur, ngắm bình minh Hồ Lắk và chinh phục đèo Tà Nung ngập rừng thông.</p><h2>Chuẩn Bị Hành Lý</h2><p>Nên mang áo khoác gió nhẹ cho buổi tối se lạnh ở Đà Lạt, giày kín mũi, kem chống nắng và balo nhỏ gọn. Vali hoặc balo lớn sẽ được chằng chắc chắn ở baga sau.</p>',
+                'meta_title' => 'Kinh Nghiệm Đi Xe Máy Buôn Ma Thuột – Đà Lạt | Easy Rider',
+                'meta_description' => 'Hướng dẫn chuẩn bị hành lý, chọn mùa đẹp và các điểm dừng trên cung đường xe máy 2 ngày từ Buôn Ma Thuột qua Hồ Lắk đến Đà Lạt.',
+            ],
+        );
+
+        $article->relatedTours()->syncWithoutDetaching([$daLatTour->id]);
+
+        return $article->fresh();
+    }
+
+    private function invalidateAllCaches(): void
+    {
+        foreach (['settings', 'pages', 'tours', 'rentals', 'lessons', 'articles', 'faqs', 'reviews', 'sitemap'] as $scope) {
+            $this->cache->bump($scope);
+        }
+    }
+}

@@ -1,0 +1,176 @@
+/* Hallmark · custom editorial travel based on the supplied Stitch concept. */
+/* Keep the road photography dominant and give the route names room. */
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:wght@500;600;700&display=swap');
+
+:root {
+  --forest: #263d32;
+  --terracotta: #914b32;
+  --ivory: #f5f1e8;
+  --paper: #fffdf7;
+  --sand: #d8ccb8;
+  --ink: #252822;
+  --muted: #52564c;
+  --white: #fff;
+  --stroke-input: #74695c;
+  --action-active: #763a28;
+  --stroke-on-dark: rgb(255 255 255 / .35);
+  --scrim-strong: rgb(18 30 24 / .88);
+  --scrim-mid: rgb(18 30 24 / .68);
+  --scrim-light: rgb(18 30 24 / .19);
+  --mobile-scrim-strong: rgb(18 30 24 / .94);
+  --mobile-scrim-mid: rgb(18 30 24 / .61);
+  --mobile-scrim-light: rgb(18 30 24 / .22);
+  --display: 'Lora', Georgia, serif;
+  --body: 'Be Vietnam Pro', system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box }
+[hidden] { display: none !important }
+html, body { overflow-x: clip }
+body { margin: 0; background: var(--ivory); color: var(--ink); font: 400 1rem/1.65 var(--body) }
+a { color: inherit; text-underline-offset: .25em }
+a:hover { text-decoration-thickness: 2px }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 5px }
+h1, h2 { font-family: var(--display); color: var(--forest); line-height: 1.15; margin: 0; text-wrap: balance; overflow-wrap: break-word; min-width: 0; font-weight: 600 }
+h1 { font-size: clamp(2.2rem, 5.6vw, 4.5rem); letter-spacing: -.035em }
+h2 { font-size: clamp(1.5rem, 3.2vw, 2.5rem); letter-spacing: -.025em }
+p { margin: .8rem 0 1.15rem; max-width: 65ch }
+img { display: block; width: 100%; height: 100%; object-fit: cover }
+select, button, input, textarea { font: inherit }
+.wrap { width: min(100% - 2.5rem, 76rem); margin-inline: auto }
+.section { padding-block: clamp(2.7rem, 6.6vw, 6rem) }
+.section-intro { margin-bottom: clamp(1.4rem, 3vw, 2.4rem) }
+.section-intro p { font-size: clamp(1rem, 2vw, 1.2rem); color: var(--muted) }
+.section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem 1.5rem; flex-wrap: wrap; margin-bottom: 1.5rem }
+.masthead { border-bottom: 1px solid var(--sand); position: relative; z-index: 1 }
+.masthead-inner { min-height: 5rem; display: flex; align-items: center; gap: clamp(.75rem, 3vw, 2.3rem); justify-content: space-between }
+.wordmark { color: var(--forest); font: 600 1.08rem/1.05 var(--display); text-decoration: none; letter-spacing: -.025em; flex: none }
+.wordmark strong { font-size: 1.35em }
+.desktop { display: flex; gap: clamp(.9rem, 2vw, 1.8rem); margin-inline-start: auto; flex-wrap: wrap; font-size: .87rem }
+.desktop a, .language a, .mobile a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none }
+.desktop a:hover, .language a:hover, .mobile a:hover, a[aria-current="page"], a[data-current-section] { text-decoration: underline }
+.language { flex: none; display: flex; align-items: center; gap: .65rem; font-size: .75rem; font-weight: 700 }
+.language span { color: var(--terracotta) }
+.mobile { display: none }
+.skip { position: absolute; left: 1rem; top: .5rem; z-index: 3; background: var(--paper); padding: .5rem 1rem; transform: translateY(-200%) }
+.skip:focus { transform: translateY(0) }
+.hero { position: relative; min-height: clamp(29rem, 58vw, 44rem); display: grid; background: var(--forest); color: var(--white); isolation: isolate }
+.hero > picture, .hero::after { position: absolute; inset: 0; z-index: -1 }
+.hero picture img { object-position: 50% 54% }
+.hero::after { content: ''; background: linear-gradient(90deg, var(--scrim-strong), var(--scrim-mid) 40%, var(--scrim-light) 100%) }
+.hero-inner { display: grid; align-items: end; padding-block: 3rem clamp(2.8rem, 7vw, 6rem) }
+.hero-copy { max-width: 47rem }
+.hero h1 { color: var(--white); font-size: clamp(2.8rem, 7.7vw, 6.35rem); letter-spacing: -.058em; max-width: 12ch; text-wrap: wrap; line-height: 1.05 }
+.hero p { font-size: clamp(1rem, 2.2vw, 1.2rem); max-width: 37ch; margin-bottom: 1.8rem }
+.button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; background: var(--terracotta); color: var(--white); padding: .7rem 1.2rem; border: 1px solid transparent; font-weight: 600; text-decoration: none; cursor: pointer }
+.button:hover, .button:active { background: var(--action-active) }
+.button:focus-visible { outline-color: var(--ink); box-shadow: 0 0 0 3px var(--white) }
+.text-link { color: var(--terracotta); font-size: .94rem; font-weight: 700; display: inline-flex; align-items: center; min-height: 44px }
+.cards { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(1rem, 2.5vw, 2rem) }
+.card { background: var(--paper); border: 1px solid var(--sand); display: flex; flex-direction: column; min-width: 0 }
+.card h2 { font-size: clamp(1.33rem, 2.35vw, 1.78rem); text-wrap: pretty }
+.card h2 a { text-decoration: none }
+.card h2 a:hover { text-decoration: underline }
+.rental-card .photo { background: var(--white) }
+.rental-card img, .bike-photo img { object-fit: contain }
+.card-body { padding: clamp(1rem, 2vw, 1.55rem); flex: 1; display: flex; flex-direction: column; align-items: flex-start }
+.card-body .meta { margin-block: .55rem 0 }
+.card-body .text-link { margin-top: auto }
+.photo { aspect-ratio: 3 / 2; overflow: hidden; background: var(--sand) }
+.feature-photo { aspect-ratio: 5 / 4 }
+.wide-photo { aspect-ratio: 2.45 / 1 }
+.meta { font-size: .78rem; font-weight: 700; color: var(--terracotta); margin: 0 0 .6rem }
+.service-band, footer { background: var(--forest); color: var(--white) }
+.service-band h2, footer a, footer .wordmark { color: var(--white) }
+.service-list { margin-top: 1.4rem; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); border-block: 1px solid var(--stroke-on-dark) }
+.service-list a { padding: 1.2rem; text-decoration: none; font-weight: 600 }
+.service-list a + a { border-inline-start: 1px solid var(--stroke-on-dark) }
+.service-list a:hover { text-decoration: underline }
+.split, .layout-detail { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: clamp(1.5rem, 5vw, 4.5rem); align-items: center }
+.layout-detail { grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); align-items: start; margin-top: 2.2rem }
+.note { background: var(--paper); padding: clamp(1rem, 3vw, 2.25rem); border: 1px solid var(--sand); margin-top: 1.6rem }
+.layout-detail .note { margin-top: 0 }
+.filters { display: flex; align-items: center; flex-wrap: wrap; gap: .9rem; margin-bottom: 1.5rem }
+select, input, textarea { min-width: 0; color: var(--ink); background: var(--paper); border: 1px solid var(--stroke-input); border-radius: 0; min-height: 44px; padding: .45rem .7rem }
+.filters output { margin-inline-start: auto; color: var(--muted) }
+.itinerary { list-style: none; padding: 0; border-block: 1px solid var(--sand); margin-block: 1.25rem 0 }
+.itinerary li { display: grid; grid-template-columns: 5rem 1fr; gap: .75rem; padding: .8rem .15rem }
+.itinerary li + li, .rule-list li + li { border-top: 1px solid var(--sand) }
+.itinerary .meta { margin: 0; align-self: center }
+.rule-list { padding: 0; list-style: none; margin-bottom: 1.5rem }
+.rule-list li { padding: .6rem 0 }
+.article { max-width: 56rem }
+.article section { margin-top: 2rem }
+.journal-cards { grid-template-columns: minmax(0, 34rem) }
+.contact { align-items: start }
+.form { background: var(--paper); padding: clamp(1rem, 3vw, 2rem); border: 1px solid var(--sand) }
+.form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: .9rem }
+.form label { display: grid; gap: .35rem; font-weight: 600 }
+.form [aria-live]:empty { margin: 0 }
+.footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding-block: 1.7rem; gap: 1.15rem }
+.footer p { margin: 0; max-width: 46ch; font-size: .85rem }
+@media (max-width: 57rem) {
+  .desktop { display: none }
+  .mobile { display: block; flex: none }
+  .mobile summary { cursor: pointer; min-height: 44px; align-content: center; font-weight: 600; font-size: .85rem }
+  .mobile nav { position: absolute; inset: 100% 0 auto; background: var(--paper); border-block: 1px solid var(--sand); display: grid; padding: .7rem 1.25rem }
+  .mobile:not([open]) nav { display: none }
+  .mobile nav a { padding-inline: .5rem }
+  .language { margin-inline-start: auto }
+  .cards:not(.journal-cards) { grid-template-columns: repeat(2,minmax(0,1fr)) }
+}
+@media (max-width: 38rem) {
+  .wrap { width: calc(100% - 2rem) }
+  .hero { min-height: 32rem }
+  .hero picture img { object-position: 75% center }
+  .hero::after { background: linear-gradient(0deg, var(--mobile-scrim-strong), var(--mobile-scrim-mid) 56%, var(--mobile-scrim-light)) }
+  .hero-inner { padding-bottom: 2.2rem }
+  .cards:not(.journal-cards), .split, .layout-detail, .service-list { grid-template-columns: minmax(0,1fr) }
+  .service-list a + a { border-inline-start: 0; border-top: 1px solid var(--stroke-on-dark) }
+  .wide-photo { aspect-ratio: 3 / 2 }
+  .filters output { margin-inline-start: 0 }
+}
+
+.destination-links { display: flex; flex-wrap: wrap; gap: .55rem; margin-bottom: 1.7rem }
+.destination-links a { display: inline-flex; align-items: center; min-height: 44px; border: 1px solid var(--sand); background: var(--paper); padding: .45rem .8rem; color: var(--forest); font-weight: 600; text-decoration: none }
+.destination-links a:hover { text-decoration: underline }
+.route-facts { display: flex; flex-wrap: wrap; gap: .7rem 1.6rem; border-block: 1px solid var(--sand); padding-block: .9rem; margin-bottom: 1.35rem; font-size: .9rem }
+.route-facts strong { display: block; color: var(--forest) }
+.itinerary p { margin: .45rem 0 0 }
+.trip-actions { display: flex; flex-wrap: wrap; gap: .6rem 1.15rem }
+.route-note { color: var(--muted) }
+.related { padding-top: 0 }
+.related h2 { margin-bottom: 1.2rem }
+#tour-results > div { display: flex; min-width: 0 }
+#tour-results .card { width: 100% }
+.footer { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.2fr); align-items: start; gap: 1.4rem 2rem }
+.footer h2 { color: inherit; font-size: 1.3rem; margin-bottom: .55rem }
+.footer-summary p + p { margin-top: .65rem }
+.contact-channels { display: grid; gap: .25rem; margin: 0; padding: 0; list-style: none; font-size: .9rem }
+.contact-channels li { display: grid; grid-template-columns: minmax(5rem, 6rem) minmax(0, 1fr); min-height: 42px; align-items: center; gap: .45rem }
+.contact-channels a { overflow-wrap: anywhere }
+@media (max-width: 48rem) {
+  .footer { grid-template-columns: minmax(0, 1fr) }
+}
+
+.brand-logo { width: clamp(6.5rem, 13vw, 10rem); height: auto; object-fit: contain }
+footer .brand-logo { filter: invert(1) }
+.tour-highlights { margin-top: 1.65rem }
+.tour-highlights .rule-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .65rem 1.4rem; margin: .65rem 0 0 }
+.tour-highlights .rule-list li { border-top: 1px solid var(--sand) }
+.tour-booking { margin-block: 1.15rem }
+.tour-booking h3 { font-size: 1.1rem; margin-bottom: .4rem }
+.tour-booking .rule-list { margin-bottom: 1rem }
+.tour-booking p + p { margin-top: .5rem }
+
+.catalog-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .85rem 1.15rem; align-items: end; padding: 1.2rem; border-block: 1px solid var(--sand); background: var(--paper); margin-bottom: 1.3rem }
+.catalog-filters label { display: grid; gap: .25rem; font-size: .9rem; font-weight: 600 }
+.catalog-filters input, .catalog-filters select { min-height: 44px; min-width: 0; width: 100%; padding: .45rem .6rem; border: 1px solid var(--stroke-input); border-radius: .2rem; background: var(--white); color: var(--ink) }
+.catalog-search { grid-column: 1 / -1 }
+.catalog-actions, .catalog-pagination { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; align-items: center }
+.catalog-pagination { margin-top: 1.4rem }
+.catalog-count { margin-top: 1.4rem }
+.catalog-card .catalog-route { margin: 0 0 .5rem }
+.catalog-facts { display: grid; gap: .3rem; margin-bottom: 0; padding-top: .7rem; border-top: 1px solid var(--sand) }
+.catalog-facts strong { color: var(--forest) }
+.catalog-stops a { display: inline-block; padding-block: .4rem }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }

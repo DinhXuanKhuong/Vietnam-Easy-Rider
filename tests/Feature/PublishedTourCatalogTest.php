@@ -1,0 +1,126 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\Locale;
+use App\Enums\PublishStatus;
+use App\Models\Region;
+use App\Models\Tour;
+use App\Models\TourCategory;
+use App\Models\TourDay;
+use App\Models\TourPublicSlug;
+use App\Models\TourStop;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class PublishedTourCatalogTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_catalog_filters_by_localized_region_category_duration_and_search(): void
+    {
+        $region = $this->term(Region::factory()->create(), 'Highlands', 'Tây Nguyên', 'highlands', 'tay-nguyen');
+        $category = $this->term(TourCategory::factory()->create(), 'Coffee rides', 'Tour cà phê', 'coffee', 'ca-phe');
+        $match = $this->ride('Forest Ride', 'Chuyến đi rừng', [
+            'region_id' => $region->id, 'tour_category_id' => $category->id, 'duration_days' => 3,
+        ]);
+        $this->ride('Forest Day Trip', 'Chuyến đi trong ngày', [
+            'region_id' => $region->id, 'tour_category_id' => $category->id, 'duration_days' => 1,
+        ]);
+        $this->ride('Forest Coast', 'Rừng và biển', ['duration_days' => 3]);
+        $this->ride('Forest Draft', 'Bản nháp rừng', ['status' => PublishStatus::Draft, 'region_id' => $region->id]);
+        $this->ride('Forest Archived', 'Đã lưu trữ', ['status' => PublishStatus::Archived, 'region_id' => $region->id]);
+
+        $this->get('/en/tours/?region=highlands&category=coffee&duration=2-3&q=Forest')
+            ->assertOk()->assertSee('Forest Ride')->assertSee('/en/tours/'.$match->translation(Locale::English)->slug.'/')
+            ->assertDontSee('Forest Day Trip')->assertDontSee('Forest Coast')
+            ->assertDontSee('Forest Draft')->assertDontSee('Forest Archived');
+        $this->get('/vi/tour/?region=tay-nguyen&category=ca-phe&q=Chuyến%20đi%20rừng')
+            ->assertOk()->assertSee('Chuyến đi rừng')->assertDontSee('Forest Ride');
+        $this->get('/vi/tour/?q=Forest')->assertOk()->assertSee('Chưa có tour phù hợp');
+        $this->get('/en/tours/?q[]=Forest&sort[]=price&region[]=highlands&duration=bogus&page[]=2')
+            ->assertOk()->assertSee('Forest Ride');
+    }
+
+    public function test_catalog_paginates_twelve_with_stable_ties_and_preserves_filters(): void
+    {
+        for ($number = 1; $number <= 13; $number++) {
+            $this->ride(sprintf('Catalog %02d', $number), sprintf('Tour mẫu %02d', $number), ['price_vnd' => 1000000]);
+        }
+        $this->ride('Catalog 99', 'Tour mẫu 99', ['price_vnd' => 500000, 'duration_days' => 1]);
+
+        $this->get('/en/tours/?q=Catalog&sort=price')
+            ->assertOk()->assertSeeInOrder(['Catalog 99', 'Catalog 01', 'Catalog 02', 'Catalog 11'])
+            ->assertDontSee('Catalog 12')->assertSee('sort=price&amp;q=Catalog&amp;page=2', false);
+        $this->get('/en/tours/?q=Catalog&sort=price&page=2')
+            ->assertOk()->assertSeeInOrder(['Catalog 12', 'Catalog 13'])->assertDontSee('Catalog 11');
+        $this->get('/en/tours/?q=Catalog&sort=duration')
+            ->assertOk()->assertSeeInOrder(['Catalog 99', 'Catalog 01']);
+    }
+
+    public function test_category_and_detail_link_current_translations_related_stops_and_tour_id(): void
+    {
+        $region = Region::factory()->create();
+        $category = $this->term(TourCategory::factory()->create(), 'Forest routes', 'Tour đường rừng', 'forest', 'duong-rung');
+        $keys = ['tour_category_id' => $category->id, 'region_id' => $region->id];
+        $tour = $this->ride('Forest Circuit', 'Vòng quanh rừng', $keys);
+        $this->ride('Another Forest Ride', 'Tour rừng khác', $keys);
+        $this->ride('Hidden Related Ride', 'Tour ẩn', [...$keys, 'status' => PublishStatus::Archived]);
+        $this->ride('Faraway Ride', 'Tour ở xa');
+        $day = TourDay::factory()->for($tour)->create();
+        $day->translations()->create(['locale' => Locale::Vietnamese, 'title' => 'Ngày qua rừng']);
+        $stop = TourStop::factory()->for($tour)->create(['latitude' => '12.123456', 'longitude' => '108.123456']);
+        $stop->translations()->create(['locale' => Locale::Vietnamese, 'name' => 'Điểm dừng trong rừng']);
+
+        $this->get('/en/tours/category/forest/')
+            ->assertOk()->assertSee('<h1>Forest routes</h1>', false)->assertSee('/vi/tour/danh-muc/duong-rung/')
+            ->assertSee('Forest Circuit')->assertDontSee('Faraway Ride');
+        $this->get('/vi/tour/danh-muc/duong-rung/')
+            ->assertOk()->assertSee('<h1>Tour đường rừng</h1>', false)->assertSee('/en/tours/category/forest/');
+        $this->get('/vi/tour/danh-muc/forest/')->assertNotFound();
+
+        $en = '/en/tours/'.$tour->translation(Locale::English)->slug.'/';
+        $vi = '/vi/tour/'.$tour->translation(Locale::Vietnamese)->slug.'/';
+        $detail = $this->get($vi)->assertOk()->assertSee('<h1>Vòng quanh rừng</h1>', false)
+            ->assertSee($en)->assertSee('Ngày qua rừng')->assertSee('mỗi người cho trọn tour')
+            ->assertSee('Điểm dừng trong rừng')->assertSee('query=12.123456%2C108.123456')
+            ->assertSee('Tour rừng khác')->assertDontSee('Tour ẩn')->assertDontSee('Tour ở xa')
+            ->assertSee('tour-id='.$tour->id)->assertDontSee('<iframe', false);
+        $this->assertStringNotContainsString('href="'.$vi.'"', $detail->getContent());
+        $this->get('/vi/lien-he/?service=tours&tour-id='.$tour->id)->assertOk()
+            ->assertSee('Vòng quanh rừng')->assertSee('name="tour_id" value="'.$tour->id.'"', false)
+            ->assertSee('data-language-switch href="/en/contact?service=tours&amp;tour-id='.$tour->id.'"', false);
+        $this->get('/en/contact?service=tours&tour-slug='.$tour->translation(Locale::English)->slug)->assertOk()
+            ->assertSee('Forest Circuit')
+            ->assertSee('data-language-switch href="/vi/lien-he?service=tours&amp;tour-id='.$tour->id.'"', false);
+    }
+
+    private function ride(string $english, string $vietnamese, array $attributes = []): Tour
+    {
+        $tour = Tour::factory()->create([
+            'status' => PublishStatus::Published, 'published_at' => now()->subDay(), 'duration_days' => 2,
+            ...$attributes,
+        ]);
+        foreach (['en' => $english, 'vi' => $vietnamese] as $locale => $title) {
+            $slug = 'fixture-'.$tour->id.'-'.$locale;
+            $tour->translations()->create([
+                'locale' => $locale, 'slug' => $slug, 'title' => $title,
+                'excerpt' => $locale === 'en' ? 'A guided motorbike ride' : 'Chuyến đi có hướng dẫn',
+                'start_location' => 'Buon Ma Thuot', 'end_location' => 'Da Lat',
+            ]);
+            if ($tour->status === PublishStatus::Published) {
+                TourPublicSlug::query()->create(['tour_id' => $tour->id, 'locale' => $locale, 'slug' => $slug]);
+            }
+        }
+
+        return $tour;
+    }
+
+    private function term(Region|TourCategory $term, string $en, string $vi, string $slugEn, string $slugVi): Region|TourCategory
+    {
+        $term->translations()->create(['locale' => 'en', 'name' => $en, 'slug' => $slugEn]);
+        $term->translations()->create(['locale' => 'vi', 'name' => $vi, 'slug' => $slugVi]);
+
+        return $term;
+    }
+}

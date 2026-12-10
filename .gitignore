@@ -1,0 +1,16 @@
+/.env
+/.env.*
+!/.env.example
+/vendor/
+/node_modules/
+/public/build/
+/public/hot
+/public/storage
+/.phpunit.cache/
+/.phpunit.result.cache
+/database/*.sqlite*
+/resources/views/site/generated/
+/public/site-preview/
+/public/css/filament/
+/public/js/filament/
+/public/fonts/filament/
