@@ -121,13 +121,13 @@ class TourPublicationTest extends TestCase
         Livewire::test(ViewTour::class, ['record' => $tour->id])->callAction('publish')->assertHasNoActionErrors();
         $this->assertSame(PublishStatus::Published, $tour->fresh()->status);
         $this->get('/en/tours/')->assertSee('/en/tours/forest-loop/');
-        $this->get('/vi/tour/vong-quanh-rung/')->assertOk()->assertSee('Vòng quanh rừng');
-        $this->get('/en/tours/forest-loop/')->assertOk()->assertSee('Forest loop')->assertSee('2,000,000 VND');
+        $this->get('/vi/tour/vong-quanh-rung/')->assertOk()->assertSee('Vòng quanh rừng')->assertSee('2.000.000');
+        $this->get('/en/tours/forest-loop/')->assertOk()->assertSee('Forest loop')->assertSee('$77 USD');
 
         $data['en']['slug'] = 'forest-loop-v2';
         $data['price_vnd'] = 3000000;
         Livewire::test(EditTour::class, ['record' => $tour->id])->fillForm($data)->call('save')->assertForbidden();
-        $this->get('/en/tours/forest-loop/')->assertOk()->assertSee('2,000,000 VND');
+        $this->get('/en/tours/forest-loop/')->assertOk()->assertSee('$77 USD');
         Livewire::test(EditTour::class, ['record' => $tour->id])->fillForm($data)
             ->callAction(TestAction::make('updatePublished')->schemaComponent('form-actions', 'content'))->assertHasNoActionErrors();
         $this->get('/en/tours/forest-loop/')->assertStatus(301)->assertRedirect('/en/tours/forest-loop-v2/');
@@ -136,8 +136,8 @@ class TourPublicationTest extends TestCase
         app(ManageTourDraft::class)->updatePublished($this->owner, $tour, $data);
         $this->get('/en/tours/forest-loop/')->assertStatus(301)->assertRedirect('/en/tours/forest-loop-v3/');
         $this->get('/en/tours/forest-loop-v2/')->assertStatus(301)->assertRedirect('/en/tours/forest-loop-v3/');
-        $this->get('/vi/tour/vong-quanh-rung/')->assertOk();
-        $this->get('/en/tours/forest-loop-v3/')->assertOk()->assertSee('3,000,000 VND');
+        $this->get('/vi/tour/vong-quanh-rung/')->assertOk()->assertSee('3.000.000');
+        $this->get('/en/tours/forest-loop-v3/')->assertOk()->assertSee('$115 USD');
         $this->get('/en/contact/?service=tours&tour-slug=forest-loop-v3')->assertSee('I’m interested in this route: Forest loop.');
 
         Livewire::test(ViewTour::class, ['record' => $tour->id])->callAction('archive')->assertHasNoActionErrors();
