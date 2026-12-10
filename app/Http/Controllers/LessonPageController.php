@@ -55,7 +55,7 @@ class LessonPageController
                 ['name' => 'Vietnam Easy Rider', 'url' => PublicPages::homeUrl($locale)],
                 ['name' => $translation->title, 'url' => $path],
             ]);
-            $schemas[] = $seoHead->serviceSchema($translation->title, $pageDescription, $path, $locale, $lessonService->price_vnd, $ogImage);
+            $schemas[] = $seoHead->serviceSchema($translation->title, $pageDescription, $path, $locale, $lessonService->price_vnd, $ogImage, $lessonService->price_usd);
         }
 
         $seo = $seoHead->build([

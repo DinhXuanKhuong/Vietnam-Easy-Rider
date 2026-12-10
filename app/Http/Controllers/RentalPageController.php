@@ -66,7 +66,7 @@ class RentalPageController
                 ['name' => __('site.nav.rentals', [], $locale->value), 'url' => PublicRentals::indexUrl($locale)],
                 ['name' => $translation->title, 'url' => $path],
             ]);
-            $schemas[] = $seoHead->serviceSchema($translation->title, $pageDescription, $path, $locale, $rental->price_vnd, $ogImage);
+            $schemas[] = $seoHead->serviceSchema($translation->title, $pageDescription, $path, $locale, $rental->price_vnd, $ogImage, $rental->price_usd);
         }
 
         $seo = $seoHead->build([
