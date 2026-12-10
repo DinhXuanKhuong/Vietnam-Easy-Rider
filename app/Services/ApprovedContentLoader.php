@@ -390,7 +390,7 @@ class ApprovedContentLoader
                     'title' => 'Buon Ma Thuot to Da Lat via Lak Lake (2 Days)',
                     'slug' => 'buon-ma-thuot-to-da-lat-2-days',
                     'excerpt' => 'A 2-day, 1-night private Easy Rider motorbike journey from Buon Ma Thuot through Dray Nur Waterfall, Lak Lake, and Ta Nung Pass into Da Lat.',
-                    'body' => 'Ride back roads across the Central Highlands from Buon Ma Thuot to Da Lat with an experienced local Easy Rider guide. Day 1 explores basalt waterfalls and coffee plantations before arriving at tranquil Lak Lake. Day 2 climbs through pine-covered highland passes, silk and coffee farms, and rural villages into Da Lat. Full tour price is $75 USD per person with no advance deposit required.',
+                    'body' => 'Ride back roads across the Central Highlands from Buon Ma Thuot to Da Lat with an experienced local Easy Rider guide. Day 1 explores basalt waterfalls and coffee plantations before arriving at tranquil Lak Lake. Day 2 climbs through pine-covered highland passes, silk and coffee farms, and rural villages into Da Lat. Tour rate is $75 USD / person / day with no advance deposit required.',
                     'start_location' => 'Buon Ma Thuot',
                     'end_location' => 'Da Lat',
                     'included' => [
@@ -404,13 +404,13 @@ class ApprovedContentLoader
                         'Personal travel insurance and gratuities',
                     ],
                     'meta_title' => 'Buon Ma Thuot to Da Lat Motorbike Tour 2D1N | Easy Rider',
-                    'meta_description' => 'Book the 2-day Buon Ma Thuot to Da Lat Easy Rider motorbike tour via Dray Nur Waterfall and Lak Lake. 2,000,000 VND per person, hotel & entry tickets included.',
+                    'meta_description' => 'Book the 2-day Buon Ma Thuot to Da Lat Easy Rider motorbike tour via Dray Nur Waterfall and Lak Lake. $75 USD / person / day, hotel & entry tickets included.',
                 ],
                 Locale::Vietnamese->value => [
                     'title' => 'Tour Xe Máy Buôn Ma Thuột – Đà Lạt Qua Hồ Lắk (2N1Đ)',
                     'slug' => 'buon-ma-thuot-di-da-lat-2-ngay',
                     'excerpt' => 'Hành trình Easy Rider 2 ngày 1 đêm từ Buôn Ma Thuột qua thác Dray Nur, Hồ Lắk và đèo Tà Nung đến Đà Lạt cùng hướng dẫn viên bản địa.',
-                    'body' => 'Khám phá cung đường Tây Nguyên nối liền Buôn Ma Thuột và Đà Lạt bằng xe máy cùng hướng dẫn viên Easy Rider địa phương. Ngày 1 tham quan thác Dray Nur, rẫy cà phê và nghỉ đêm bên Hồ Lắk yên bình. Ngày 2 vượt đèo Tà Nung qua rừng thông, làng nghề tơ tằm và nông trại cà phê vào thành phố Đà Lạt. Giá trọn gói 2.000.000 ₫/khách, không cần đặt cọc trước.',
+                    'body' => 'Khám phá cung đường Tây Nguyên nối liền Buôn Ma Thuột và Đà Lạt bằng xe máy cùng hướng dẫn viên Easy Rider địa phương. Ngày 1 tham quan thác Dray Nur, rẫy cà phê và nghỉ đêm bên Hồ Lắk yên bình. Ngày 2 vượt đèo Tà Nung qua rừng thông, làng nghề tơ tằm và nông trại cà phê vào thành phố Đà Lạt. Giá tour 2.000.000 ₫ / người / ngày, không cần đặt cọc trước.',
                     'start_location' => 'Buôn Ma Thuột',
                     'end_location' => 'Đà Lạt',
                     'included' => [
@@ -424,7 +424,7 @@ class ApprovedContentLoader
                         'Bảo hiểm du lịch cá nhân và tiền thưởng tùy chọn',
                     ],
                     'meta_title' => 'Tour Xe Máy Buôn Ma Thuột – Đà Lạt 2N1Đ | Easy Rider',
-                    'meta_description' => 'Tour xe máy Easy Rider 2 ngày 1 đêm từ Buôn Ma Thuột đi Đà Lạt qua thác Dray Nur và Hồ Lắk. Giá trọn gói 2.000.000 ₫/khách, gồm khách sạn và vé tham quan.',
+                    'meta_description' => 'Tour xe máy Easy Rider 2 ngày 1 đêm từ Buôn Ma Thuột đi Đà Lạt qua thác Dray Nur và Hồ Lắk. Giá 2.000.000 ₫ / người / ngày, gồm khách sạn và vé tham quan.',
                 ],
             ],
             days: [
@@ -1013,11 +1013,11 @@ class ApprovedContentLoader
                 'sort_order' => 30,
                 'en' => [
                     'question' => 'What is included in the Buon Ma Thuot to Da Lat 2-day tour?',
-                    'answer' => 'The 2,000,000 VND per person price includes 1 night hotel accommodation at Lak Lake, admission fees for scheduled sightseeing stops, an experienced guide, motorbike, helmet, and luggage strapping.',
+                    'answer' => 'The $75 USD / person / day rate includes 1 night hotel accommodation at Lak Lake, admission fees for scheduled sightseeing stops, an experienced guide, motorbike, helmet, and luggage strapping.',
                 ],
                 'vi' => [
                     'question' => 'Tour Buôn Ma Thuột – Đà Lạt 2 ngày 1 đêm bao gồm những gì?',
-                    'answer' => 'Giá 2.000.000 ₫/khách đã bao gồm 1 đêm khách sạn tại Hồ Lắk, vé tham quan các điểm trong lịch trình, hướng dẫn viên bản địa, xe máy, mũ bảo hiểm và chằng hành lý.',
+                    'answer' => 'Giá 2.000.000 ₫ / người / ngày đã bao gồm 1 đêm khách sạn tại Hồ Lắk, vé tham quan các điểm trong lịch trình, hướng dẫn viên bản địa, xe máy, mũ bảo hiểm và chằng hành lý.',
                 ],
             ],
             [
