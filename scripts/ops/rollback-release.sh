@@ -22,12 +22,12 @@ if [[ -n "${TARGET_ID}" ]]; then
     TARGET_DIR="${RELEASES_DIR}/${TARGET_ID}"
 else
     TARGET_DIR=""
-    while IFS= read -r candidate; do
+    for candidate in $(ls -1dt "${RELEASES_DIR}"/* 2>/dev/null || true); do
         if [[ "${candidate}" != "${CURRENT_TARGET}" ]]; then
             TARGET_DIR="${candidate}"
             break
         fi
-    done < <(ls -1dt "${RELEASES_DIR}"/* 2>/dev/null || true)
+    done
 fi
 
 if [[ -z "${TARGET_DIR}" || ! -d "${TARGET_DIR}" ]]; then

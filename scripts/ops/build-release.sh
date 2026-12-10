@@ -29,28 +29,29 @@ trap 'rm -rf "${STAGE_DIR}"' EXIT
 RELEASE_STAGE="${STAGE_DIR}/release"
 mkdir -p "${RELEASE_STAGE}"
 
-# Copy application tree excluding dev, secrets, VCS, and runtime caches
+# Copy application tree excluding root dev, secrets, VCS, and runtime caches
+# Note: anchor excludes with './' so vendor/**/dist (Livewire/Filament assets) is preserved.
 tar -C "${ROOT_DIR}" \
-    --exclude='.git' \
-    --exclude='.github' \
-    --exclude='.env' \
-    --exclude='.env.*' \
-    --exclude='node_modules' \
-    --exclude='tests' \
-    --exclude='dist' \
-    --exclude='docs/ui-preview' \
-    --exclude='docs/Vietnam_Easy_Rider_Development_Plan_v2.0.md' \
-    --exclude='storage/logs/*' \
-    --exclude='storage/framework/cache/data/*' \
-    --exclude='storage/framework/sessions/*' \
-    --exclude='storage/framework/views/*' \
-    --exclude='storage/app/media/*' \
+    --exclude='./.git' \
+    --exclude='./.github' \
+    --exclude='./.env' \
+    --exclude='./.env.*' \
+    --exclude='./node_modules' \
+    --exclude='./tests' \
+    --exclude='./dist' \
+    --exclude='./docs/ui-preview' \
+    --exclude='./docs/Vietnam_Easy_Rider_Development_Plan_v2.0.md' \
+    --exclude='./storage/logs/*' \
+    --exclude='./storage/framework/cache/data/*' \
+    --exclude='./storage/framework/sessions/*' \
+    --exclude='./storage/framework/views/*' \
+    --exclude='./storage/app/private/media/*' \
     -cf - . | tar -C "${RELEASE_STAGE}" -xf -
 
 # Ensure required writable runtime directory skeletons exist
 mkdir -p \
     "${RELEASE_STAGE}/bootstrap/cache" \
-    "${RELEASE_STAGE}/storage/app/media" \
+    "${RELEASE_STAGE}/storage/app/private/media" \
     "${RELEASE_STAGE}/storage/framework/cache/data" \
     "${RELEASE_STAGE}/storage/framework/sessions" \
     "${RELEASE_STAGE}/storage/framework/views" \

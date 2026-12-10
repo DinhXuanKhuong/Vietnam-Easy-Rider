@@ -34,7 +34,7 @@ if [[ ! -f "${SHARED_DIR}/.env" ]]; then
 fi
 
 mkdir -p "${RELEASES_DIR}" \
-    "${SHARED_DIR}/storage/app/media" \
+    "${SHARED_DIR}/storage/app/private/media" \
     "${SHARED_DIR}/storage/framework/cache/data" \
     "${SHARED_DIR}/storage/framework/sessions" \
     "${SHARED_DIR}/storage/framework/views" \
@@ -72,6 +72,7 @@ restore_previous_on_error() {
 trap restore_previous_on_error ERR
 
 "${PHP_BIN}" "${RELEASE_DIR}/artisan" migrate --force --no-interaction
+"${PHP_BIN}" "${RELEASE_DIR}/artisan" filament:assets --no-interaction
 "${PHP_BIN}" "${RELEASE_DIR}/artisan" config:cache
 "${PHP_BIN}" "${RELEASE_DIR}/artisan" route:cache
 "${PHP_BIN}" "${RELEASE_DIR}/artisan" view:cache
@@ -91,10 +92,12 @@ if [[ -n "${SMOKE_URL}" ]]; then
     done
 fi
 
-# Retain only the newest KEEP_RELEASES release directories
-mapfile -t OLD_RELEASES < <(ls -1dt "${RELEASES_DIR}"/* 2>/dev/null | tail -n +$((KEEP_RELEASES + 1)) || true)
-for old in "${OLD_RELEASES[@]}"; do
-    if [[ "${old}" != "$(readlink -f "${CURRENT_LINK}")" ]]; then
+# Retain only the newest KEEP_RELEASES release directories (CloudLinux/CageFS-safe, no process substitution)
+CURRENT_REAL="$(readlink -f "${CURRENT_LINK}")"
+RELEASE_IDX=0
+for old in $(ls -1dt "${RELEASES_DIR}"/* 2>/dev/null || true); do
+    RELEASE_IDX=$((RELEASE_IDX + 1))
+    if [[ "${RELEASE_IDX}" -gt "${KEEP_RELEASES}" && "${old}" != "${CURRENT_REAL}" ]]; then
         rm -rf "${old}"
     fi
 done

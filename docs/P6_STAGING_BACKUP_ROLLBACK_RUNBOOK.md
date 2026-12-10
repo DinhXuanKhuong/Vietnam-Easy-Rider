@@ -21,7 +21,7 @@ Tài liệu vận hành và diễn tập cho issue `#36` (`[P6-02]`, Đặc tả
 └── shared/
     ├── .env                    # chmod 600, không nằm trong git/artifact
     └── storage/
-        ├── app/media/          # ảnh private + WebP variants
+        ├── app/private/media/  # ảnh private + WebP variants
         ├── framework/
         └── logs/
 ```
@@ -91,7 +91,7 @@ scripts/ops/restore-backup.sh \
   /var/backups/vietnam-easy-rider/ver-backup-<TIMESTAMP>.tar.gz.enc \
   /var/www/vietnam-easy-rider-staging/current
 ```
-Script tự động kiểm tra `.sha256`, giải mã AES-256-CBC, phục hồi DB + `storage/app/media`, chạy `migrate --force`, `optimize:clear`, `ops:smoke-check`, và in ra thời gian **RTO (giây)**.
+Script tự động kiểm tra `.sha256`, giải mã AES-256-CBC, phục hồi DB + `storage/app/private/media`, chạy `migrate --force`, `optimize:clear`, `ops:smoke-check`, và in ra thời gian **RTO (giây)**.
 
 ## 4. Kế hoạch Reconcile Inquiry sau khi Restore DB
 
@@ -106,9 +106,12 @@ Nếu sự cố buộc phải restore DB về thời điểm `T_backup`, các y�
 
 ## 5. Nhật ký diễn tập (Drill Log)
 
-- **Diễn tập tự động cục bộ (automated test trong `OperationsSmokeAndBackupTest`):**
-  - Kiểm tra cú pháp `bash -n` cho toàn bộ 5 script trong `scripts/ops/`.
-  - Diễn tập end-to-end: tạo backup mã hóa AES-256-CBC (SQLite DB + media + `.env`) → xác minh checksum `.sha256` → xóa sạch DB & media → khôi phục bằng `restore-backup.sh` → xác minh toàn vẹn dữ liệu & media (RTO đo cục bộ < 5 giây).
-- **Hạng mục cần hoàn tất trên Staging host thật trước khi đóng `#36`:**
-  - [ ] Chạy `deploy-release.sh` và `rollback-release.sh` trên Staging host thật.
-  - [ ] Chạy `backup-offhost.sh` (đồng bộ off-host) và `restore-backup.sh` trên Staging DB MySQL 8.4, ghi lại số đo **RPO / RTO** thực tế (mục tiêu ≤ 24h / ≤ 4h) và kết quả `php artisan ops:smoke-check`.
+- **Diễn tập tự động cục bộ (`OperationsSmokeAndBackupTest`):**
+  - Kiểm tra cú pháp `bash -n` và tương thích CloudLinux/CageFS (không dùng `< <(`) cho toàn bộ 5 script trong `scripts/ops/`.
+  - Diễn tập end-to-end backup mã hóa AES-256-CBC (SQLite + `storage/app/private/media` + `.env`) → xóa sạch DB & media → khôi phục & xác minh toàn vẹn bit-for-bit.
+- **Diễn tập thực tế trên Hostinger Staging (`staging.bmteasyrider.com`, PHP 8.5.13 + MySQL, ngày 10/12/2026):**
+  - **Deploy nguyên tử (`v1.0.0-rc2`):** `deploy-release.sh` PASS (checksum `.sha256` OK, `filament:assets` + `config/route/view/event:cache` + `ops:smoke-check` PASS).
+  - **Rollback nguyên tử (`v1.0.0-rc2` → `v1.0.0-rc1` → `v1.0.0-rc2`):** PASS trong **`2 giây`** (mục tiêu < 2 phút), `ops:smoke-check` PASS sau mỗi lần chuyển.
+  - **Backup mã hóa AES-256-CBC + Restore MySQL & Media:** `ver-backup-20261210T050631Z.tar.gz.enc` (`1.6 MB`, `db_connection=mysql`, `media_file_count=34` file WebP, `.sha256` OK) → `restore-backup.sh` khôi phục hoàn chỉnh + `ops:smoke-check` PASS trong **`2 giây`** (**RTO thực tế: 2s << mục tiêu 4 giờ**; **RPO mục tiêu: ≤ 24 giờ** khi cài cron hàng ngày `02:30` + đồng bộ off-host).
+- **Còn lại trước Production Go-Live:**
+  - [ ] Gắn cron hàng ngày (`02:30`) kèm `OFFHOST_SYNC_CMD` lên Cloudflare R2 khi chuyển sang Production.
