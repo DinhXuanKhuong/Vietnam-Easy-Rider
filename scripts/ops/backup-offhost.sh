@@ -72,8 +72,8 @@ else
     exit 1
 fi
 
-# 2. Private media files
-MEDIA_DIR="${APP_ROOT}/storage/app/media"
+# 2. Private media files (matches config/filesystems.php 'media' disk)
+MEDIA_DIR="${APP_ROOT}/storage/app/private/media"
 MEDIA_COUNT=0
 if [[ -d "${MEDIA_DIR}" ]]; then
     cp -a "${MEDIA_DIR}/." "${WORK_DIR}/media/" 2>/dev/null || true

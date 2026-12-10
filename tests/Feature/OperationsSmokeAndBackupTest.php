@@ -42,7 +42,16 @@ class OperationsSmokeAndBackupTest extends TestCase
             exec('bash -n '.escapeshellarg($script).' 2>&1', $output, $exitCode);
 
             $this->assertSame(0, $exitCode, "Syntax error in {$script}: ".implode("\n", $output));
+
+            // Ensure CloudLinux/CageFS compatibility (no /dev/fd process substitution)
+            $contents = (string) file_get_contents($script);
+            $this->assertStringNotContainsString('< <(', $contents, "{$script} must avoid process substitution for CageFS compatibility.");
         }
+
+        // Ensure build-release.sh anchors root excludes so vendor/**/dist (Livewire/Filament) is preserved
+        $buildScript = (string) file_get_contents(base_path('scripts/ops/build-release.sh'));
+        $this->assertStringContainsString("--exclude='./dist'", $buildScript);
+        $this->assertStringNotContainsString("--exclude='dist'", $buildScript);
     }
 
     public function test_encrypted_backup_and_restore_drill_recovers_database_and_media_files(): void
@@ -53,7 +62,7 @@ class OperationsSmokeAndBackupTest extends TestCase
         $keyFile = $work.'/backup.key';
 
         mkdir($appRoot.'/database', 0755, true);
-        mkdir($appRoot.'/storage/app/media/sample-uuid', 0755, true);
+        mkdir($appRoot.'/storage/app/private/media/sample-uuid', 0755, true);
         mkdir($backupDir, 0755, true);
 
         try {
@@ -63,7 +72,7 @@ class OperationsSmokeAndBackupTest extends TestCase
             $sqlitePath = $appRoot.'/database/database.sqlite';
             file_put_contents($sqlitePath, 'SQLITE-DRILL-SNAPSHOT-CONTENT');
 
-            $mediaFile = $appRoot.'/storage/app/media/sample-uuid/480.webp';
+            $mediaFile = $appRoot.'/storage/app/private/media/sample-uuid/480.webp';
             file_put_contents($mediaFile, 'WEBP-MEDIA-BYTES-12345');
 
             file_put_contents($appRoot.'/.env', "APP_ENV=staging\nDB_CONNECTION=sqlite\nDB_DATABASE={$sqlitePath}\n");

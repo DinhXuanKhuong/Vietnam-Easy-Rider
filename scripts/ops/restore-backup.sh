@@ -76,8 +76,8 @@ else
     exit 1
 fi
 
-# 2. Restore private media files
-MEDIA_DIR="${APP_ROOT}/storage/app/media"
+# 2. Restore private media files (matches config/filesystems.php 'media' disk)
+MEDIA_DIR="${APP_ROOT}/storage/app/private/media"
 mkdir -p "${MEDIA_DIR}"
 if [[ -d "${WORK_DIR}/media" ]]; then
     cp -a "${WORK_DIR}/media/." "${MEDIA_DIR}/" 2>/dev/null || true
