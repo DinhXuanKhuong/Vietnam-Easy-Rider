@@ -636,6 +636,18 @@ select:focus, input:focus, textarea:focus {
 .article-body img, .prose-content img { max-width: 100%; height: auto }
 .prose-content table { display: block; max-width: 100%; overflow-x: auto }
 .prose-content pre { overflow-x: auto; max-width: 100% }
+.story-card, .story-card.prose-content {
+  max-width: 56rem;
+  margin-inline: auto;
+}
+.story-card h2, .story-card h3, .story-card p, .story-card li {
+  max-width: 68ch;
+}
+.about-cta-bar {
+  max-width: 56rem;
+  margin-inline: auto;
+  justify-content: center;
+}
 .faq-list { display: grid; gap: .75rem; max-width: 76ch }
 .faq-item {
   background: var(--paper);
