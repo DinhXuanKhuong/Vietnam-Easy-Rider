@@ -1,0 +1,115 @@
+<?php
+
+namespace App\Support;
+
+use App\Enums\Locale;
+use App\Models\LessonService;
+use App\Models\Rental;
+use App\Models\Tour;
+use App\Services\SiteSettings;
+use Illuminate\Support\Number;
+
+class PriceFormatter
+{
+    public const DEFAULT_VND_PER_USD = 26000;
+
+    public function __construct(
+        private readonly SiteSettings $siteSettings,
+    ) {}
+
+    public function vndPerUsd(): int
+    {
+        $configured = $this->siteSettings->group('currency')['vnd_per_usd'] ?? null;
+
+        if (is_numeric($configured) && (int) $configured > 0) {
+            return (int) $configured;
+        }
+
+        return self::DEFAULT_VND_PER_USD;
+    }
+
+    public function usdAmount(?int $priceUsd, ?int $priceVnd): ?int
+    {
+        if ($priceUsd !== null) {
+            return $priceUsd;
+        }
+
+        if ($priceVnd === null) {
+            return null;
+        }
+
+        return (int) round($priceVnd / $this->vndPerUsd());
+    }
+
+    public function displayAmount(Locale $locale, ?int $priceUsd, ?int $priceVnd): ?int
+    {
+        return $locale === Locale::English
+            ? $this->usdAmount($priceUsd, $priceVnd)
+            : $priceVnd;
+    }
+
+    public function currencyCode(Locale $locale): string
+    {
+        return $locale === Locale::English ? 'USD' : 'VND';
+    }
+
+    public function formatTour(Tour $tour, Locale $locale): ?string
+    {
+        $amount = $this->displayAmount($locale, $tour->price_usd, $tour->price_vnd);
+        if ($amount === null) {
+            return null;
+        }
+
+        $formatted = Number::format($amount, locale: $this->numberLocale($locale));
+
+        return __('tours.price_'.$tour->price_unit->value, ['amount' => $formatted], $locale->value);
+    }
+
+    public function formatRental(Rental $rental, Locale $locale): ?string
+    {
+        $amount = $this->displayAmount($locale, $rental->price_usd, $rental->price_vnd);
+        if ($amount === null) {
+            return null;
+        }
+
+        $formatted = Number::format($amount, locale: $this->numberLocale($locale));
+
+        return __('rentals.price_day', ['amount' => $formatted], $locale->value);
+    }
+
+    public function formatLesson(LessonService $lesson, Locale $locale, ?string $customUnitLabel = null): ?string
+    {
+        $amount = $this->displayAmount($locale, $lesson->price_usd, $lesson->price_vnd);
+        if ($amount === null) {
+            return null;
+        }
+
+        $formatted = Number::format($amount, locale: $this->numberLocale($locale));
+        $unitLabel = filled($customUnitLabel)
+            ? $customUnitLabel
+            : __('lessons.unit_'.$lesson->price_unit->value, [], $locale->value);
+
+        return __('lessons.price', ['amount' => $formatted, 'unit' => $unitLabel], $locale->value);
+    }
+
+    /** @return array<string, mixed>|null */
+    public function schemaOffer(Locale $locale, ?int $priceUsd, ?int $priceVnd, string $url): ?array
+    {
+        $amount = $this->displayAmount($locale, $priceUsd, $priceVnd);
+        if ($amount === null) {
+            return null;
+        }
+
+        return [
+            '@type' => 'Offer',
+            'priceCurrency' => $this->currencyCode($locale),
+            'price' => $amount,
+            'url' => $url,
+        ];
+    }
+
+    private function numberLocale(Locale $locale): string
+    {
+        return $locale === Locale::English ? 'en_US' : 'vi_VN';
+    }
+}

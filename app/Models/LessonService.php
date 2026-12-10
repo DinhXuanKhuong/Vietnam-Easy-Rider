@@ -26,7 +26,7 @@ class LessonService extends Model
     ];
 
     protected $fillable = [
-        'price_vnd', 'price_unit',
+        'price_vnd', 'price_usd', 'price_unit',
     ];
 
     protected function casts(): array
@@ -34,6 +34,7 @@ class LessonService extends Model
         return [
             'singleton_key' => 'integer',
             'price_vnd' => 'integer',
+            'price_usd' => 'integer',
             'price_unit' => LessonPriceUnit::class,
             'status' => PublishStatus::class,
             'published_at' => 'immutable_datetime',
@@ -45,6 +46,7 @@ class LessonService extends Model
         static::saving(function (LessonService $lesson): void {
             Validator::make($lesson->getAttributes(), [
                 'price_vnd' => ['nullable', 'integer', 'between:0,99999999999999'],
+                'price_usd' => ['nullable', 'integer', 'between:0,999999999'],
                 'price_unit' => ['required'],
             ])->validate();
         });

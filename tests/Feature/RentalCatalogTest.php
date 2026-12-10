@@ -177,7 +177,7 @@ class RentalCatalogTest extends TestCase
         // Localized catalog & detail pages render daily price, specs, gallery, and related CTAs.
         $this->get('/en/motorbike-rental/')->assertOk()
             ->assertSee('Honda XR150L Dual Sport')
-            ->assertSee('350,000 VND / day')
+            ->assertSee('$13 USD / day')
             ->assertSee('/en/motorbike-rental/honda-xr150l/')
             ->assertSee('/vi/thue-xe/');
         $this->get('/vi/thue-xe/')->assertOk()
@@ -188,7 +188,7 @@ class RentalCatalogTest extends TestCase
 
         $this->get('/en/motorbike-rental/honda-xr150l/')->assertOk()
             ->assertSee('<h1>Honda XR150L Dual Sport</h1>', false)
-            ->assertSee('350,000 VND / day')
+            ->assertSee('$13 USD / day')
             ->assertSee('Engine: 150cc')
             ->assertSee($coverUrl)
             ->assertSee('/vi/thue-xe/honda-xr150l-tay-nguyen/')
@@ -216,7 +216,7 @@ class RentalCatalogTest extends TestCase
             ->callAction(TestAction::make('updatePublished')->schemaComponent('form-actions', 'content'))->assertHasNoActionErrors();
 
         $this->get('/en/motorbike-rental/honda-xr150l/')->assertStatus(301)->assertRedirect('/en/motorbike-rental/honda-xr150l-pro/');
-        $this->get('/en/motorbike-rental/honda-xr150l-pro/')->assertOk()->assertSee('420,000 VND / day');
+        $this->get('/en/motorbike-rental/honda-xr150l-pro/')->assertOk()->assertSee('$16 USD / day');
 
         // Invalid public update rolls back cleanly.
         $broken = $data;

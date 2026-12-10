@@ -107,6 +107,7 @@ class SubmitInquiry
                 'slug' => $translation?->slug,
                 'duration_days' => $tour->duration_days,
                 'price_vnd' => $tour->price_vnd,
+                'price_usd' => $tour->price_usd,
                 'price_unit' => $tour->price_unit?->value,
             ];
         }
@@ -122,6 +123,7 @@ class SubmitInquiry
                 'title' => $translation?->title ?? 'Rental #'.$rental->id,
                 'slug' => $translation?->slug,
                 'price_vnd' => $rental->price_vnd,
+                'price_usd' => $rental->price_usd,
             ];
         }
 
@@ -136,6 +138,7 @@ class SubmitInquiry
                     'entity_id' => $lesson->id,
                     'title' => $translation?->title ?? __('inquiry.services.lessons'),
                     'price_vnd' => $lesson->price_vnd,
+                    'price_usd' => $lesson->price_usd,
                     'price_unit' => $lesson->price_unit?->value,
                     'price_unit_label' => $translation?->price_unit_label,
                 ];

@@ -82,7 +82,7 @@ class PublishedTourCatalogTest extends TestCase
         $en = '/en/tours/'.$tour->translation(Locale::English)->slug.'/';
         $vi = '/vi/tour/'.$tour->translation(Locale::Vietnamese)->slug.'/';
         $detail = $this->get($vi)->assertOk()->assertSee('<h1>Vòng quanh rừng</h1>', false)
-            ->assertSee($en)->assertSee('Ngày qua rừng')->assertSee('mỗi người cho trọn tour')
+            ->assertSee($en)->assertSee('Ngày qua rừng')->assertSee('/ người / ngày')
             ->assertSee('Điểm dừng trong rừng')->assertSee('query=12.123456%2C108.123456')
             ->assertSee('Tour rừng khác')->assertDontSee('Tour ẩn')->assertDontSee('Tour ở xa')
             ->assertSee('tour-id='.$tour->id)->assertDontSee('<iframe', false);

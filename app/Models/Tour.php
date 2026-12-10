@@ -29,7 +29,7 @@ class Tour extends Model
 
     protected $fillable = [
         'region_id', 'tour_category_id', 'duration_days', 'duration_nights',
-        'distance_km', 'price_vnd', 'price_unit', 'is_featured',
+        'distance_km', 'price_vnd', 'price_usd', 'price_unit', 'is_featured',
     ];
 
     protected function casts(): array
@@ -39,6 +39,7 @@ class Tour extends Model
             'duration_nights' => 'integer',
             'distance_km' => 'integer',
             'price_vnd' => 'integer',
+            'price_usd' => 'integer',
             'price_unit' => PriceUnit::class,
             'status' => PublishStatus::class,
             'published_at' => 'immutable_datetime',
@@ -54,6 +55,7 @@ class Tour extends Model
                 'duration_nights' => ['required', 'integer', 'min:0', 'lte:duration_days'],
                 'distance_km' => ['nullable', 'integer', 'between:1,65535'],
                 'price_vnd' => ['nullable', 'integer', 'between:0,99999999999999'],
+                'price_usd' => ['nullable', 'integer', 'between:0,999999999'],
                 'price_unit' => ['required'],
             ])->validate();
         });

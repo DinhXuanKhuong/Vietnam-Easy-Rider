@@ -3,7 +3,7 @@
 @section('content')
 @php
     $english = $language === \App\Enums\Locale::English;
-    $currencyLocale = $english ? 'en_US' : 'vi_VN';
+    $formattedPrice = app(\App\Support\PriceFormatter::class)->formatRental($rental, $language);
 @endphp
 <article class="wrap section article">
     @if ($preview)
@@ -15,8 +15,8 @@
     @if ($translation?->excerpt)
         <p>{{ $translation->excerpt }}</p>
     @endif
-    @if ($rental->price_vnd !== null)
-        <p><strong>{{ __('rentals.price_day', ['amount' => \Illuminate\Support\Number::format($rental->price_vnd, locale: $currencyLocale)]) }}</strong></p>
+    @if ($formattedPrice !== null)
+        <p class="booking-price price-accent"><strong class="tabular">{{ $formattedPrice }}</strong></p>
     @endif
     @if ($rental->cover)
         <div class="photo feature-photo bike-photo">

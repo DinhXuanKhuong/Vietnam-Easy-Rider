@@ -108,10 +108,10 @@ class ApprovedContentLoadingTest extends TestCase
 
         $this->assertSame(1, Tour::query()->published()->count());
         $this->assertSame(2, Tour::query()->where('status', PublishStatus::Draft->value)->count());
-        $this->assertSame(0, Rental::query()->published()->count());
-        $this->assertSame(2, Rental::query()->where('status', PublishStatus::Draft->value)->count());
-        $this->assertSame(0, LessonService::query()->published()->count());
-        $this->assertSame(1, LessonService::query()->where('status', PublishStatus::Draft->value)->count());
+        $this->assertSame(2, Rental::query()->published()->count());
+        $this->assertSame(0, Rental::query()->where('status', PublishStatus::Draft->value)->count());
+        $this->assertSame(1, LessonService::query()->published()->count());
+        $this->assertSame(0, LessonService::query()->where('status', PublishStatus::Draft->value)->count());
         $this->assertSame(0, Article::query()->published()->count());
 
         // Public EN & VI routes for Owner-approved content return 200 with zero fixture markers
@@ -119,29 +119,57 @@ class ApprovedContentLoadingTest extends TestCase
         $enHome->assertSee('Vietnam Easy Rider')
             ->assertSee('+84 772 219 890')
             ->assertSee('https://wa.me/84772219890')
+            ->assertSee('$75 USD')
+            ->assertSee('$50 USD / day')
             ->assertDontSee('Local fixture data')
             ->assertDontSee('.test');
 
         $this->get('/vi')->assertOk()
             ->assertSee('Buôn Ma Thuột')
+            ->assertSee('2.000.000')
+            ->assertSee('1.300.000 ₫ / ngày')
             ->assertDontSee('Dữ liệu mẫu local');
 
         $this->get('/en/tours/buon-ma-thuot-to-da-lat-2-days')->assertOk()
             ->assertSee('Buon Ma Thuot to Da Lat via Lak Lake')
-            ->assertSee('2,000,000')
+            ->assertSee('$75 USD / person / day')
             ->assertSee('Dray Nur Waterfall')
             ->assertSee('Lak Lake');
 
         $this->get('/vi/tour/buon-ma-thuot-di-da-lat-2-ngay')->assertOk()
             ->assertSee('Tour Xe Máy Buôn Ma Thuột – Đà Lạt Qua Hồ Lắk')
-            ->assertSee('2.000.000')
+            ->assertSee('2.000.000 ₫ / người / ngày')
             ->assertSee('Thác Dray Nur');
 
-        // Draft tours, rentals, and draft legal pages do NOT leak to public visitors
+        // Published rentals & riding lessons show USD on EN and VND on VI
+        $this->get('/en/motorbike-rental/')->assertOk()
+            ->assertSee('Honda CRF300L Dual-Sport Rental')
+            ->assertSee('$50 USD / day');
+        $this->get('/vi/thue-xe/')->assertOk()
+            ->assertSee('Thuê Xe Địa Hình Honda CRF300L')
+            ->assertSee('1.300.000 ₫ / ngày');
+        $this->get('/en/riding-lessons/')->assertOk()
+            ->assertSee('Motorbike Riding Lessons in Buon Ma Thuot')
+            ->assertSee('$50 USD / day');
+        $this->get('/vi/day-lai-xe/')->assertOk()
+            ->assertSee('Dạy Lái Xe Máy Tại Buôn Ma Thuột')
+            ->assertSee('1.300.000 ₫ / ngày');
+
+        // Fallback static pages (e.g. Blog while article is draft) render the same unified 4-column footer
+        $this->get('/en/blog/')->assertOk()
+            ->assertSee('<footer class="site-footer">', false)
+            ->assertSee('footer-grid')
+            ->assertSee('footer-bottom');
+
+        // Story card CSS centers .story-card.prose-content and footer uses compact editorial rhythm
+        $css = file_get_contents(public_path('site-preview/style.css'));
+        $this->assertStringContainsString('.story-card, .story-card.prose-content', (string) $css);
+        $this->assertStringContainsString('margin-inline: auto', (string) $css);
+        $this->assertStringContainsString('padding-block: 1.75rem 1.5rem', (string) $css);
+
+        // Draft tours do NOT leak to public visitors
         $this->get('/en/tours/buon-ma-thuot-to-nha-trang-2-days')->assertNotFound();
         $this->get('/en/tours/buon-ma-thuot-to-hoi-an-4-days')->assertNotFound();
-        $this->get('/en/rentals/honda-crf300l')->assertNotFound();
-        $this->get('/en/rentals/honda-air-blade')->assertNotFound();
     }
 
     public function test_launch_audit_fails_on_fixtures_passes_default_after_approved_load_and_passes_strict_after_owner_signoff(): void
@@ -189,8 +217,10 @@ class ApprovedContentLoadingTest extends TestCase
         }
 
         $lesson = LessonService::query()->firstOrFail();
-        $lesson->update(['price_vnd' => 400000]);
-        app(LessonServicePublication::class)->publish($owner, $lesson);
+        if ($lesson->status !== PublishStatus::Published) {
+            $lesson->update(['price_vnd' => 1300000, 'price_usd' => 50]);
+            app(LessonServicePublication::class)->publish($owner, $lesson);
+        }
 
         $pagePub = app(PagePublication::class);
         foreach ([PageKey::Terms, PageKey::Privacy] as $legalKey) {

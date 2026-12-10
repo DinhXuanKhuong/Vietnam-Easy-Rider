@@ -24,7 +24,8 @@ class RentalForm
         return $schema->components([
             Tabs::make('Rental')->columnSpanFull()->tabs([
                 Tab::make('General')->schema([
-                    TextInput::make('price_vnd')->label('Daily rental price')->suffix('VND / day')->integer()->minValue(0)->maxValue(99999999999999)->live(onBlur: true),
+                    TextInput::make('price_vnd')->label('Daily rental price (VND)')->suffix('VND / day')->integer()->minValue(0)->maxValue(99999999999999)->live(onBlur: true),
+                    TextInput::make('price_usd')->label('Daily rental price (USD)')->prefix('$')->suffix('USD / day')->integer()->minValue(0)->maxValue(999999999)->helperText('Shown on the English version. Leave blank to auto-convert from VND.'),
                     TextEntry::make('missing')->label('Draft checklist')->columnSpanFull()->state(self::missingFields(...)),
                 ])->columns(2),
                 Tab::make('English')->schema(self::translationFields('en'))->columns(2),

@@ -6,7 +6,7 @@ return [
     'untitled' => 'Untitled motorbike',
     'all' => 'All motorbikes',
     'count' => ':count motorbike|:count motorbikes',
-    'price_day' => ':amount VND / day',
+    'price_day' => '$:amount USD / day',
     'details' => 'View bike details',
     'specifications' => 'Specifications',
     'gallery' => 'More photos',

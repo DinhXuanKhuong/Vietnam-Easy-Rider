@@ -169,7 +169,7 @@ class LessonServiceTest extends TestCase
         // Both locales render updated content, price/unit, cover, language switch, and lessons CTA.
         $this->get('/en/riding-lessons/')->assertOk()
             ->assertSee('<h1>Beginner Motorbike Lessons</h1>', false)
-            ->assertSee('500,000 VND / session')
+            ->assertSee('$19 USD / session')
             ->assertSee($coverUrl)
             ->assertSee('data-language-switch href="/vi/day-lai-xe/"', false)
             ->assertSee('/en/contact?service=lessons')
@@ -202,7 +202,7 @@ class LessonServiceTest extends TestCase
 
         $this->get('/en/riding-lessons/')->assertOk()
             ->assertSee('Complete Riding Course')
-            ->assertSee('1,800,000 VND / 3-session course');
+            ->assertSee('$69 USD / 3-session course');
         $this->get('/vi/day-lai-xe/')->assertOk()
             ->assertSee('Khóa học lái xe trọn gói')
             ->assertSee('1.800.000 ₫ / khóa 3 buổi');
@@ -216,7 +216,7 @@ class LessonServiceTest extends TestCase
         } catch (ValidationException $error) {
             $this->assertArrayHasKey('price_vnd', $error->errors());
         }
-        $this->get('/en/riding-lessons/')->assertOk()->assertSee('1,800,000 VND / 3-session course');
+        $this->get('/en/riding-lessons/')->assertOk()->assertSee('$69 USD / 3-session course');
 
         // Archive falls back to static page and revokes public media; reopen returns to draft.
         Livewire::test(ViewLessonService::class, ['record' => $service->id])->callAction('archive')->assertHasNoActionErrors();

@@ -79,22 +79,24 @@ class SeoDiscoveryTest extends TestCase
         $tourSchemas = $this->extractJsonLd($tourEn->getContent());
         $trip = collect($tourSchemas)->firstWhere('@type', 'TouristTrip');
         $this->assertNotNull($trip);
-        $this->assertSame('VND', $trip['offers']['priceCurrency'] ?? null);
-        $this->assertSame(3200000, $trip['offers']['price'] ?? null);
+        $this->assertSame('USD', $trip['offers']['priceCurrency'] ?? null);
+        $this->assertSame(123, $trip['offers']['price'] ?? null);
         $this->assertNotNull(collect($tourSchemas)->firstWhere('@type', 'BreadcrumbList'));
 
-        // 3. Rental & Lesson detail: Service schema with VND Offer.
+        // 3. Rental (VI -> VND Offer) & Lesson (EN -> USD Offer) detail: Service schema.
         $rentalVi = $this->get('/vi/thue-xe/honda-xr150l/')->assertOk();
         $rentalVi
             ->assertHeaderMissing('X-Robots-Tag')
             ->assertSee('<link rel="canonical" href="https://vietnameasyrider.example/vi/thue-xe/honda-xr150l/">', false);
         $rentalService = collect($this->extractJsonLd($rentalVi->getContent()))->firstWhere('@type', 'Service');
         $this->assertNotNull($rentalService);
+        $this->assertSame('VND', $rentalService['offers']['priceCurrency'] ?? null);
         $this->assertSame(350000, $rentalService['offers']['price'] ?? null);
 
         $lessonEn = $this->get('/en/riding-lessons/')->assertOk();
         $lessonService = collect($this->extractJsonLd($lessonEn->getContent()))->firstWhere('@type', 'Service');
         $this->assertNotNull($lessonService);
+        $this->assertSame('USD', $lessonService['offers']['priceCurrency'] ?? null);
 
         // 4. Article detail: Article JSON-LD & og:type=article.
         $articleEn = $this->get('/en/blog/packing-guide/')->assertOk();

@@ -34,6 +34,7 @@ class RentalResource extends Resource
                 TextColumn::make('translations.title')->label('Motorbike')->placeholder('Untitled draft')->searchable(),
                 TextColumn::make('status')->badge(),
                 TextColumn::make('price_vnd')->label('Price / day (VND)')->numeric()->sortable(),
+                TextColumn::make('price_usd')->label('Price / day (USD)')->prefix('$')->numeric()->sortable(),
                 TextColumn::make('updated_at')->dateTime()->sortable(),
             ])
             ->recordActions([ViewAction::make(), EditAction::make(), ListRentals::duplicateAction()]);

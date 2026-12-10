@@ -3,8 +3,7 @@
 @section('content')
 @php
     $english = $language === \App\Enums\Locale::English;
-    $currencyLocale = $english ? 'en_US' : 'vi_VN';
-    $unitLabel = $translation?->price_unit_label ?: __('lessons.unit_'.$lesson->price_unit->value);
+    $formattedPrice = app(\App\Support\PriceFormatter::class)->formatLesson($lesson, $language, $translation?->price_unit_label);
 @endphp
 <article class="wrap section {{ $lesson->cover ? 'split' : 'article' }}">
     <div>
@@ -12,8 +11,8 @@
             <p class="meta">{{ $english ? 'Private preview' : 'Bản xem trước riêng tư' }} · {{ $lesson->status->value }}</p>
         @endif
         <h1>{{ $translation?->title ?? __('lessons.untitled', locale: $language->value) }}</h1>
-        @if ($lesson->price_vnd !== null)
-            <p><strong>{{ __('lessons.price', ['amount' => \Illuminate\Support\Number::format($lesson->price_vnd, locale: $currencyLocale), 'unit' => $unitLabel]) }}</strong></p>
+        @if ($formattedPrice !== null)
+            <p class="booking-price price-accent"><strong class="tabular">{{ $formattedPrice }}</strong></p>
         @endif
         @if ($translation?->body)
             <p>{!! nl2br(e($translation->body)) !!}</p>
