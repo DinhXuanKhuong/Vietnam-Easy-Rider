@@ -1,7 +1,7 @@
 @php
     $bike = $item->rental;
     $detail = \App\Services\PublicRentals::url($language, $item->slug);
-    $currencyLocale = $language === \App\Enums\Locale::English ? 'en_US' : 'vi_VN';
+    $formattedPrice = app(\App\Support\PriceFormatter::class)->formatRental($bike, $language);
 @endphp
 <article class="card rental-card catalog-card">
     @if ($bike->cover)
@@ -14,9 +14,9 @@
         @if ($item->excerpt)
             <p>{{ $item->excerpt }}</p>
         @endif
-        @if ($bike->price_vnd !== null)
+        @if ($formattedPrice !== null)
             <p class="catalog-facts">
-                <strong>{{ __('rentals.price_day', ['amount' => \Illuminate\Support\Number::format($bike->price_vnd, locale: $currencyLocale)]) }}</strong>
+                <strong class="tabular price-accent">{{ $formattedPrice }}</strong>
             </p>
         @endif
         <a class="text-link" href="{{ $detail }}">{{ __('rentals.details') }}</a>

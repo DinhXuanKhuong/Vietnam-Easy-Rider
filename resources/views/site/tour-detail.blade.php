@@ -3,10 +3,7 @@
 @section('content')
 @php
     $english = $language === \App\Enums\Locale::English;
-    $currencyLocale = $english ? 'en_US' : 'vi_VN';
-    $formattedPrice = $tour->price_vnd !== null
-        ? __('tours.price_'.$tour->price_unit->value, ['amount' => \Illuminate\Support\Number::format($tour->price_vnd, locale: $currencyLocale)])
-        : null;
+    $formattedPrice = app(\App\Support\PriceFormatter::class)->formatTour($tour, $language);
 @endphp
 <article class="wrap section">
     <header class="detail-header">

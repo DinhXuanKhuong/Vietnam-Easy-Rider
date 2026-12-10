@@ -1,7 +1,7 @@
 @php
     $ride = $item->tour;
     $detail = \App\Services\PublicTours::url($language, $item->slug);
-    $currencyLocale = $language === \App\Enums\Locale::English ? 'en_US' : 'vi_VN';
+    $formattedPrice = app(\App\Support\PriceFormatter::class)->formatTour($ride, $language);
 @endphp
 <article class="card catalog-card">
     @if ($ride->cover)
@@ -15,8 +15,8 @@
         <p>{{ $item->excerpt }}</p>
         <p class="catalog-facts">
             <span>{{ trans_choice('tours.days', $ride->duration_days) }}</span>
-            @if ($ride->price_vnd !== null)
-                <strong>{{ __('tours.price_'.$ride->price_unit->value, ['amount' => \Illuminate\Support\Number::format($ride->price_vnd, locale: $currencyLocale)]) }}</strong>
+            @if ($formattedPrice !== null)
+                <strong class="tabular price-accent">{{ $formattedPrice }}</strong>
             @endif
         </p>
     </div>
