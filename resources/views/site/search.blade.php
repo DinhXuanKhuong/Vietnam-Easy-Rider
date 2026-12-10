@@ -1,12 +1,16 @@
 @extends('site.layout')
 
 @php
+    use App\Enums\Locale;
+    use App\Enums\PageKey;
     use App\Services\PublicArticles;
     use App\Services\PublicLessons;
     use App\Services\PublicPages;
     use App\Services\PublicRentals;
     use App\Services\PublicSearch;
     use App\Services\PublicTours;
+
+    $english = $language === Locale::English;
 @endphp
 
 @section('content')
@@ -16,7 +20,7 @@
             <p>{{ __('site.search.description') }}</p>
         </header>
 
-        <form class="search-bar" method="get" action="{{ PublicPages::searchUrl($language) }}">
+        <form class="search-bar search-bar-card search-page-form" method="get" action="{{ PublicPages::searchUrl($language) }}">
             <label>
                 <span>{{ __('site.search.label') }}</span>
                 <input type="search" name="q" maxlength="{{ PublicSearch::MAX_QUERY_LENGTH }}" value="{{ $query }}" placeholder="{{ __('site.search.placeholder') }}">
@@ -38,23 +42,27 @@
         </form>
 
         @if ($query === '')
-            <div class="empty-state">
-                <p>{{ __('site.search.prompt') }}</p>
-                <nav class="footer-links" aria-label="{{ __('site.footer.explore') }}">
-                    <a href="{{ PublicTours::indexUrl($language) }}">{{ __('site.nav.tours') }}</a>
-                    <a href="{{ PublicRentals::indexUrl($language) }}">{{ __('site.nav.rentals') }}</a>
-                    <a href="{{ PublicLessons::url($language) }}">{{ __('site.nav.lessons') }}</a>
-                    <a href="{{ PublicArticles::indexUrl($language) }}">{{ __('site.nav.blog') }}</a>
-                    <a href="{{ PublicPages::faqUrl($language) }}">{{ __('site.footer.faq') }}</a>
+            <section class="search-browse-card" aria-label="{{ __('site.footer.explore') }}">
+                <div class="search-browse-head">
+                    <h2>{{ $english ? 'Explore by section' : 'Khám phá theo chuyên mục' }}</h2>
+                    <p>{{ __('site.search.prompt') }}</p>
+                </div>
+                <nav class="browse-chips" aria-label="{{ __('site.footer.explore') }}">
+                    <a class="browse-chip" href="{{ PublicPages::pageUrl($language, PageKey::About) }}"><span>{{ __('site.nav.about') }}</span><span aria-hidden="true">→</span></a>
+                    <a class="browse-chip" href="{{ PublicTours::indexUrl($language) }}"><span>{{ __('site.nav.tours') }}</span><span aria-hidden="true">→</span></a>
+                    <a class="browse-chip" href="{{ PublicRentals::indexUrl($language) }}"><span>{{ __('site.nav.rentals') }}</span><span aria-hidden="true">→</span></a>
+                    <a class="browse-chip" href="{{ PublicLessons::url($language) }}"><span>{{ __('site.nav.lessons') }}</span><span aria-hidden="true">→</span></a>
+                    <a class="browse-chip" href="{{ PublicArticles::indexUrl($language) }}"><span>{{ __('site.nav.blog') }}</span><span aria-hidden="true">→</span></a>
+                    <a class="browse-chip" href="{{ PublicPages::faqUrl($language) }}"><span>{{ __('site.footer.faq') }}</span><span aria-hidden="true">→</span></a>
                 </nav>
-            </div>
+            </section>
         @elseif ($total === 0)
-            <div class="empty-state">
+            <div class="empty-state search-empty-card">
                 <p>{{ __('site.search.empty', ['query' => $query]) }}</p>
-                <div class="catalog-actions">
-                    <a class="text-link" href="{{ PublicPages::searchUrl($language) }}">{{ __('site.search.reset') }}</a>
-                    <a class="text-link" href="{{ PublicTours::indexUrl($language) }}">{{ __('site.nav.tours') }}</a>
-                    <a class="text-link" href="{{ PublicPages::faqUrl($language) }}">{{ __('site.footer.faq') }}</a>
+                <div class="browse-chips">
+                    <a class="browse-chip" href="{{ PublicPages::searchUrl($language) }}">{{ __('site.search.reset') }}</a>
+                    <a class="browse-chip" href="{{ PublicTours::indexUrl($language) }}">{{ __('site.nav.tours') }}</a>
+                    <a class="browse-chip" href="{{ PublicPages::faqUrl($language) }}">{{ __('site.footer.faq') }}</a>
                 </div>
             </div>
         @else

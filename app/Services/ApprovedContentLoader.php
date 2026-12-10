@@ -88,10 +88,10 @@ class ApprovedContentLoader
                 'vi' => 'Biểu trưng thương hiệu Vietnam Easy Rider',
             ],
             'hero' => [
-                'file' => 'ride-overlook.webp',
+                'file' => 'vintage-easy-rider-hero.webp',
                 'mime' => 'image/webp',
-                'en' => 'Motorbike riders overlooking Central Highlands mountain road from Buon Ma Thuot',
-                'vi' => 'Đoàn xe máy ngắm cảnh cung đường đèo Tây Nguyên xuất phát từ Buôn Ma Thuột',
+                'en' => 'Archival photograph of original Vietnam Easy Rider guides cruising side-by-side with travellers on classic motorbikes',
+                'vi' => 'Ảnh tư liệu các hướng dẫn viên Vietnam Easy Rider nguyên bản đồng hành cùng du khách trên những chiếc xe máy cổ điển',
             ],
             'da_lat' => [
                 'file' => 'da-lat-fields.webp',
@@ -161,13 +161,26 @@ class ApprovedContentLoader
             }
 
             $sourcePath = $mediaDir.'/'.$spec['file'];
-            if (! is_file($sourcePath)) {
-                throw new RuntimeException("Missing approved media asset: {$sourcePath}");
+            $encodedSourcePath = $sourcePath.'.b64';
+            $tmpCopy = tempnam(sys_get_temp_dir(), 'ver_media_');
+            if ($tmpCopy === false) {
+                throw new RuntimeException("Unable to stage media asset: {$sourcePath}");
             }
 
-            $tmpCopy = tempnam(sys_get_temp_dir(), 'ver_media_');
-            if ($tmpCopy === false || ! copy($sourcePath, $tmpCopy)) {
-                throw new RuntimeException("Unable to stage media asset: {$sourcePath}");
+            if (is_file($sourcePath)) {
+                if (! copy($sourcePath, $tmpCopy)) {
+                    @unlink($tmpCopy);
+                    throw new RuntimeException("Unable to stage media asset: {$sourcePath}");
+                }
+            } elseif (is_file($encodedSourcePath)) {
+                $decoded = base64_decode((string) preg_replace('/\s+/', '', (string) file_get_contents($encodedSourcePath)), true);
+                if ($decoded === false || $decoded === '' || file_put_contents($tmpCopy, $decoded) === false) {
+                    @unlink($tmpCopy);
+                    throw new RuntimeException("Unable to decode media asset: {$encodedSourcePath}");
+                }
+            } else {
+                @unlink($tmpCopy);
+                throw new RuntimeException("Missing approved media asset: {$sourcePath}");
             }
 
             try {
@@ -215,8 +228,8 @@ class ApprovedContentLoader
         $settings = [
             'brand' => [
                 'site_name' => 'Vietnam Easy Rider',
-                'tagline_en' => 'Guided Motorbike Tours from Buon Ma Thuot',
-                'tagline_vi' => 'Tour Xe Máy Có Hướng Dẫn Viên Từ Buôn Ma Thuột',
+                'tagline_en' => 'Original Easy Rider Heritage · Buon Ma Thuot Branch',
+                'tagline_vi' => 'Di Sản Easy Rider Nguyên Bản · Chi Nhánh Buôn Ma Thuột',
                 'logo_media_id' => $media['logo']->id,
             ],
             'contact' => [
@@ -238,17 +251,17 @@ class ApprovedContentLoader
                 'booking_note_vi' => 'Không cần đặt cọc trước. Miễn phí đổi hoặc hủy lịch ít nhất 10 ngày trước ngày khởi hành.',
             ],
             'hero' => [
-                'eyebrow_en' => 'Buon Ma Thuot · Central Highlands',
-                'eyebrow_vi' => 'Buôn Ma Thuột · Tây Nguyên',
-                'headline_en' => 'Motorbike tours from Buon Ma Thuot with local Easy Rider guides.',
-                'headline_vi' => 'Tour xe máy từ Buôn Ma Thuột cùng hướng dẫn viên Easy Rider bản địa.',
-                'subheadline_en' => 'Ride waterfall trails, coffee highland passes, Lak Lake, and coastal roads to Da Lat, Nha Trang, and Hoi An.',
-                'subheadline_vi' => 'Khám phá thác Dray Nur, Hồ Lắk, đèo cao nguyên cà phê và cung đường biển đi Đà Lạt, Nha Trang, Hội An.',
+                'eyebrow_en' => 'Est. 2000 in Da Lat · Buon Ma Thuot Branch',
+                'eyebrow_vi' => 'Từ Đà Lạt năm 2000 · Chi nhánh Buôn Ma Thuột',
+                'headline_en' => 'Original Vietnam Easy Rider — now riding from Buon Ma Thuot.',
+                'headline_vi' => 'Vietnam Easy Rider nguyên bản — nay đã có mặt tại Buôn Ma Thuột.',
+                'subheadline_en' => 'Expanded from our original Da Lat home (vietnameasyrider.net), our Buon Ma Thuot branch opens a closer gateway to Dak Lak coffee highlands, waterfalls, Lak Lake, Da Lat, Nha Trang, and Hoi An.',
+                'subheadline_vi' => 'Mở rộng từ đội ngũ nguyên bản tại Đà Lạt (vietnameasyrider.net), chi nhánh Buôn Ma Thuột giúp du khách tiếp cận gần hơn với thủ phủ cà phê, thác Dray Nur, Hồ Lắk, Đà Lạt, Nha Trang và Hội An.',
                 'image_media_id' => $media['hero']->id,
             ],
             'footer' => [
-                'about_en' => 'Local Easy Rider guides in Buon Ma Thuot offering private motorbike tours, rentals, and riding lessons across the Central Highlands.',
-                'about_vi' => 'Đội ngũ hướng dẫn viên Easy Rider tại Buôn Ma Thuột cung cấp tour xe máy riêng, thuê xe và dạy lái khắp Tây Nguyên.',
+                'about_en' => 'The Buon Ma Thuot branch of Vietnam Original Easy Rider (vietnameasyrider.net) — private guided motorbike tours, rentals, and riding lessons across the Central Highlands.',
+                'about_vi' => 'Chi nhánh Buôn Ma Thuột của Vietnam Original Easy Rider (vietnameasyrider.net) — tour xe máy có hướng dẫn viên riêng, thuê xe và dạy lái khắp Tây Nguyên.',
                 'copyright_en' => '© Vietnam Easy Rider · Buon Ma Thuot, Dak Lak',
                 'copyright_vi' => '© Vietnam Easy Rider · Buôn Ma Thuột, Đắk Lắk',
             ],
@@ -817,35 +830,35 @@ class ApprovedContentLoader
             PageKey::Home->value => [
                 'publish' => true,
                 'en' => [
-                    'title' => 'Motorbike Tours from Buon Ma Thuot',
-                    'summary' => 'Private Easy Rider motorbike tours, rentals, and riding lessons starting from Buon Ma Thuot in Vietnam\'s Central Highlands.',
-                    'body' => '<h2>Ride the Central Highlands with Local Guides</h2><p>Vietnam Easy Rider is based in Buon Ma Thuot, Dak Lak. We guide small-group and private motorbike journeys to Da Lat, Nha Trang, and Hoi An, and support self-guided travellers with maintained bikes and patient riding lessons.</p><h2>Flexible, Transparent Booking</h2><p>Discuss your dates directly via WhatsApp, Zalo, or our inquiry form. No advance deposit is required, and schedule changes or cancellations are free at least 10 days before departure.</p>',
-                    'meta_title' => 'Vietnam Easy Rider | Buon Ma Thuot Motorbike Tours',
-                    'meta_description' => 'Guided Easy Rider motorbike tours from Buon Ma Thuot to Da Lat, Nha Trang, and Hoi An, plus motorbike rentals and riding lessons with local guides.',
+                    'title' => 'Original Vietnam Easy Rider — Buon Ma Thuot Branch',
+                    'summary' => 'Expanded from our original Da Lat team (vietnameasyrider.net) into Buon Ma Thuot for closer access to the Central Highlands, motorbike tours, rentals, and riding lessons.',
+                    'body' => '<h2>From Da Lat\'s Original Easy Riders to Buon Ma Thuot</h2><p>Since 2000, our family of riders at <a href="https://vietnameasyrider.net/" rel="noopener noreferrer">Vietnam Original Dalat Easy Rider (vietnameasyrider.net)</a> has introduced travellers to the unhurried back roads of Vietnam on two wheels. To make the heart of the Central Highlands easier to reach, we opened our dedicated Buon Ma Thuot branch right in Vietnam\'s coffee capital.</p><p>Start your journey minutes from basalt waterfalls, red-soil coffee plantations, and Lak Lake — whether you ride pillion with a veteran local guide to Da Lat, Nha Trang, and Hoi An, rent a well-kept motorbike, or learn to ride safely on quiet highland roads.</p><h2>Unhurried Pace, Transparent Booking</h2><p>Every route is planned directly with the guide who rides with you via WhatsApp, Zalo, or our inquiry form. No advance deposit is required, and schedule changes or cancellations are free at least 10 days before departure.</p>',
+                    'meta_title' => 'Vietnam Easy Rider | Buon Ma Thuot Branch (Est. 2000)',
+                    'meta_description' => 'The Buon Ma Thuot branch of Vietnam Original Easy Rider (vietnameasyrider.net): guided Central Highlands motorbike tours, bike rentals, and riding lessons.',
                 ],
                 'vi' => [
-                    'title' => 'Tour Xe Máy Từ Buôn Ma Thuột',
-                    'summary' => 'Tour xe máy Easy Rider riêng, thuê xe và dạy lái xuất phát từ Buôn Ma Thuột đi khắp Tây Nguyên và duyên hải.',
-                    'body' => '<h2>Khám Phá Tây Nguyên Cùng Hướng Dẫn Viên Bản Địa</h2><p>Vietnam Easy Rider đặt trụ sở tại Buôn Ma Thuột, Đắk Lắk. Chúng tôi dẫn tour xe máy nhóm nhỏ và tour riêng đi Đà Lạt, Nha Trang, Hội An, đồng thời hỗ trợ thuê xe bảo dưỡng chuẩn và dạy lái cho người mới.</p><h2>Đặt Lịch Linh Hoạt, Minh Bạch</h2><p>Trao đổi trực tiếp qua WhatsApp, Zalo hoặc biểu mẫu tư vấn. Không cần đặt cọc trước và miễn phí đổi hoặc hủy lịch ít nhất 10 ngày trước ngày khởi hành.</p>',
-                    'meta_title' => 'Vietnam Easy Rider | Tour Xe Máy Buôn Ma Thuột',
-                    'meta_description' => 'Tour xe máy Easy Rider từ Buôn Ma Thuột đi Đà Lạt, Nha Trang, Hội An cùng hướng dẫn viên bản địa, kèm dịch vụ thuê xe và dạy lái xe máy.',
+                    'title' => 'Vietnam Easy Rider Nguyên Bản — Chi Nhánh Buôn Ma Thuột',
+                    'summary' => 'Mở rộng từ đội ngũ nguyên bản tại Đà Lạt (vietnameasyrider.net) sang Buôn Ma Thuột, giúp du khách tiếp cận gần hơn với tour xe máy Tây Nguyên, thuê xe và dạy lái.',
+                    'body' => '<h2>Từ Đội Ngũ Easy Rider Nguyên Bản Đà Lạt Đến Buôn Ma Thuột</h2><p>Từ năm 2000, tập thể hướng dẫn viên <a href="https://vietnameasyrider.net/" rel="noopener noreferrer">Vietnam Original Dalat Easy Rider (vietnameasyrider.net)</a> đã đồng hành cùng du khách quốc tế và trong nước rong ruổi qua những cung đường quê yên bình của Việt Nam. Để hành trình khám phá Tây Nguyên trở nên gần gũi và thuận tiện hơn, chúng tôi mở rộng chi nhánh chính thức ngay tại Buôn Ma Thuột — thủ phủ cà phê Đắk Lắk.</p><p>Chỉ cách vài phút chạy xe từ thác đá bazan, những rẫy cà phê đất đỏ và Hồ Lắk thơ mộng, bạn có thể ngồi sau xe cùng hướng dẫn viên dày dạn kinh nghiệm đi Đà Lạt, Nha Trang, Hội An, hoặc chọn thuê xe bảo dưỡng chuẩn và học lái xe an toàn trên những cung đường vắng.</p><h2>Lịch Trình Linh Hoạt, Đặt Tour Minh Bạch</h2><p>Bạn trao đổi trực tiếp với người dẫn đường qua WhatsApp, Zalo hoặc biểu mẫu tư vấn. Không cần đặt cọc trước và miễn phí đổi hoặc hủy lịch ít nhất 10 ngày trước ngày khởi hành.</p>',
+                    'meta_title' => 'Vietnam Easy Rider | Chi Nhánh Buôn Ma Thuột (Từ 2000)',
+                    'meta_description' => 'Chi nhánh Buôn Ma Thuột của Vietnam Original Easy Rider (vietnameasyrider.net): tour xe máy Tây Nguyên có hướng dẫn viên, thuê xe và dạy lái an toàn.',
                 ],
             ],
             PageKey::About->value => [
                 'publish' => true,
                 'en' => [
-                    'title' => 'About Vietnam Easy Rider',
-                    'summary' => 'Local Buon Ma Thuot motorbike guides sharing the back roads, coffee culture, and hospitality of the Central Highlands.',
-                    'body' => '<h2>Based in Buon Ma Thuot, Dak Lak</h2><p>Our team knows the quiet coffee plantation lanes, basalt waterfalls, and mountain passes linking Buon Ma Thuot with Lak Lake, Da Lat, and the central coast. Every tour runs at your pace with safety-first equipment and direct guide communication.</p>',
-                    'meta_title' => 'About Vietnam Easy Rider | Local Buon Ma Thuot Guides',
-                    'meta_description' => 'Meet the local Buon Ma Thuot Easy Rider team guiding safe, unhurried motorbike tours across Dak Lak, Lak Lake, Da Lat, and the Central Highlands.',
+                    'title' => 'About Vietnam Easy Rider — Buon Ma Thuot Branch',
+                    'summary' => 'Rooted in Vietnam Original Dalat Easy Rider (vietnameasyrider.net, est. 2000) and expanded to Buon Ma Thuot so travellers can step straight into the Central Highlands.',
+                    'body' => '<h2>Our Roots: Original Dalat Easy Rider Since 2000</h2><p>Long before highways and tour buses filled the highlands, our guides began riding out of Da Lat in 2000 under <a href="https://vietnameasyrider.net/" rel="noopener noreferrer">vietnameasyrider.net</a> (70 Phan Dinh Phung St, Da Lat). For more than two decades, our purpose has stayed timeless: skip the tourist crowds, take the quiet back roads, share roadside coffee with local farmers, and turn every mile into a story worth remembering.</p><h2>Why We Opened Our Buon Ma Thuot Branch</h2><p>Many travellers told us they wanted to begin their Easy Rider adventure deeper in the Central Highlands without backtracking. Opening our Buon Ma Thuot branch in Dak Lak puts our guides right at the crossroads of the coffee plateau — minutes from Dray Nur Waterfall, Lak Lake, Ede and M\'Nong villages, and the scenic mountain passes leading to Da Lat, Nha Trang, and the historic Ho Chi Minh Trail to Hoi An.</p><h2>Same Team, Same Roadbook Promise</h2><p>Whether you book through our original Da Lat base or right here in Buon Ma Thuot, you ride with the same seasoned local team: well-maintained motorbikes, certified helmets, unhurried private itineraries tailored to your rhythm, plus reliable motorbike rentals and patient riding lessons for independent travellers. No deposit is required to reserve, and rescheduling or cancellation is free at least 10 days before departure.</p>',
+                    'meta_title' => 'About Us | Original Vietnam Easy Rider Buon Ma Thuot',
+                    'meta_description' => 'Founded in Da Lat in 2000 (vietnameasyrider.net), we opened our Buon Ma Thuot branch to bring authentic Easy Rider motorbike journeys closer to travellers.',
                 ],
                 'vi' => [
-                    'title' => 'Về Vietnam Easy Rider',
-                    'summary' => 'Đội ngũ hướng dẫn viên xe máy bản địa tại Buôn Ma Thuột đồng hành cùng du khách khám phá Tây Nguyên.',
-                    'body' => '<h2>Đội Ngũ Bản Địa Tại Buôn Ma Thuột, Đắk Lắk</h2><p>Chúng tôi am hiểu từng cung đường rẫy cà phê, cụm thác đá bazan và các đèo cao nguyên nối Buôn Ma Thuột với Hồ Lắk, Đà Lạt và duyên hải miền Trung. Mọi hành trình đều đặt an toàn và trải nghiệm chân thực lên hàng đầu.</p>',
-                    'meta_title' => 'Về Vietnam Easy Rider | Hướng Dẫn Viên Buôn Ma Thuột',
-                    'meta_description' => 'Tìm hiểu đội ngũ hướng dẫn viên Easy Rider tại Buôn Ma Thuột chuyên dẫn tour xe máy an toàn qua Đắk Lắk, Hồ Lắk, Đà Lạt và Tây Nguyên.',
+                    'title' => 'Về Vietnam Easy Rider — Chi Nhánh Buôn Ma Thuột',
+                    'summary' => 'Khởi nguồn từ Vietnam Original Dalat Easy Rider (vietnameasyrider.net, từ năm 2000) và mở rộng chi nhánh tại Buôn Ma Thuột để kết nối gần hơn với du khách khám phá Tây Nguyên.',
+                    'body' => '<h2>Khởi Nguồn: Original Dalat Easy Rider Từ Năm 2000</h2><p>Từ năm 2000 tại số 70 Phan Đình Phùng, Đà Lạt, những người anh em đầu tiên của <a href="https://vietnameasyrider.net/" rel="noopener noreferrer">vietnameasyrider.net</a> đã bắt đầu đưa du khách rời xa tuyến quốc lộ ồn ào để đi vào những con đường đất đỏ, đèo núi và bản làng yên bình. Hơn hai thập kỷ trôi qua, tinh thần Easy Rider nguyên bản vẫn vẹn nguyên: đi chậm lại để cảm nhận văn hóa bản địa, nhâm nhi ly cà phê bên đường và biến mỗi chặng đường thành một kỷ niệm đáng nhớ.</p><h2>Vì Sao Chúng Tôi Mở Chi Nhánh Tại Buôn Ma Thuột</h2><p>Rất nhiều du khách mong muốn khởi hành ngay từ trái tim Tây Nguyên để tiết kiệm thời gian di chuyển. Chi nhánh Buôn Ma Thuột (Đắk Lắk) ra đời như một điểm hẹn gần gũi hơn — nằm ngay giao lộ của cao nguyên cà phê, kết nối thuận tiện tới thác Dray Nur, Hồ Lắk, các buôn làng Ê Đê – M\'Nông cùng những cung đèo tuyệt đẹp đi Đà Lạt, Nha Trang và đường Trường Sơn tới Hội An.</p><h2>Cùng Một Đội Ngũ, Trọn Vẹn Một Lời Hứa</h2><p>Dù bạn đồng hành từ trụ sở gốc tại Đà Lạt hay xuất phát từ chi nhánh Buôn Ma Thuột, chất lượng phục vụ luôn đồng nhất: hướng dẫn viên bản địa giàu kinh nghiệm, xe máy bảo dưỡng định kỳ, mũ bảo hiểm đạt chuẩn, lịch trình riêng theo nhịp độ của bạn, cùng dịch vụ thuê xe và dạy lái tận tâm. Chúng tôi không yêu cầu đặt cọc trước và hỗ trợ đổi hoặc hủy lịch miễn phí ít nhất 10 ngày trước ngày đi.</p>',
+                    'meta_title' => 'Về Chúng Tôi | Vietnam Easy Rider Chi Nhánh Buôn Ma Thuột',
+                    'meta_description' => 'Khởi nguồn từ Đà Lạt năm 2000 (vietnameasyrider.net), chúng tôi mở chi nhánh Buôn Ma Thuột để đưa hành trình Easy Rider Tây Nguyên đến gần du khách hơn.',
                 ],
             ],
             PageKey::Contact->value => [

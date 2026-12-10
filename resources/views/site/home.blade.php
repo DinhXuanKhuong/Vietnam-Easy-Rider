@@ -22,58 +22,57 @@
 @endphp
 
 @section('content')
-    <section class="wrap section hero-live">
-        <div class="section-intro">
-            <p class="eyebrow">{{ $eyebrow }}</p>
-            <h1>{{ $headline }}</h1>
-            <p>{{ $subheadline }}</p>
-            @if ($bookingNote)
-                <p class="meta">{{ $bookingNote }}</p>
-            @endif
-            <div class="catalog-actions">
-                <a class="button" href="{{ PublicTours::indexUrl($language) }}">{{ $primaryCta }}</a>
-                <a class="text-link" href="{{ PublicPages::pageUrl($language, PageKey::Contact) }}">{{ $secondaryCta }}</a>
+    <section class="hero-band">
+        <div class="wrap hero-live">
+            <div class="hero-live-copy">
+                <p class="eyebrow">{{ $eyebrow }}</p>
+                <h1>{{ $headline }}</h1>
+                <p class="hero-subheadline">{{ $subheadline }}</p>
+                @if ($bookingNote)
+                    <p class="hero-note">{{ $bookingNote }}</p>
+                @endif
+                <div class="hero-actions">
+                    <a class="button" href="{{ PublicTours::indexUrl($language) }}">{{ $primaryCta }}</a>
+                    <a class="button button-outline-light" href="{{ PublicPages::pageUrl($language, PageKey::Contact) }}">{{ $secondaryCta }}</a>
+                </div>
             </div>
+            <figure class="hero-media">
+                @if (($heroMedia ?? null) && $heroMedia->variants !== [])
+                    @include('site.tour-image', [
+                        'image' => $heroMedia,
+                        'preview' => false,
+                        'eager' => true,
+                        'publicRoute' => 'media.site.show',
+                        'sizes' => '(max-width: 57rem) 100vw, 48vw',
+                    ])
+                @else
+                    <picture>
+                        <img src="/site-preview/media/vintage-easy-rider-hero.webp" alt="{{ $heroImageAlt }}" width="604" height="403" loading="eager" fetchpriority="high" decoding="async">
+                    </picture>
+                @endif
+                <figcaption class="vintage-caption">
+                    <span>{{ $locale === 'en' ? 'Original Vietnam Easy Rider · Est. 2000 in Da Lat' : 'Vietnam Original Easy Rider · Từ Đà Lạt năm 2000' }}</span>
+                    <span>{{ $locale === 'en' ? 'Buon Ma Thuot Branch' : 'Chi nhánh Buôn Ma Thuột' }}</span>
+                </figcaption>
+            </figure>
         </div>
-        <figure class="hero-media">
-            @if (($heroMedia ?? null) && $heroMedia->variants !== [])
-                @include('site.tour-image', [
-                    'image' => $heroMedia,
-                    'preview' => false,
-                    'eager' => true,
-                    'publicRoute' => 'media.site.show',
-                    'sizes' => '(max-width: 57rem) 100vw, 48vw',
-                ])
-            @else
-                <picture>
-                    <source media="(max-width: 38rem)" srcset="/site-preview/media/ride-overlook-mobile.webp">
-                    <img src="/site-preview/media/ride-overlook.webp" alt="{{ $heroImageAlt }}" width="900" height="600" loading="eager" fetchpriority="high" decoding="async">
-                </picture>
-            @endif
-        </figure>
     </section>
 
-    <section class="wrap section" aria-label="{{ __('site.search.title') }}">
-        <form class="search-bar" method="get" action="{{ PublicPages::searchUrl($language) }}">
-            <label>
-                <span>{{ __('site.search.label') }}</span>
-                <input type="search" name="q" maxlength="100" placeholder="{{ __('site.search.placeholder') }}">
-            </label>
-            <button class="button" type="submit">{{ __('site.search.submit') }}</button>
-        </form>
+    <section class="search-strip" aria-label="{{ __('site.search.title') }}">
+        <div class="wrap">
+            <form class="search-bar search-bar-card" method="get" action="{{ PublicPages::searchUrl($language) }}">
+                <label>
+                    <span>{{ __('site.search.label') }}</span>
+                    <input type="search" name="q" maxlength="100" placeholder="{{ __('site.search.placeholder') }}">
+                </label>
+                <button class="button" type="submit">{{ __('site.search.submit') }}</button>
+            </form>
+        </div>
     </section>
-
-    @if ($homePage && filled($homePage->body))
-        <section class="wrap section">
-            <div class="prose-content">
-                {!! $homePage->body !!}
-            </div>
-        </section>
-    @endif
 
     @if ($featuredTours->isNotEmpty())
         <section class="wrap section">
-            <header class="section-intro">
+            <header class="section-heading">
                 <h2>{{ __('site.home.tours_heading') }}</h2>
                 <a class="text-link" href="{{ PublicTours::indexUrl($language) }}">{{ __('site.home.tours_all') }}</a>
             </header>
@@ -86,8 +85,8 @@
     @endif
 
     @if ($featuredRentals->isNotEmpty())
-        <section class="wrap section">
-            <header class="section-intro">
+        <section class="wrap section section-compact-top">
+            <header class="section-heading">
                 <h2>{{ __('site.home.rentals_heading') }}</h2>
                 <a class="text-link" href="{{ PublicRentals::indexUrl($language) }}">{{ __('site.home.rentals_all') }}</a>
             </header>
@@ -100,18 +99,28 @@
     @endif
 
     @if ($lessonService && $lessonTranslation)
-        <section class="wrap section">
-            <header class="section-intro">
-                <h2>{{ __('site.home.lessons_heading') }}</h2>
-                <p>{{ $lessonTranslation->title }}</p>
-                <a class="text-link" href="{{ PublicLessons::url($language) }}">{{ __('site.home.lessons_cta') }}</a>
-            </header>
+        <section class="wrap section section-compact-top">
+            <div class="lesson-banner">
+                <div>
+                    <p class="meta">{{ __('site.home.lessons_heading') }}</p>
+                    <h2>{{ $lessonTranslation->title }}</h2>
+                </div>
+                <a class="button" href="{{ PublicLessons::url($language) }}">{{ __('site.home.lessons_cta') }}</a>
+            </div>
+        </section>
+    @endif
+
+    @if ($homePage && filled($homePage->body))
+        <section class="wrap section section-compact-top">
+            <div class="story-card prose-content">
+                {!! $homePage->body !!}
+            </div>
         </section>
     @endif
 
     @if ($featuredArticles->isNotEmpty())
-        <section class="wrap section">
-            <header class="section-intro">
+        <section class="wrap section section-compact-top">
+            <header class="section-heading">
                 <h2>{{ __('site.home.articles_heading') }}</h2>
                 <a class="text-link" href="{{ PublicArticles::indexUrl($language) }}">{{ __('site.home.articles_all') }}</a>
             </header>
@@ -124,8 +133,8 @@
     @endif
 
     @if ($featuredReviews->isNotEmpty())
-        <section class="wrap section">
-            <header class="section-intro">
+        <section class="wrap section section-compact-top">
+            <header class="section-heading">
                 <h2>{{ __('site.home.reviews_heading') }}</h2>
                 <a class="text-link" href="{{ PublicPages::reviewsUrl($language) }}">{{ __('site.home.reviews_all') }}</a>
             </header>
@@ -141,7 +150,7 @@
                             </p>
                             <blockquote>“{{ $item->quote }}”</blockquote>
                             @if ($item->review->source_label)
-                                <p class="meta">{{ $item->review->source_label }}</p>
+                                <p class="meta review-source">{{ $item->review->source_label }}</p>
                             @endif
                         </div>
                     </article>
@@ -151,8 +160,8 @@
     @endif
 
     @if ($featuredFaqs->isNotEmpty())
-        <section class="wrap section">
-            <header class="section-intro">
+        <section class="wrap section section-compact-top">
+            <header class="section-heading">
                 <h2>{{ __('site.home.faq_heading') }}</h2>
                 <a class="text-link" href="{{ PublicPages::faqUrl($language) }}">{{ __('site.home.faq_all') }}</a>
             </header>

@@ -27,7 +27,7 @@ return [
     'home' => [
         'title' => 'Tour xe máy từ Buôn Ma Thuột',
         'description' => 'Tour xe máy có hướng dẫn viên, thuê xe máy và dạy lái xe tại Buôn Ma Thuột và Tây Nguyên.',
-        'eyebrow' => 'Buôn Ma Thuột · Tây Nguyên',
+        'eyebrow' => 'Từ Đà Lạt năm 2000 · Chi nhánh Buôn Ma Thuột',
         'headline' => 'Tour xe máy từ Buôn Ma Thuột.',
         'subheadline' => 'Trải nghiệm Tây Nguyên, cung đường biển và vùng quê Việt Nam cùng đội ngũ Easy Rider bản địa.',
         'primary_cta' => 'Xem các tour',
@@ -116,7 +116,7 @@ return [
         'type_label' => 'Chuyên mục',
         'submit' => 'Tìm kiếm',
         'reset' => 'Xoá bộ lọc',
-        'prompt' => 'Nhập từ khoá (tối đa 100 ký tự) để tìm tour, thuê xe, dạy lái, bài viết, trang thông tin và FAQ đã xuất bản.',
+        'prompt' => 'Nhập tên cung đường, điểm đến, dòng xe hoặc chủ đề ở trên — hoặc chọn nhanh chuyên mục bên dưới.',
         'count' => '{1} Tìm thấy 1 kết quả|[2,*] Tìm thấy :count kết quả',
         'empty' => 'Không tìm thấy nội dung đã xuất bản nào khớp với “:query”. Hãy thử từ khoá ngắn hơn hoặc chọn chuyên mục bên dưới.',
         'types' => [

@@ -27,7 +27,7 @@ return [
     'home' => [
         'title' => 'Motorbike tours from Buon Ma Thuot',
         'description' => 'Guided motorbike tours, motorbike rentals, and riding lessons across Vietnam’s Central Highlands.',
-        'eyebrow' => 'Buon Ma Thuot · Central Highlands',
+        'eyebrow' => 'Est. 2000 in Da Lat · Buon Ma Thuot Branch',
         'headline' => 'Motorbike tours from Buon Ma Thuot.',
         'subheadline' => 'Explore the Central Highlands, coast, and countryside with experienced local Easy Rider guides.',
         'primary_cta' => 'Explore tours',
@@ -116,7 +116,7 @@ return [
         'type_label' => 'Section',
         'submit' => 'Search',
         'reset' => 'Clear search',
-        'prompt' => 'Enter a keyword (up to 100 characters) to search published tours, rentals, lessons, articles, pages, and FAQs.',
+        'prompt' => 'Type a route, destination, bike model, or topic above — or browse a section directly below.',
         'count' => '{1} 1 result found|[2,*] :count results found',
         'empty' => 'No published content matched “:query”. Try a shorter keyword or browse our main sections below.',
         'types' => [
