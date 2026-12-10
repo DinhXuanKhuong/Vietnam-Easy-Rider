@@ -24,13 +24,14 @@ class Rental extends Model
     ];
 
     protected $fillable = [
-        'price_vnd',
+        'price_vnd', 'price_usd',
     ];
 
     protected function casts(): array
     {
         return [
             'price_vnd' => 'integer',
+            'price_usd' => 'integer',
             'status' => PublishStatus::class,
             'published_at' => 'immutable_datetime',
         ];
@@ -41,6 +42,7 @@ class Rental extends Model
         static::saving(function (Rental $rental): void {
             Validator::make($rental->getAttributes(), [
                 'price_vnd' => ['nullable', 'integer', 'between:0,99999999999999'],
+                'price_usd' => ['nullable', 'integer', 'between:0,999999999'],
             ])->validate();
         });
     }

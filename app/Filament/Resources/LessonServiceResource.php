@@ -37,6 +37,7 @@ class LessonServiceResource extends Resource
                 TextColumn::make('translations.title')->label('Service')->placeholder('Untitled draft'),
                 TextColumn::make('status')->badge(),
                 TextColumn::make('price_vnd')->label('Price (VND)')->numeric(),
+                TextColumn::make('price_usd')->label('Price (USD)')->prefix('$')->numeric(),
                 TextColumn::make('price_unit')->label('Unit')->badge(),
                 TextColumn::make('updated_at')->dateTime(),
             ])
