@@ -51,11 +51,16 @@ await writeFile(join(assets, 'style.css'), css + `
 }
 
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
   background-color: var(--ivory);
   background-image: radial-gradient(rgb(122 98 66 / .07) 1px, transparent 0);
   background-size: 22px 22px;
   color: var(--ink);
 }
+main { flex: 1 0 auto }
+.section { padding-block: clamp(1.75rem, 3.8vw, 2.75rem) }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto !important }
@@ -567,60 +572,75 @@ select:focus, input:focus, textarea:focus {
 }
 .channel-chip:hover { border-color: var(--terracotta); background: var(--paper); color: var(--terracotta); text-decoration: none }
 
-/* Responsive 4-column editorial footer */
+/* Compact responsive 4-column editorial footer */
 .site-footer { background: var(--forest); color: var(--white) }
 .footer-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, .9fr) minmax(0, 1fr) minmax(0, 1.35fr);
-  gap: 2.25rem clamp(1.5rem, 3vw, 2.75rem);
-  padding-block: clamp(2.5rem, 5vw, 3.75rem);
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, .75fr) minmax(0, .85fr) minmax(0, 1.25fr);
+  gap: 1.25rem clamp(1rem, 2.2vw, 2rem);
+  padding-block: 1.75rem 1.5rem;
   align-items: start;
 }
-.footer-brand { display: grid; gap: .9rem; align-content: start }
-.footer-brand .brand-logo { width: 8.5rem }
-.footer-about { margin: 0; font-size: .9rem; line-height: 1.65; color: rgb(255 255 255 / .8); max-width: 34ch }
+.footer-brand { display: grid; gap: .5rem; align-content: start }
+.footer-brand .brand-logo { width: 6.25rem }
+.footer-about { margin: 0; font-size: .84rem; line-height: 1.5; color: rgb(255 255 255 / .78); max-width: 32ch }
+.footer-origin { margin: 0; font-size: .8rem; line-height: 1.4; color: rgb(255 255 255 / .74) }
 .footer-location {
   margin: 0;
   display: inline-flex;
   align-items: center;
-  gap: .45rem;
-  font-size: .85rem;
+  gap: .375rem;
+  font-size: .8rem;
+  line-height: 1.4;
   color: #e8d5b7;
 }
 .footer-heading {
   font-family: var(--body);
-  font-size: .9rem;
+  font-size: .8125rem;
   font-weight: 600;
   letter-spacing: 0;
   color: #e8d5b7;
-  margin: 0 0 .85rem;
+  margin: 0 0 .5rem;
+  line-height: 1.3;
 }
-.footer-nav-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .15rem }
+.footer-nav-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0 }
 .footer-nav-list a {
   display: inline-flex;
   align-items: center;
-  min-height: 38px;
-  font-size: .9rem;
-  color: rgb(255 255 255 / .86);
+  min-height: 28px;
+  padding-block: 2px;
+  font-size: .85rem;
+  line-height: 1.35;
+  color: rgb(255 255 255 / .84);
   text-decoration: none;
   transition: color 160ms ease;
 }
 .footer-nav-list a:hover { color: var(--white); text-decoration: underline }
+.site-footer .contact-channels { gap: 0 }
+.site-footer .contact-channels li {
+  min-height: 28px;
+  padding-block: 2px;
+  grid-template-columns: 5.75rem minmax(0, 1fr);
+  gap: .5rem;
+}
+.site-footer .channel-label { font-size: .8rem; gap: .375rem }
 .site-footer .contact-channels a {
   color: rgb(255 255 255 / .9);
   text-decoration: none;
-  font-size: .88rem;
+  font-size: .84rem;
+  line-height: 1.35;
 }
 .site-footer .contact-channels a:hover { color: var(--white); text-decoration: underline }
-.footer-bottom { border-top: 1px solid rgb(255 255 255 / .14) }
+.site-footer .ui-icon { width: 15px; height: 15px; flex: none }
+.footer-bottom { border-top: 1px solid rgb(255 255 255 / .12) }
 .footer-bottom-inner {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: .75rem 1.5rem;
-  padding-block: 1.15rem;
-  font-size: .84rem;
+  gap: .5rem 1.25rem;
+  padding-block: .75rem;
+  font-size: .8rem;
   color: rgb(255 255 255 / .72);
 }
 .footer-copy { margin: 0 }
@@ -712,6 +732,10 @@ select:focus, input:focus, textarea:focus {
   .hero-live, .contact-layout, .about-split { grid-template-columns: minmax(0, 1fr) }
   .masthead-actions { margin-inline-start: auto }
   .language { margin-inline-start: 0 }
+}
+@media (max-width: 48rem) {
+  .footer-nav-list a,
+  .site-footer .contact-channels li { min-height: 40px }
 }
 @media (max-width: 38rem) {
   .footer-grid, .form-row, .inclusions-grid, .cards-two { grid-template-columns: minmax(0, 1fr) }
