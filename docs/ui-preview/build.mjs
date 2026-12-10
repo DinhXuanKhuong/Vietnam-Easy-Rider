@@ -8,8 +8,8 @@ const root = fileURLToPath(new URL('.', import.meta.url));
 const dist = join(root, 'dist');
 const media = name => '/media/' + name + '.webp';
 const images = {
-  home: media('ride-overlook'),
-  mobileHome: media('ride-overlook-mobile'),
+  home: media('vintage-easy-rider-hero'),
+  mobileHome: media('vintage-easy-rider-hero'),
   hire: [media('honda-crf300l'), media('honda-air-blade')],
   article: media('highland-waterfall'),
   about: media('riders-at-overlook'),
@@ -45,7 +45,7 @@ async function generate(lang) {
   const photo = (url, alt = '', eager = false) => `<img src="${esc(url)}" alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" referrerpolicy="no-referrer">`;
   const heading = (title, subtitle) => `<header class="section-intro"><h1>${esc(title)}</h1><p>${esc(subtitle)}</p></header>`;
   const brand = `<a class="wordmark" href="${local('home')}"><img class="brand-logo" src="/media/vietnam-easy-rider-logo.png" alt="Vietnam Easy Rider" width="211" height="87"></a>`;
-  const navKeys = ['tours','hire','lessons','journal','about','contact'];
+  const navKeys = ['about','tours','hire','lessons','journal','contact'];
   const photoCard = (key, title, summary, url, action, label = '') => `<article class="card${bikes.some(bike => bike.id === key) ? ' rental-card' : ''}" data-card="${key}">${url ? `<div class="photo">${photo(url)}</div>` : ''}<div class="card-body"><h2>${link(key, title)}</h2>${label ? `<p class="meta">${esc(label)}</p>` : ''}<p>${esc(summary)}</p>${link(key, action, 'text-link')}</div></article>`;
   const days = tour => `${tour.legs.length} ${tour.legs.length === 1 ? t.singleDay : t.days}`;
   const duration = tour => tour.nights
@@ -82,7 +82,7 @@ async function generate(lang) {
     `],
     tours: [t.tourTitle, t.tourIntro, `<section class="wrap section">${heading(t.tourTitle,t.tourIntro)}<div class="filters" data-filters hidden><label for="region">${esc(t.filter)}</label><select id="region"><option value="">${esc(t.any)}</option>${tours.map(tour => `<option value="${tour.id}">${esc(tour.destination[index])}</option>`).join('')}</select><label for="duration">${esc(t.duration)}</label><select id="duration"><option value="">${esc(t.anyDuration)}</option>${[1, 2, 3, 4].map(count => `<option value="${count}">${count} ${esc(count === 1 ? t.singleDay : t.days)}</option>`).join('')}</select><output id="tour-count" data-label="${esc(t.matches)}" aria-live="polite"></output></div><div class="cards" id="tour-results">${tourCards}</div><p id="tour-empty" hidden>${esc(t.empty)}</p></section>`],
     hire: [t.hireTitle, t.hireIntro, `<section class="wrap section">${heading(t.hireTitle,t.hireIntro)}<div class="cards">${bikes.map((bike,i)=>photoCard(bike.id,bike.name,bike.summary[index],images.hire[i],t.hireLink)).join('')}</div><section class="note"><h2>${esc(t.rentalNotes)}</h2><p>${esc(t.rentalText)}</p></section></section>`],
-    lessons: [t.lessonTitle,t.lessonIntro,`<section class="wrap section split"><div>${heading(t.lessonTitle,t.lessonIntro)}<ul class="rule-list">${t.lessonList.map(item=>`<li>${esc(item)}</li>`).join('')}</ul>${contactLink('lessons', t.contact)}</div><div class="photo feature-photo">${photo(images.lessons,'',true)}</div></section>`],
+    lessons: [t.lessonTitle, t.lessonIntro,`<section class="wrap section split"><div>${heading(t.lessonTitle,t.lessonIntro)}<ul class="rule-list">${t.lessonList.map(item=>`<li>${esc(item)}</li>`).join('')}</ul>${contactLink('lessons', t.contact)}</div><div class="photo feature-photo">${photo(images.lessons,'',true)}</div></section>`],
     journal: [t.journalTitle,t.journalIntro,`<section class="wrap section">${heading(t.journalTitle,t.journalIntro)}<div class="cards journal-cards">${photoCard('article',t.article,t.articleIntro,images.article,t.read)}</div></section>`],
     article: [t.article,t.articleIntro,`<article class="wrap section article"><p>${link('journal', '← ' + t.journal,'text-link')}</p>${heading(t.article,t.articleIntro)}<div class="photo wide-photo">${photo(images.article,'',true)}</div>${t.sections.map(([title,body])=>`<section><h2>${esc(title)}</h2><p>${esc(body)}</p></section>`).join('')}<p>${link('tours',t.explore,'text-link')}</p></article>`],
     about: [t.aboutTitle,t.aboutIntro,`<section class="wrap section split"><div>${heading(t.aboutTitle,t.aboutIntro)}<p>${esc(t.aboutMore)}</p>${link('tours',t.explore,'button')}</div><div class="photo feature-photo">${photo(images.about,'',true)}</div></section>`],

@@ -47,10 +47,13 @@
                     ])
                 @else
                     <picture>
-                        <source media="(max-width: 38rem)" srcset="/site-preview/media/ride-overlook-mobile.webp">
-                        <img src="/site-preview/media/ride-overlook.webp" alt="{{ $heroImageAlt }}" width="900" height="600" loading="eager" fetchpriority="high" decoding="async">
+                        <img src="/site-preview/media/vintage-easy-rider-hero.webp" alt="{{ $heroImageAlt }}" width="604" height="403" loading="eager" fetchpriority="high" decoding="async">
                     </picture>
                 @endif
+                <figcaption class="vintage-caption">
+                    <span>{{ $locale === 'en' ? 'Original Vietnam Easy Rider · Est. 2000 in Da Lat' : 'Vietnam Original Easy Rider · Từ Đà Lạt năm 2000' }}</span>
+                    <span>{{ $locale === 'en' ? 'Buon Ma Thuot Branch' : 'Chi nhánh Buôn Ma Thuột' }}</span>
+                </figcaption>
             </figure>
         </div>
     </section>

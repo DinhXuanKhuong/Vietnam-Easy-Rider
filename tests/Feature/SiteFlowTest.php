@@ -16,9 +16,18 @@ class SiteFlowTest extends TestCase
     public function test_english_is_default_and_both_languages_render(): void
     {
         $this->get('/')->assertRedirect('/en/');
-        $this->get('/en/')->assertOk()->assertSee('Motorbike tours from Buon Ma Thuot.')
-            ->assertSee('/site-preview/media/ride-overlook.webp')
+        $enHome = $this->get('/en/')->assertOk()->assertSee('Motorbike tours from Buon Ma Thuot.')
+            ->assertSee('/site-preview/media/vintage-easy-rider-hero.webp')
             ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+        $enHtml = $enHome->getContent();
+        $this->assertLessThan(
+            strpos($enHtml, 'href="/en/tours/"'),
+            strpos($enHtml, 'href="/en/about/"'),
+            'About navigation link must appear before Tours.',
+        );
+        $this->get('/en/search/')->assertOk()
+            ->assertSee('search-browse-card')
+            ->assertSee('browse-chip');
         $this->get('/vi/')->assertOk()->assertSee('Tour xe máy từ Buôn Ma Thuột.');
         $this->get('/en/tours/buon-ma-thuot-to-hoi-an/')->assertOk()->assertSee('/vi/tour/buon-ma-thuot-di-hoi-an/');
         $this->get('/vi/tour/missing')->assertNotFound();

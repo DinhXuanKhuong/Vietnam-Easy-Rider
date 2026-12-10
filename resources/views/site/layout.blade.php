@@ -33,11 +33,11 @@
     }
 
     $navItems = [
+        ['key' => 'about', 'href' => PublicPages::pageUrl($language, PageKey::About), 'label' => __('site.nav.about')],
         ['key' => 'tours', 'href' => PublicTours::indexUrl($language), 'label' => __('site.nav.tours')],
         ['key' => 'rentals', 'href' => PublicRentals::indexUrl($language), 'label' => __('site.nav.rentals')],
         ['key' => 'lessons', 'href' => PublicLessons::url($language), 'label' => __('site.nav.lessons')],
         ['key' => 'blog', 'href' => PublicArticles::indexUrl($language), 'label' => __('site.nav.blog')],
-        ['key' => 'about', 'href' => PublicPages::pageUrl($language, PageKey::About), 'label' => __('site.nav.about')],
         ['key' => 'contact', 'href' => PublicPages::pageUrl($language, PageKey::Contact), 'label' => __('site.nav.contact')],
         ['key' => 'search', 'href' => PublicPages::searchUrl($language), 'label' => __('site.nav.search')],
     ];
@@ -110,6 +110,10 @@
                 <img class="brand-logo" src="{{ $logoUrl }}" alt="{{ $logoAlt }}" width="{{ $logoWidth }}" height="{{ $logoHeight }}" loading="lazy" decoding="async">
             </a>
             <p class="footer-about">{{ $footerSummary }}</p>
+            <p class="footer-origin">
+                {{ $language === Locale::English ? 'Original Da Lat home:' : 'Trang gốc tại Đà Lạt:' }}
+                <a href="https://vietnameasyrider.net/" rel="noopener noreferrer">vietnameasyrider.net</a>
+            </p>
             @if ($address)
                 <p class="footer-location">
                     <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
@@ -121,11 +125,11 @@
         <nav class="footer-col" aria-label="{{ __('site.footer.explore') }}">
             <h2 class="footer-heading">{{ __('site.footer.explore') }}</h2>
             <ul class="footer-nav-list">
+                <li><a href="{{ PublicPages::pageUrl($language, PageKey::About) }}">{{ __('site.nav.about') }}</a></li>
                 <li><a href="{{ PublicTours::indexUrl($language) }}">{{ __('site.nav.tours') }}</a></li>
                 <li><a href="{{ PublicRentals::indexUrl($language) }}">{{ __('site.nav.rentals') }}</a></li>
                 <li><a href="{{ PublicLessons::url($language) }}">{{ __('site.nav.lessons') }}</a></li>
                 <li><a href="{{ PublicArticles::indexUrl($language) }}">{{ __('site.nav.blog') }}</a></li>
-                <li><a href="{{ PublicPages::pageUrl($language, PageKey::About) }}">{{ __('site.nav.about') }}</a></li>
             </ul>
         </nav>
 
