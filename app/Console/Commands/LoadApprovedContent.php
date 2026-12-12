@@ -49,7 +49,8 @@ class LoadApprovedContent extends Command
                 ['Published pages', implode(', ', $summary['published_pages'])],
                 ['Draft legal pages', implode(', ', $summary['draft_pages']) ?: 'none (all published)'],
                 ['Visible FAQs', (string) $summary['visible_faqs']],
-                ['Draft guide article', '#'.$summary['draft_article_id']],
+                [$summary['article_published'] ? 'Published guide article' : 'Unpublished guide article', '#'.$summary['article_id']],
+                ['Sourced guest review', '#'.$summary['review_id']],
             ],
         );
 
