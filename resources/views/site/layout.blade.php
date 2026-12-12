@@ -89,7 +89,7 @@
             <details class="mobile">
                 <summary>
                     <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
-                    <span>{{ __('site.menu') }}</span>
+                    <span class="menu-label">{{ __('site.menu') }}</span>
                 </summary>
                 <nav aria-label="{{ __('site.menu') }}">
                     @foreach ($navItems as $item)

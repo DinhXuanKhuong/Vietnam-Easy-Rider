@@ -43,7 +43,7 @@
                         'preview' => false,
                         'eager' => true,
                         'publicRoute' => 'media.site.show',
-                        'sizes' => '(max-width: 57rem) 100vw, 48vw',
+                        'sizes' => '(width < 48rem) 100vw, 48vw',
                     ])
                 @else
                     <picture>

@@ -4,6 +4,12 @@
 @php
     $english = $language === \App\Enums\Locale::English;
     $formattedPrice = app(\App\Support\PriceFormatter::class)->formatTour($tour, $language);
+    $bookingUrl = route('site.page', [
+        'locale' => $language->value,
+        'page' => $language->contactPage(),
+        'service' => 'tours',
+        'tour-id' => $tour->id,
+    ], absolute: false);
 @endphp
 <article class="wrap section">
     <header class="detail-header">
@@ -46,6 +52,9 @@
                 </div>
             @endif
         </div>
+        @if (! $preview && $translation)
+            <a class="button booking-shortcut" href="{{ $bookingUrl }}">{{ __('tours.request') }}</a>
+        @endif
     </header>
 
     @if ($tour->cover)
@@ -153,7 +162,7 @@
                             · ~{{ $tour->distance_km }} km
                         @endif
                     </p>
-                    <a class="button booking-cta" href="{{ route('site.page', ['locale' => $language->value, 'page' => $english ? 'contact' : 'lien-he', 'service' => 'tours', 'tour-id' => $tour->id], absolute: false) }}">{{ __('tours.request') }}</a>
+                    <a class="button booking-cta" href="{{ $bookingUrl }}">{{ __('tours.request') }}</a>
                     @include('site.direct-contact-cta', [
                         'language' => $language,
                         'serviceTitle' => $translation->title,

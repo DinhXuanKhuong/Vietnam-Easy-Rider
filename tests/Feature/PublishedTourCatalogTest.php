@@ -85,7 +85,8 @@ class PublishedTourCatalogTest extends TestCase
             ->assertSee($en)->assertSee('Ngày qua rừng')->assertSee('/ người / ngày')
             ->assertSee('Điểm dừng trong rừng')->assertSee('query=12.123456%2C108.123456')
             ->assertSee('Tour rừng khác')->assertDontSee('Tour ẩn')->assertDontSee('Tour ở xa')
-            ->assertSee('tour-id='.$tour->id)->assertDontSee('<iframe', false);
+            ->assertSee('class="button booking-shortcut" href="/vi/lien-he?service=tours&amp;tour-id='.$tour->id.'"', false)
+            ->assertDontSee('<iframe', false);
         $this->assertStringNotContainsString('href="'.$vi.'"', $detail->getContent());
         $this->get('/vi/lien-he/?service=tours&tour-id='.$tour->id)->assertOk()
             ->assertSee('Vòng quanh rừng')->assertSee('name="tour_id" value="'.$tour->id.'"', false)

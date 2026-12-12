@@ -96,6 +96,7 @@ class TourPublicationTest extends TestCase
             ->assertHeader('X-Robots-Tag', 'noindex, nofollow')
             ->assertSee('Bản xem trước riêng tư')
             ->assertSee('Vòng quanh rừng')
+            ->assertDontSee('booking-shortcut')
             ->assertDontSee('Forest loop');
         $header = $this->get($url)->headers->get('Cache-Control');
         $this->assertStringContainsString('no-store', $header);
