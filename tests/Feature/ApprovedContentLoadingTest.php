@@ -108,7 +108,7 @@ class ApprovedContentLoadingTest extends TestCase
         $this->assertSame($faqCountAfterFirstRun, Faq::query()->count());
         $this->assertSame($articleCountAfterFirstRun, Article::query()->count());
 
-        $this->assertSame(2, Tour::query()->published()->count());
+        $this->assertSame(3, Tour::query()->published()->count());
         $this->assertSame(1, Tour::query()->where('status', PublishStatus::Draft->value)->count());
         $this->assertSame(2, Rental::query()->published()->count());
         $this->assertSame(0, Rental::query()->where('status', PublishStatus::Draft->value)->count());
@@ -139,15 +139,33 @@ class ApprovedContentLoadingTest extends TestCase
             ->assertDontSee('Dữ liệu mẫu local');
 
         $this->get('/en/tours/buon-ma-thuot-to-da-lat-2-days')->assertOk()
-            ->assertSee('Buon Ma Thuot to Da Lat via Lak Lake')
+            ->assertSee('<h1>Buon Ma Thuot to Da Lat</h1>', false)
+            ->assertSee('<strong class="tabular">2 days / 1 night</strong>', false)
             ->assertSee('$75 USD / person / day')
+            ->assertSee('Fuel for the tour')
             ->assertSee('Dray Nur Waterfall')
             ->assertSee('Lak Lake');
 
         $this->get('/vi/tour/buon-ma-thuot-di-da-lat-2-ngay')->assertOk()
-            ->assertSee('Tour Xe Máy Buôn Ma Thuột – Đà Lạt Qua Hồ Lắk')
+            ->assertSee('<h1>Buôn Ma Thuột đi Đà Lạt</h1>', false)
             ->assertSee('2.000.000 ₫ / người / ngày')
             ->assertSee('Thác Dray Nur');
+
+        $countryside = Tour::query()->whereRelation('translations', 'slug', 'buon-ma-thuot-countryside-tour')->sole();
+        $this->assertSame(1, $countryside->duration_days);
+        $this->assertSame(0, $countryside->duration_nights);
+        $this->get('/en/tours/buon-ma-thuot-countryside-tour')->assertOk()
+            ->assertSee('<h1>Buon Ma Thuot Countryside Tour</h1>', false)
+            ->assertSee('<strong class="tabular">1 day</strong>', false)
+            ->assertSee('$75 USD / person / day')->assertSee('Dray Nur')->assertSee('Lak Lake')
+            ->assertSee('/vi/tour/tour-ngoai-o-buon-ma-thuot/')
+            ->assertSee('class="button booking-shortcut" href="/en/contact?service=tours&amp;tour-id='.$countryside->id.'"', false);
+        $this->get('/vi/tour/tour-ngoai-o-buon-ma-thuot')->assertOk()
+            ->assertSee('<h1>Tour Ngoại Ô Buôn Ma Thuột</h1>', false)
+            ->assertSee('2.000.000 ₫ / người / ngày')->assertSee('Xăng xe trong suốt hành trình');
+        $this->get('/en/tours/?duration=1')->assertOk()
+            ->assertSee('Buon Ma Thuot Countryside Tour')->assertDontSee('<h2>Buon Ma Thuot to Da Lat</h2>', false);
+        $this->get('/vi/tour/danh-muc/tour-trong-ngay/')->assertOk()->assertSee('Tour Ngoại Ô Buôn Ma Thuột');
 
         // Published rentals & riding lessons show USD on EN and VND on VI
         $this->get('/en/motorbike-rental/')->assertOk()
@@ -194,6 +212,27 @@ class ApprovedContentLoadingTest extends TestCase
         $this->assertSame(PublishStatus::Draft, $privacy->status);
         $this->assertStringContainsString('Reply to the email we sent', $terms->translation(Locale::English)->body);
         $this->assertStringContainsString('365 ngày', $privacy->translation(Locale::Vietnamese)->body);
+    }
+
+    public function test_buon_ma_thuot_routes_only_load_preserves_existing_tour_and_unrelated_content(): void
+    {
+        $owner = User::factory()->create(['admin_role' => AdminRole::Owner]);
+        $this->seed(LocalFixtureSeeder::class);
+        $originalContact = SiteSetting::query()->where('key', 'contact')->value('value');
+
+        $arguments = ['--owner' => $owner->email, '--bmt-routes-only' => true];
+        $this->artisan('content:load-approved', $arguments)->assertExitCode(0);
+        $daLat = Tour::query()->whereRelation('translations', 'slug', 'buon-ma-thuot-to-da-lat-2-days')->sole();
+        $daLat->translations()->where('locale', Locale::English->value)->update(['title' => 'Old display title']);
+
+        $this->artisan('content:load-approved', $arguments)->assertExitCode(0);
+
+        $this->assertSame('Buon Ma Thuot to Da Lat', $daLat->fresh()->translation(Locale::English)->title);
+        $this->assertSame(2, Tour::query()->published()->count());
+        $this->assertDatabaseCount('tours', 2);
+        $this->assertDatabaseCount('rentals', 0);
+        $this->assertDatabaseCount('articles', 0);
+        $this->assertSame($originalContact, SiteSetting::query()->where('key', 'contact')->value('value'));
     }
 
     public function test_launch_audit_fails_on_fixtures_passes_default_after_approved_load_and_passes_strict_after_owner_signoff(): void

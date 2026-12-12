@@ -24,6 +24,7 @@ return [
     'count' => ':count tour',
     'empty' => 'Chưa có tour phù hợp với bộ lọc này.',
     'days' => ':count ngày',
+    'nights' => ':count đêm',
     'price_person' => ':amount ₫ / người / ngày',
     'price_group' => ':amount ₫ / nhóm / ngày',
     'stops' => 'Điểm dừng',

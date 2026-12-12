@@ -24,6 +24,7 @@ return [
     'count' => ':count tour|:count tours',
     'empty' => 'No tours match these filters.',
     'days' => ':count day|:count days',
+    'nights' => ':count night|:count nights',
     'price_person' => '$:amount USD / person / day',
     'price_group' => '$:amount USD / group / day',
     'stops' => 'Route stops',

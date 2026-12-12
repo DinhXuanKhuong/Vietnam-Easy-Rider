@@ -11,7 +11,8 @@ class LoadApprovedContent extends Command
 {
     protected $signature = 'content:load-approved
         {--owner= : Email of the Owner admin account used to record publication audit logs}
-        {--media-dir= : Optional override path to Owner-approved media assets}';
+        {--media-dir= : Optional override path to Owner-approved media assets}
+        {--bmt-routes-only : Load only the countryside and Da Lat tour routes}';
 
     protected $description = 'Idempotently load Owner-approved bilingual content and structured drafts for launch review';
 
@@ -35,7 +36,8 @@ class LoadApprovedContent extends Command
         }
 
         $mediaDir = $this->option('media-dir');
-        $summary = $loader->load($owner, is_string($mediaDir) && $mediaDir !== '' ? $mediaDir : null);
+        $routesOnly = (bool) $this->option('bmt-routes-only');
+        $summary = $loader->load($owner, is_string($mediaDir) && $mediaDir !== '' ? $mediaDir : null, $routesOnly);
 
         $this->info('Owner-approved content and structured drafts synced successfully.');
         $this->table(
@@ -44,13 +46,15 @@ class LoadApprovedContent extends Command
                 ['Media synced', (string) $summary['media_synced']],
                 ['Published tours', (string) count($summary['published_tours']).' (IDs: '.implode(', ', $summary['published_tours']).')'],
                 ['Draft tours (awaiting Owner price)', (string) count($summary['draft_tours'])],
-                ['Published rentals', (string) count($summary['published_rentals']).' (IDs: '.implode(', ', $summary['published_rentals']).')'],
-                ['Published lesson service', '#'.$summary['published_lesson_id']],
-                ['Published pages', implode(', ', $summary['published_pages'])],
-                ['Draft legal pages', implode(', ', $summary['draft_pages']) ?: 'none (all published)'],
-                ['Visible FAQs', (string) $summary['visible_faqs']],
-                [$summary['article_published'] ? 'Published guide article' : 'Unpublished guide article', '#'.$summary['article_id']],
-                ['Sourced guest review', '#'.$summary['review_id']],
+                ...($routesOnly ? [] : [
+                    ['Published rentals', (string) count($summary['published_rentals']).' (IDs: '.implode(', ', $summary['published_rentals']).')'],
+                    ['Published lesson service', '#'.$summary['published_lesson_id']],
+                    ['Published pages', implode(', ', $summary['published_pages'])],
+                    ['Draft legal pages', implode(', ', $summary['draft_pages']) ?: 'none (all published)'],
+                    ['Visible FAQs', (string) $summary['visible_faqs']],
+                    [$summary['article_published'] ? 'Published guide article' : 'Unpublished guide article', '#'.$summary['article_id']],
+                    ['Sourced guest review', '#'.$summary['review_id']],
+                ]),
             ],
         );
 
