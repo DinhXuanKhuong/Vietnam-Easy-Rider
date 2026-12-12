@@ -211,6 +211,8 @@ class ApprovedContentLoadingTest extends TestCase
         // 2. After purge + load-approved, default audit passes (0 blocking, 0 SEO warnings),
         //    while --strict fails because Owner sign-off targets (§9.3) remain pending
         $this->artisan('content:purge-fixtures')->assertExitCode(0);
+        Page::query()->whereIn('page_key', [PageKey::Terms->value, PageKey::Privacy->value])
+            ->update(['status' => PublishStatus::Draft->value, 'published_at' => null]);
         $this->artisan('content:load-approved', ['--owner' => $owner->email])->assertExitCode(0);
 
         $report = app(LaunchContentAudit::class)->run();
