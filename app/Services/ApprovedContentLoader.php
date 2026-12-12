@@ -982,11 +982,11 @@ class ApprovedContentLoader
                 }
                 if ($page->status === PublishStatus::Published) {
                     $published[] = $pageKey;
+
                     // Draft policy copy must not replace text already approved and published.
                     continue;
-                } else {
-                    $draft[] = $pageKey;
                 }
+                $draft[] = $pageKey;
             }
 
             foreach (Locale::cases() as $locale) {
