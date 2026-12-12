@@ -36,6 +36,7 @@ tar -C "${ROOT_DIR}" \
     --exclude='./.github' \
     --exclude='./.env' \
     --exclude='./.env.*' \
+    --exclude='./PROJECT_CONTEXT.local.md' \
     --exclude='./node_modules' \
     --exclude='./tests' \
     --exclude='./dist' \
