@@ -140,6 +140,7 @@ class ApprovedContentLoadingTest extends TestCase
 
         $this->get('/en/tours/buon-ma-thuot-to-da-lat-2-days')->assertOk()
             ->assertSee('<h1>Buon Ma Thuot to Da Lat</h1>', false)
+            ->assertSee('<strong class="tabular">2 days / 1 night</strong>', false)
             ->assertSee('$75 USD / person / day')
             ->assertSee('Fuel for the tour')
             ->assertSee('Dray Nur Waterfall')
@@ -155,6 +156,7 @@ class ApprovedContentLoadingTest extends TestCase
         $this->assertSame(0, $countryside->duration_nights);
         $this->get('/en/tours/buon-ma-thuot-countryside-tour')->assertOk()
             ->assertSee('<h1>Buon Ma Thuot Countryside Tour</h1>', false)
+            ->assertSee('<strong class="tabular">1 day</strong>', false)
             ->assertSee('$75 USD / person / day')->assertSee('Dray Nur')->assertSee('Lak Lake')
             ->assertSee('/vi/tour/tour-ngoai-o-buon-ma-thuot/')
             ->assertSee('class="button booking-shortcut" href="/en/contact?service=tours&amp;tour-id='.$countryside->id.'"', false);
