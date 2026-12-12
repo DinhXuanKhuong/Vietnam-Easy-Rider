@@ -86,6 +86,8 @@ class ApprovedContentLoadingTest extends TestCase
         // Seed fixture first to verify purge + load workflow
         $this->seed(LocalFixtureSeeder::class);
         $this->artisan('content:purge-fixtures')->assertExitCode(0);
+        Page::query()->whereIn('page_key', [PageKey::Terms->value, PageKey::Privacy->value])
+            ->update(['status' => PublishStatus::Draft->value, 'published_at' => null]);
 
         $this->artisan('content:load-approved', ['--owner' => $owner->email])
             ->assertExitCode(0);
