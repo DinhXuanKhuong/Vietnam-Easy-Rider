@@ -86,6 +86,8 @@ class ApprovedContentLoadingTest extends TestCase
         // Seed fixture first to verify purge + load workflow
         $this->seed(LocalFixtureSeeder::class);
         $this->artisan('content:purge-fixtures')->assertExitCode(0);
+        Page::query()->whereIn('page_key', [PageKey::Terms->value, PageKey::Privacy->value])
+            ->update(['status' => PublishStatus::Draft->value, 'published_at' => null]);
 
         $this->artisan('content:load-approved', ['--owner' => $owner->email])
             ->assertExitCode(0);
@@ -106,13 +108,19 @@ class ApprovedContentLoadingTest extends TestCase
         $this->assertSame($faqCountAfterFirstRun, Faq::query()->count());
         $this->assertSame($articleCountAfterFirstRun, Article::query()->count());
 
-        $this->assertSame(1, Tour::query()->published()->count());
-        $this->assertSame(2, Tour::query()->where('status', PublishStatus::Draft->value)->count());
+        $this->assertSame(3, Tour::query()->published()->count());
+        $this->assertSame(1, Tour::query()->where('status', PublishStatus::Draft->value)->count());
         $this->assertSame(2, Rental::query()->published()->count());
         $this->assertSame(0, Rental::query()->where('status', PublishStatus::Draft->value)->count());
         $this->assertSame(1, LessonService::query()->published()->count());
         $this->assertSame(0, LessonService::query()->where('status', PublishStatus::Draft->value)->count());
-        $this->assertSame(0, Article::query()->published()->count());
+        $this->assertSame(1, Article::query()->published()->count());
+        $this->assertDatabaseCount('reviews', 1);
+        $this->assertDatabaseHas('reviews', [
+            'display_name' => 'Tim Kusche',
+            'source_url' => 'https://maps.app.goo.gl/vRnAvnJg5rNQ6oYc7',
+            'is_visible' => true,
+        ]);
 
         // Public EN & VI routes for Owner-approved content return 200 with zero fixture markers
         $enHome = $this->get('/en')->assertOk();
@@ -131,15 +139,33 @@ class ApprovedContentLoadingTest extends TestCase
             ->assertDontSee('Dữ liệu mẫu local');
 
         $this->get('/en/tours/buon-ma-thuot-to-da-lat-2-days')->assertOk()
-            ->assertSee('Buon Ma Thuot to Da Lat via Lak Lake')
+            ->assertSee('<h1>Buon Ma Thuot to Da Lat</h1>', false)
+            ->assertSee('<strong class="tabular">2 days / 1 night</strong>', false)
             ->assertSee('$75 USD / person / day')
+            ->assertSee('Fuel for the tour')
             ->assertSee('Dray Nur Waterfall')
             ->assertSee('Lak Lake');
 
         $this->get('/vi/tour/buon-ma-thuot-di-da-lat-2-ngay')->assertOk()
-            ->assertSee('Tour Xe Máy Buôn Ma Thuột – Đà Lạt Qua Hồ Lắk')
+            ->assertSee('<h1>Buôn Ma Thuột đi Đà Lạt</h1>', false)
             ->assertSee('2.000.000 ₫ / người / ngày')
             ->assertSee('Thác Dray Nur');
+
+        $countryside = Tour::query()->whereRelation('translations', 'slug', 'buon-ma-thuot-countryside-tour')->sole();
+        $this->assertSame(1, $countryside->duration_days);
+        $this->assertSame(0, $countryside->duration_nights);
+        $this->get('/en/tours/buon-ma-thuot-countryside-tour')->assertOk()
+            ->assertSee('<h1>Buon Ma Thuot Countryside Tour</h1>', false)
+            ->assertSee('<strong class="tabular">1 day</strong>', false)
+            ->assertSee('$75 USD / person / day')->assertSee('Dray Nur')->assertSee('Lak Lake')
+            ->assertSee('/vi/tour/tour-ngoai-o-buon-ma-thuot/')
+            ->assertSee('class="button booking-shortcut" href="/en/contact?service=tours&amp;tour-id='.$countryside->id.'"', false);
+        $this->get('/vi/tour/tour-ngoai-o-buon-ma-thuot')->assertOk()
+            ->assertSee('<h1>Tour Ngoại Ô Buôn Ma Thuột</h1>', false)
+            ->assertSee('2.000.000 ₫ / người / ngày')->assertSee('Xăng xe trong suốt hành trình');
+        $this->get('/en/tours/?duration=1')->assertOk()
+            ->assertSee('Buon Ma Thuot Countryside Tour')->assertDontSee('<h2>Buon Ma Thuot to Da Lat</h2>', false);
+        $this->get('/vi/tour/danh-muc/tour-trong-ngay/')->assertOk()->assertSee('Tour Ngoại Ô Buôn Ma Thuột');
 
         // Published rentals & riding lessons show USD on EN and VND on VI
         $this->get('/en/motorbike-rental/')->assertOk()
@@ -155,8 +181,8 @@ class ApprovedContentLoadingTest extends TestCase
             ->assertSee('Dạy Lái Xe Máy Tại Buôn Ma Thuột')
             ->assertSee('1.300.000 ₫ / ngày');
 
-        // Fallback static pages (e.g. Blog while article is draft) render the same unified 4-column footer
         $this->get('/en/blog/')->assertOk()
+            ->assertSee('How to prepare for an Easy Rider tour from Buon Ma Thuot')
             ->assertSee('<footer class="site-footer">', false)
             ->assertSee('footer-grid')
             ->assertSee('footer-bottom');
@@ -169,7 +195,44 @@ class ApprovedContentLoadingTest extends TestCase
 
         // Draft tours do NOT leak to public visitors
         $this->get('/en/tours/buon-ma-thuot-to-nha-trang-2-days')->assertNotFound();
-        $this->get('/en/tours/buon-ma-thuot-to-hoi-an-4-days')->assertNotFound();
+        $this->get('/en/tours/buon-ma-thuot-to-hoi-an-4-days')->assertOk()
+            ->assertSee('$80 USD / person / day')->assertSee('Overnight accommodation')->assertSee('Fuel');
+        $this->get('/vi/tour/buon-ma-thuot-di-hoi-an-4-ngay')->assertOk()
+            ->assertSee('2.000.000 ₫ / người / ngày')->assertSee('Chỗ nghỉ qua đêm')->assertSee('Xăng xe');
+        $this->get('/en/blog/planning-buon-ma-thuot-to-da-lat-motorbike-ride')->assertOk()
+            ->assertSee('Pack a small bag');
+        $this->get('/vi/blog/kinh-nghiem-di-xe-may-buon-ma-thuot-da-lat')->assertOk()
+            ->assertSee('Mang hành lý gọn nhẹ');
+
+        $this->get('/en/reviews')->assertOk()->assertSee('Tim Kusche')->assertSee('Google Maps · Vietnam Easy Rider');
+        $this->get('/vi/danh-gia')->assertOk()->assertSee('chuyến Easy Rider được thiết kế riêng cùng Xuân');
+        $terms = Page::query()->where('page_key', PageKey::Terms->value)->firstOrFail();
+        $privacy = Page::query()->where('page_key', PageKey::Privacy->value)->firstOrFail();
+        $this->assertSame(PublishStatus::Draft, $terms->status);
+        $this->assertSame(PublishStatus::Draft, $privacy->status);
+        $this->assertStringContainsString('Reply to the email we sent', $terms->translation(Locale::English)->body);
+        $this->assertStringContainsString('365 ngày', $privacy->translation(Locale::Vietnamese)->body);
+    }
+
+    public function test_buon_ma_thuot_routes_only_load_preserves_existing_tour_and_unrelated_content(): void
+    {
+        $owner = User::factory()->create(['admin_role' => AdminRole::Owner]);
+        $this->seed(LocalFixtureSeeder::class);
+        $originalContact = SiteSetting::query()->where('key', 'contact')->value('value');
+
+        $arguments = ['--owner' => $owner->email, '--bmt-routes-only' => true];
+        $this->artisan('content:load-approved', $arguments)->assertExitCode(0);
+        $daLat = Tour::query()->whereRelation('translations', 'slug', 'buon-ma-thuot-to-da-lat-2-days')->sole();
+        $daLat->translations()->where('locale', Locale::English->value)->update(['title' => 'Old display title']);
+
+        $this->artisan('content:load-approved', $arguments)->assertExitCode(0);
+
+        $this->assertSame('Buon Ma Thuot to Da Lat', $daLat->fresh()->translation(Locale::English)->title);
+        $this->assertSame(2, Tour::query()->published()->count());
+        $this->assertDatabaseCount('tours', 2);
+        $this->assertDatabaseCount('rentals', 0);
+        $this->assertDatabaseCount('articles', 0);
+        $this->assertSame($originalContact, SiteSetting::query()->where('key', 'contact')->value('value'));
     }
 
     public function test_launch_audit_fails_on_fixtures_passes_default_after_approved_load_and_passes_strict_after_owner_signoff(): void
@@ -187,6 +250,8 @@ class ApprovedContentLoadingTest extends TestCase
         // 2. After purge + load-approved, default audit passes (0 blocking, 0 SEO warnings),
         //    while --strict fails because Owner sign-off targets (§9.3) remain pending
         $this->artisan('content:purge-fixtures')->assertExitCode(0);
+        Page::query()->whereIn('page_key', [PageKey::Terms->value, PageKey::Privacy->value])
+            ->update(['status' => PublishStatus::Draft->value, 'published_at' => null]);
         $this->artisan('content:load-approved', ['--owner' => $owner->email])->assertExitCode(0);
 
         $report = app(LaunchContentAudit::class)->run();

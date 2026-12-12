@@ -4,6 +4,16 @@
 @php
     $english = $language === \App\Enums\Locale::English;
     $formattedPrice = app(\App\Support\PriceFormatter::class)->formatTour($tour, $language);
+    $duration = trans_choice('tours.days', $tour->duration_days);
+    if ($tour->duration_nights > 0) {
+        $duration .= ' / '.trans_choice('tours.nights', $tour->duration_nights);
+    }
+    $bookingUrl = route('site.page', [
+        'locale' => $language->value,
+        'page' => $language->contactPage(),
+        'service' => 'tours',
+        'tour-id' => $tour->id,
+    ], absolute: false);
 @endphp
 <article class="wrap section">
     <header class="detail-header">
@@ -31,7 +41,7 @@
         <div class="route-facts">
             <div>
                 <span class="fact-label">{{ $english ? 'Duration' : 'Thời lượng' }}</span>
-                <strong class="tabular">{{ $english ? $tour->duration_days.' days / '.$tour->duration_nights.' nights' : $tour->duration_days.' ngày / '.$tour->duration_nights.' đêm' }}</strong>
+                <strong class="tabular">{{ $duration }}</strong>
             </div>
             @if ($tour->distance_km)
                 <div>
@@ -46,6 +56,9 @@
                 </div>
             @endif
         </div>
+        @if (! $preview && $translation)
+            <a class="button booking-shortcut" href="{{ $bookingUrl }}">{{ __('tours.request') }}</a>
+        @endif
     </header>
 
     @if ($tour->cover)
@@ -148,12 +161,12 @@
                         <p class="booking-price tabular">{{ $formattedPrice }}</p>
                     @endif
                     <p class="booking-meta">
-                        {{ $english ? $tour->duration_days.' days / '.$tour->duration_nights.' nights' : $tour->duration_days.' ngày / '.$tour->duration_nights.' đêm' }}
+                        {{ $duration }}
                         @if ($tour->distance_km)
                             · ~{{ $tour->distance_km }} km
                         @endif
                     </p>
-                    <a class="button booking-cta" href="{{ route('site.page', ['locale' => $language->value, 'page' => $english ? 'contact' : 'lien-he', 'service' => 'tours', 'tour-id' => $tour->id], absolute: false) }}">{{ __('tours.request') }}</a>
+                    <a class="button booking-cta" href="{{ $bookingUrl }}">{{ __('tours.request') }}</a>
                     @include('site.direct-contact-cta', [
                         'language' => $language,
                         'serviceTitle' => $translation->title,

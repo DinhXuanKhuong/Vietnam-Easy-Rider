@@ -59,6 +59,7 @@ body {
   background-size: 22px 22px;
   color: var(--ink);
 }
+html { scroll-padding-top: 5.5rem }
 main { flex: 1 0 auto }
 .section { padding-block: clamp(1.75rem, 3.8vw, 2.75rem) }
 
@@ -81,6 +82,7 @@ main { flex: 1 0 auto }
   box-shadow: 0 3px 0 rgb(176 139 87 / .18);
 }
 .masthead-inner { min-height: 4.5rem; gap: clamp(.75rem, 2.5vw, 1.75rem) }
+.skip { position: fixed; z-index: 40 }
 .desktop { gap: clamp(.85rem, 1.8vw, 1.5rem); font-size: .92rem; font-weight: 500 }
 .desktop a {
   color: var(--ink);
@@ -114,8 +116,8 @@ main { flex: 1 0 auto }
   font-weight: 600;
 }
 .language .lang-active, .language a {
-  min-height: 36px;
-  min-width: 36px;
+  min-height: 44px;
+  min-width: 44px;
   padding: 0 .6rem;
   display: inline-flex;
   align-items: center;
@@ -138,15 +140,26 @@ main { flex: 1 0 auto }
   background: var(--paper);
   color: var(--forest);
   min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
   font-weight: 600;
   font-size: .875rem;
 }
 .mobile summary::-webkit-details-marker { display: none }
 .mobile nav {
+  position: absolute;
+  inset: 100% 0 auto;
+  display: grid;
+  max-height: calc(100dvh - 4.5rem - env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--paper);
+  border-block: 1px solid var(--sand);
   box-shadow: 0 12px 32px rgb(31 53 43 / .12);
   padding: .75rem 1.25rem 1rem;
   gap: .25rem;
 }
+.mobile:not([open]) nav { display: none }
 .mobile nav a {
   border-radius: var(--radius-sm);
   padding: .25rem .75rem;
@@ -307,7 +320,7 @@ select:focus, input:focus, textarea:focus {
   padding: 1rem 1.25rem;
   box-shadow: var(--shadow-card);
 }
-.search-bar label { display: grid; gap: .3rem; flex: 1 1 16rem; font-size: .88rem; font-weight: 600; color: var(--forest) }
+.search-bar label { display: grid; gap: .3rem; flex: 1 1 16rem; min-width: 0; font-size: .88rem; font-weight: 600; color: var(--forest) }
 .search-bar input, .search-bar select { min-height: 44px; padding: .55rem .8rem; width: 100%; box-sizing: border-box }
 .section-compact-top { padding-top: clamp(1.5rem, 3.5vw, 3rem) }
 
@@ -429,6 +442,7 @@ select:focus, input:focus, textarea:focus {
 .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem }
 .form-field { display: grid; gap: .3rem; min-width: 0 }
 .form label { font-size: .9rem; font-weight: 600; color: var(--forest) }
+.form input:not([type="checkbox"]), .form textarea, .form select { width: 100%; font-size: 1rem }
 .form-hint { margin: -.25rem 0 0; font-size: .82rem; font-weight: 500; color: var(--muted) }
 .form-status { background: #edf5ef; border: 1px solid var(--forest); border-radius: var(--radius-sm); color: var(--forest); padding: .85rem 1rem; margin-bottom: 1rem }
 .form-alert { background: #fdf0ec; border: 1px solid var(--terracotta); border-radius: var(--radius-sm); color: #763a28; padding: .85rem 1rem; margin-bottom: 1rem; font-weight: 600 }
@@ -465,9 +479,11 @@ select:focus, input:focus, textarea:focus {
 
 /* Tour detail roadbook layout */
 .detail-header { max-width: 58rem; margin-bottom: 1.5rem }
+.detail-header .booking-shortcut { display: none }
 .back-link { margin: 0 0 .5rem }
 .route-pill {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: .5rem;
   font-size: .88rem;
@@ -475,7 +491,8 @@ select:focus, input:focus, textarea:focus {
   color: var(--terracotta);
   margin: 0 0 .65rem;
 }
-.route-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--terracotta); display: inline-block }
+.route-pill span { overflow-wrap: anywhere }
+.route-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--terracotta); display: inline-block; flex: none }
 .route-arrow { color: var(--muted) }
 .detail-excerpt { font-size: clamp(1rem, 1.8vw, 1.15rem); color: var(--muted); max-width: 64ch }
 .route-facts {
@@ -486,6 +503,7 @@ select:focus, input:focus, textarea:focus {
   padding-block: 1rem;
   margin-top: 1.25rem;
 }
+.route-facts > div { min-width: 0; overflow-wrap: anywhere }
 .fact-label { display: block; font-size: .78rem; color: var(--muted); margin-bottom: .15rem }
 .price-accent { color: var(--terracotta) }
 .detail-header + .photo.wide-photo { border-radius: var(--radius-lg); margin-bottom: 2rem; border: 1px solid var(--sand) }
@@ -504,6 +522,7 @@ select:focus, input:focus, textarea:focus {
   border-radius: var(--radius-md);
   padding: clamp(1.15rem, 2.5vw, 1.65rem);
   box-shadow: var(--shadow-card);
+  overflow-wrap: anywhere;
 }
 .itinerary-day-head { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-bottom: .5rem }
 .day-badge {
@@ -530,9 +549,12 @@ select:focus, input:focus, textarea:focus {
   border-radius: var(--radius-sm);
   background: var(--paper);
   font-size: .9rem;
+  flex-wrap: wrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
-.stop-name { font-weight: 600; color: var(--forest) }
-.stop-chip .text-link { min-height: 36px; font-size: .82rem }
+.stop-name { font-weight: 600; color: var(--forest); min-width: 0 }
+.stop-chip .text-link { font-size: .82rem }
 .inclusions-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem }
 .inclusion-card {
   background: var(--paper);
@@ -559,7 +581,7 @@ select:focus, input:focus, textarea:focus {
 .channel-chip {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 44px;
   padding: .35rem .8rem;
   border: 1px solid var(--sand);
   border-radius: var(--radius-sm);
@@ -723,24 +745,54 @@ select:focus, input:focus, textarea:focus {
 .review-source { color: var(--muted); font-weight: 500 }
 
 /* Responsive breakpoints */
-@media (max-width: 62rem) {
+@media (max-width: 68rem) {
+  .masthead .desktop { display: none }
+  .masthead .mobile { display: block; flex: none }
   .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+@media (max-width: 62rem) {
   .detail-grid { grid-template-columns: minmax(0, 1fr) }
   .detail-sidebar { position: static }
+  .detail-header .booking-shortcut { display: inline-flex }
 }
 @media (max-width: 57rem) {
-  .hero-live, .contact-layout, .about-split { grid-template-columns: minmax(0, 1fr) }
+  .contact-layout, .about-split { grid-template-columns: minmax(0, 1fr) }
+  .cards:not(.journal-cards) { grid-template-columns: repeat(2, minmax(0, 1fr)) }
   .masthead-actions { margin-inline-start: auto }
   .language { margin-inline-start: 0 }
 }
-@media (max-width: 48rem) {
+@media (width < 48rem) {
+  .hero-live { grid-template-columns: minmax(0, 1fr) }
+}
+@media (max-width: 68rem), (pointer: coarse) {
   .footer-nav-list a,
-  .site-footer .contact-channels li { min-height: 40px }
+  .contact-channels a,
+  .footer-lang a { display: inline-flex; align-items: center; min-height: 44px }
 }
 @media (max-width: 38rem) {
-  .footer-grid, .form-row, .inclusions-grid, .cards-two { grid-template-columns: minmax(0, 1fr) }
+  .form-row, .inclusions-grid, .cards:not(.journal-cards) { grid-template-columns: minmax(0, 1fr) }
+  .footer-brand, .footer-channels { grid-column: 1 / -1 }
+  .footer-grid { gap: 1.35rem 1rem }
   .aside-quick-buttons { grid-template-columns: minmax(0, 1fr) }
+  .search-bar > .button, .search-bar .catalog-actions .button,
+  .catalog-filters .catalog-actions .button { flex: 1 }
+  .search-bar .catalog-actions { width: 100% }
+  .search-bar input, .search-bar select, .catalog-filters input, .catalog-filters select { font-size: 1rem }
   .footer-bottom-inner { flex-direction: column; align-items: flex-start }
+}
+@media (max-width: 24rem) {
+  .masthead-inner, .masthead-actions { gap: .5rem }
+  .masthead .brand-logo { width: 6rem }
+  .masthead .mobile summary { width: 44px; padding-inline: 0 }
+  .mobile summary .menu-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 `);
 
