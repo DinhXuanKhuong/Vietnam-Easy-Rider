@@ -21,6 +21,8 @@ MAIL_FROM_NAME="Vietnam Easy Rider"
 
 # Comma-separated owner inbox recipients (falls back to Site Settings contact email, then active Owner accounts)
 INQUIRY_NOTIFICATION_TO="owner@vietnameasyrider.example"
+# Optional verified From address for internal notifications only
+INQUIRY_NOTIFICATION_FROM="notifications@vietnameasyrider.example"
 
 # Outbox retry & bounded worker tuning
 OUTBOX_MAX_ATTEMPTS=4
@@ -33,7 +35,7 @@ OUTBOX_WORKER_TRIES=3
 
 Rules:
 - `DB_QUEUE_RETRY_AFTER` (`90s`) must always be greater than `OUTBOX_WORKER_TIMEOUT` (`25s`).
-- `AdminNewInquiryMail` always sends with `From = MAIL_FROM_ADDRESS` and sets a validated `Reply-To` to the guest's email (when provided). Guest emails are never used as `From`.
+- `AdminNewInquiryMail` uses a valid `INQUIRY_NOTIFICATION_FROM` or falls back to `MAIL_FROM_ADDRESS`. Use an address on a domain verified with the SMTP provider. It sets a validated guest email as `Reply-To` when available. Guest acknowledgments continue to use `MAIL_FROM_ADDRESS` with the configured business reply address.
 - Error codes stored in `notification_outbox.last_error_code` and application logs are sanitized enum codes (e.g. `SMTP_AUTH_FAILED`, `SMTP_TIMEOUT`, `SMTP_RATE_LIMITED`) and never contain guest PII or SMTP credentials.
 
 ## 2. Cron Entry (Shared Host Safe)
