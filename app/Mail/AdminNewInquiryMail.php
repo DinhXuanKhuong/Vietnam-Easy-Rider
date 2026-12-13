@@ -20,7 +20,9 @@ class AdminNewInquiryMail extends Mailable
     {
         $locale = $this->inquiry->locale->value;
         $serviceLabel = __('inquiry.services.'.$this->inquiry->service->value, [], $locale);
-        $fromAddress = (string) config('mail.from.address');
+        $adminFrom = config('notifications.admin_from_address');
+        $fromAddress = NotificationRecipients::sanitizeEmail(is_string($adminFrom) ? $adminFrom : null)
+            ?? (string) config('mail.from.address');
         $fromName = NotificationRecipients::sanitizeHeaderName((string) config('mail.from.name')) ?? config('app.name', 'Vietnam Easy Rider');
 
         $replyTo = [];
