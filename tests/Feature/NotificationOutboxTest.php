@@ -67,6 +67,8 @@ class NotificationOutboxTest extends TestCase
 
     public function test_outbox_dispatches_and_sends_en_and_vi_notifications_with_safe_from_and_dedupe(): void
     {
+        config(['notifications.admin_from_address' => 'notifications@vietnameasyrider.test']);
+
         $region = Region::query()->create();
         $category = TourCategory::query()->create();
         $tour = Tour::query()->create([
@@ -151,11 +153,14 @@ class NotificationOutboxTest extends TestCase
             fn (NotificationOutbox $row): bool => $row->attempts === 1 && $row->sent_at !== null && $row->last_error_code === null,
         ));
 
-        // Verify every email uses configured From (never guest email).
+        // Only internal notifications use the dedicated sender.
         foreach ($this->sentMessages as $message) {
             $from = $message->getFrom();
             $this->assertCount(1, $from);
-            $this->assertSame('no-reply@vietnameasyrider.test', $from[0]->getAddress());
+            $expectedSender = $message->getTo()[0]->getAddress() === 'owner-inbox@vietnameasyrider.test'
+                ? 'notifications@vietnameasyrider.test'
+                : 'no-reply@vietnameasyrider.test';
+            $this->assertSame($expectedSender, $from[0]->getAddress());
         }
 
         // Verify EN admin notification has validated Reply-To = guest email and admin link.

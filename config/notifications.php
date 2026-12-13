@@ -5,6 +5,7 @@ return [
         static fn (string $value): string => trim($value),
         explode(',', (string) env('INQUIRY_NOTIFICATION_TO', '')),
     ))),
+    'admin_from_address' => env('INQUIRY_NOTIFICATION_FROM'),
     'max_attempts' => max(1, (int) env('OUTBOX_MAX_ATTEMPTS', 4)),
     'backoff_seconds' => [60, 300, 900],
     'batch_size' => max(1, (int) env('OUTBOX_BATCH_SIZE', 25)),
