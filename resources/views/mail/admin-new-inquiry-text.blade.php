@@ -28,6 +28,10 @@
 {{ __('mail.admin_new_inquiry.fields.message', [], $locale) }}:
 {{ $inquiry->message }}
 
+@if ($guestReplyUrl)
+{{ __('mail.admin_new_inquiry.reply_guest', [], $locale) }}: {{ $guestReplyUrl }}
+@endif
+
 @if ($adminUrl)
 {{ __('mail.admin_new_inquiry.admin_cta', [], $locale) }}: {{ $adminUrl }}
 @endif

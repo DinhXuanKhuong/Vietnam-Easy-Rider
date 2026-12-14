@@ -20,7 +20,8 @@ return [
             'submitted_at' => 'Thời điểm gửi',
         ],
         'admin_cta' => 'Mở trong hộp thư quản trị',
-        'footer_note' => 'Bạn có thể phản hồi trực tiếp cho khách hoặc cập nhật trạng thái và ghi chú nội bộ trong trang quản trị Filament.',
+        'reply_guest' => 'Gửi email cho khách',
+        'footer_note' => 'Bạn có thể cập nhật trạng thái và ghi chú nội bộ trong trang quản trị.',
     ],
     'guest_acknowledgement' => [
         'subject' => '[:reference] Vietnam Easy Rider đã tiếp nhận yêu cầu của bạn',
