@@ -55,6 +55,9 @@ class PriceFormatter
 
     public function formatTour(Tour $tour, Locale $locale): ?string
     {
+        if ($tour->quote_only) {
+            return null;
+        }
         $amount = $this->displayAmount($locale, $tour->price_usd, $tour->price_vnd);
         if ($amount === null) {
             return null;

@@ -153,7 +153,9 @@ class SiteController
             $contextQuery['service'] = $service;
         }
 
-        $published = TourTranslation::query()->where('locale', $locale)->whereHas('tour', fn ($query) => $query->published());
+        $published = TourTranslation::query()->where('locale', $locale)
+            ->whereHas('tour', fn ($query) => $query->published())
+            ->with('tour:id,easy_rider,self_riding');
         $tour = null;
         $id = $request->query('tour-id');
         if (is_string($id) && filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])) {
@@ -178,8 +180,17 @@ class SiteController
         $title = $tour?->title;
         $rentalTitle = $rental?->title;
         $legacy = $request->query('tour');
+        $ridingFormat = null;
         if ($tour) {
             $contextQuery['tour-id'] = $tour->tour_id;
+            $ridingFormat = match ($request->query('ride')) {
+                'easy-rider' => $tour->tour?->easy_rider ? 'easy_rider' : null,
+                'self-riding' => $tour->tour?->self_riding ? 'self_riding' : null,
+                default => null,
+            };
+            if ($ridingFormat !== null) {
+                $contextQuery['ride'] = str_replace('_', '-', $ridingFormat);
+            }
         } elseif ($rental) {
             $contextQuery['rental-id'] = $rental->rental_id;
         } elseif (is_string($legacy)) {
@@ -192,6 +203,7 @@ class SiteController
 
         return [
             'tourTitle' => $title,
+            'ridingFormat' => $ridingFormat,
             'catalogTourId' => $tour?->tour_id,
             'rentalTitle' => $rentalTitle,
             'catalogRentalId' => $rental?->rental_id,

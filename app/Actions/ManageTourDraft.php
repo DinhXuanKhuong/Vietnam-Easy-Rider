@@ -5,6 +5,8 @@ namespace App\Actions;
 use App\Enums\Locale;
 use App\Enums\PriceUnit;
 use App\Models\Tour;
+use App\Models\TourDay;
+use App\Models\TourDayTranslation;
 use App\Models\TourPublicSlug;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
@@ -21,7 +23,7 @@ class ManageTourDraft
 {
     private const TRANSLATION_FIELDS = [
         'title', 'slug', 'excerpt', 'body', 'start_location', 'end_location',
-        'included', 'excluded', 'meta_title', 'meta_description',
+        'included', 'excluded', 'highlights', 'extension', 'meta_title', 'meta_description',
     ];
 
     public const REQUIRED_TRANSLATION_FIELDS = [
@@ -80,8 +82,8 @@ class ManageTourDraft
             $this->deleteItinerary($tour);
 
             foreach (array_values($data['days'] ?? []) as $index => $day) {
-                $record = $tour->days()->create(['day_number' => $index + 1, 'media_id' => $day['media_id'] ?? null]);
-                $this->saveTranslations($record, $day, ['title', 'description', 'destination'], 'days.'.$index.'.');
+                $record = $tour->days()->create(['day_number' => $index + 1, 'media_id' => $day['media_id'] ?? null, ...Arr::only($day, TourDay::DETAIL_FIELDS)]);
+                $this->saveTranslations($record, $day, TourDayTranslation::FIELDS, 'days.'.$index.'.');
             }
 
             foreach (array_values($data['stops'] ?? []) as $index => $stop) {
@@ -141,7 +143,8 @@ class ManageTourDraft
             ...$this->localizedData($tour, self::TRANSLATION_FIELDS),
             'days' => $tour->days->map(fn (Model $day): array => [
                 'media_id' => $day->media_id,
-                ...$this->localizedData($day, ['title', 'description', 'destination']),
+                ...$day->only(TourDay::DETAIL_FIELDS),
+                ...$this->localizedData($day, TourDayTranslation::FIELDS),
             ])->all(),
             'stops' => $tour->stops->map(fn (Model $stop): array => [
                 ...$stop->only(['latitude', 'longitude']),

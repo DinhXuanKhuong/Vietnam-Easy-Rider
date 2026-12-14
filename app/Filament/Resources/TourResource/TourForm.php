@@ -37,6 +37,9 @@ class TourForm
                     self::taxonomy('region_id', 'Region', Region::class),
                     self::taxonomy('tour_category_id', 'Category', TourCategory::class),
                     TextInput::make('duration_days')->label('Days')->integer()->minValue(1)->maxValue(65535)->default(1)->required()->live(onBlur: true),
+                    TextInput::make('max_duration_days')->label('Longer option (days)')->integer()->gt('duration_days')->maxValue(65535)->helperText('Describe the longer option in each language.'),
+                    Toggle::make('easy_rider')->label('Easy Rider passenger option')->default(true),
+                    Toggle::make('self_riding')->label('Guided self-riding option'),
                     TextInput::make('duration_nights')->label('Nights')->integer()->minValue(0)->default(0)->lte('duration_days')->required(),
                     TextInput::make('distance_km')->label('Distance (km)')->integer()->minValue(1)->maxValue(65535),
                     Toggle::make('is_featured')->label('Feature this tour'),
@@ -50,6 +53,8 @@ class TourForm
                         ->reorderableWithButtons()->collapsible()->live()
                         ->schema([
                             self::media('media_id', 'Day image'),
+                            TextInput::make('distance_km')->label('Estimated distance (km)')->integer()->minValue(0)->maxValue(65535),
+                            TextInput::make('riding_minutes')->label('Estimated riding time (minutes)')->integer()->minValue(0)->maxValue(1440),
                             ...self::dayFields('en', 'EN'),
                             ...self::dayFields('vi', 'VI'),
                         ])->columns(2),
@@ -62,6 +67,7 @@ class TourForm
                         ])->columns(2),
                 ]),
                 Tab::make('Pricing')->schema([
+                    Toggle::make('quote_only')->label('Price by request')->helperText('Hide public rates and price offers until a quote is available.')->live(),
                     TextInput::make('price_vnd')->label('Tour price / day (VND)')->suffix('VND / day')->integer()->minValue(0)->maxValue(99999999999999)->live(onBlur: true),
                     TextInput::make('price_usd')->label('Tour price / day (USD)')->prefix('$')->suffix('USD / day')->integer()->minValue(0)->maxValue(999999999)->helperText('Shown on the English version. Leave blank to auto-convert from VND.'),
                     Select::make('price_unit')->label('Price unit')->options(['person' => 'Per person / day', 'group' => 'Per group / day'])->default('person')->required(),
@@ -95,6 +101,8 @@ class TourForm
             TextInput::make($locale.'.end_location')->label('End location')->maxLength(255)->live(onBlur: true),
             Textarea::make($locale.'.excerpt')->label('Summary')->columnSpanFull()->live(onBlur: true),
             Textarea::make($locale.'.body')->label('Description')->rows(5)->columnSpanFull()->live(onBlur: true),
+            TagsInput::make($locale.'.highlights')->label('Highlights')->nestedRecursiveRules(['string', 'max:255']),
+            Textarea::make($locale.'.extension')->label('Longer itinerary option')->columnSpanFull(),
             TagsInput::make($locale.'.included')->label('Included')->nestedRecursiveRules(['string', 'max:255']),
             TagsInput::make($locale.'.excluded')->label('Excluded')->nestedRecursiveRules(['string', 'max:255']),
         ];
@@ -104,6 +112,9 @@ class TourForm
     {
         return [
             TextInput::make($key.'.title')->label("Day title ($language)")->maxLength(255),
+            TextInput::make($key.'.origin')->label("Departure point ($language)")->maxLength(255),
+            TextInput::make($key.'.meals')->label("Meals ($language)")->maxLength(255),
+            TextInput::make($key.'.accommodation')->label("Accommodation ($language)")->maxLength(255),
             TextInput::make($key.'.destination')->label("Destination ($language)")->maxLength(255),
             Textarea::make($key.'.description')->label("Day description ($language)")->columnSpanFull(),
         ];
@@ -123,7 +134,7 @@ class TourForm
                 $missing[] = strtoupper($locale->value).' '.implode(', ', $fields);
             }
         }
-        if (blank($get('price_vnd'))) {
+        if (blank($get('price_vnd')) && ! $get('quote_only')) {
             $missing[] = 'Price';
         }
         if (blank($get('cover_media_id'))) {

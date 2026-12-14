@@ -106,8 +106,8 @@ class SubmitInquiry
                 'title' => $translation?->title ?? 'Tour #'.$tour->id,
                 'slug' => $translation?->slug,
                 'duration_days' => $tour->duration_days,
-                'price_vnd' => $tour->price_vnd,
-                'price_usd' => $tour->price_usd,
+                'price_vnd' => $tour->quote_only ? null : $tour->price_vnd,
+                'price_usd' => $tour->quote_only ? null : $tour->price_usd,
                 'price_unit' => $tour->price_unit?->value,
             ];
         }
