@@ -36,6 +36,7 @@ class MultiDayToursTest extends TestCase
             $this->assertNull($tour->price_vnd);
             $this->assertSame($tour->duration_days + 1, $tour->max_duration_days);
             $this->assertCount($tour->duration_days, $tour->days);
+            $this->assertTrue($tour->days->every(fn ($day) => $day->media_id !== null));
             $this->get($url)->assertOk()
                 ->assertSee($english->title)->assertSee('Price on request')
                 ->assertSee('Route map')->assertSee('www.google.com/maps/dir/')

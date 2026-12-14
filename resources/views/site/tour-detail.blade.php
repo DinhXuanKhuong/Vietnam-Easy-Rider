@@ -146,9 +146,12 @@
                                     </dl>
                                 @endif
                                 @if ($day->media)
-                                    <div class="photo itinerary-photo">
-                                        @include('site.tour-image', ['image' => $day->media])
-                                    </div>
+                                    <figure class="itinerary-figure">
+                                        <div class="photo itinerary-photo">
+                                            @include('site.tour-image', ['image' => $day->media])
+                                        </div>
+                                        <figcaption>{{ $day->media->altText($language) }}</figcaption>
+                                    </figure>
                                 @endif
                             </li>
                         @endforeach
@@ -157,6 +160,14 @@
                                 <span class="day-badge">{{ __('tours.optional_day', ['day' => $tour->max_duration_days]) }}</span>
                                 <h3>{{ __('tours.longer_option') }}</h3>
                                 <p>{{ $translation->extension }}</p>
+                                @if ($tour->cover)
+                                    <figure class="itinerary-figure">
+                                        <div class="photo itinerary-photo">
+                                            @include('site.tour-image', ['image' => $tour->cover])
+                                        </div>
+                                        <figcaption>{{ $tour->cover->altText($language) }}</figcaption>
+                                    </figure>
+                                @endif
                             </li>
                         @endif
                     </ol>

@@ -120,7 +120,7 @@ class ApprovedContentLoader
             return [];
         }
 
-        $media = $this->syncMedia($owner, $mediaDir, ['da_lat', 'waterfall', 'overlook_riders', 'nha_trang', 'hoi_an', 'saigon', 'mui_ne', 'mang_den', 'hue']);
+        $media = $this->syncMedia($owner, $mediaDir, ['da_lat', 'waterfall', 'overlook_riders', 'nha_trang', 'hoi_an', 'saigon', 'mui_ne', 'mang_den', 'hue', 'pleiku', 'kon_tum', 'lak_lake', 'hai_van', 'cat_tien']);
 
         return DB::transaction(function () use ($owner, $collection, $specs, $media): array {
             $region = $this->upsertRegion('central-highlands', 'tay-nguyen', 'Central Highlands', 'Tây Nguyên', 10);
@@ -274,6 +274,26 @@ class ApprovedContentLoader
         ];
 
         if ($only !== null) {
+            $catalog['pleiku'] = [
+                'file' => 'pleiku-tour.webp', 'mime' => 'image/webp',
+                'en' => 'Bien Ho lake near Pleiku', 'vi' => 'Biển Hồ gần Pleiku',
+            ];
+            $catalog['kon_tum'] = [
+                'file' => 'kon-tum-tour.webp', 'mime' => 'image/webp',
+                'en' => 'Wooden cathedral in Kon Tum', 'vi' => 'Nhà thờ gỗ Kon Tum',
+            ];
+            $catalog['lak_lake'] = [
+                'file' => 'lak-lake-tour.webp', 'mime' => 'image/webp',
+                'en' => 'Lak Lake in Dak Lak', 'vi' => 'Hồ Lắk ở Đắk Lắk',
+            ];
+            $catalog['hai_van'] = [
+                'file' => 'hai-van-tour.webp', 'mime' => 'image/webp',
+                'en' => 'Mountain foothills at the Hai Van Pass near Lang Co', 'vi' => 'Sườn núi đèo Hải Vân gần Lăng Cô',
+            ];
+            $catalog['cat_tien'] = [
+                'file' => 'cat-tien-tour.webp', 'mime' => 'image/webp',
+                'en' => 'Bau Sau wetland in Cat Tien National Park', 'vi' => 'Vùng đất ngập nước Bàu Sấu tại Vườn quốc gia Cát Tiên',
+            ];
             $catalog['mang_den'] = [
                 'file' => 'mang-den-tour.webp', 'mime' => 'image/webp',
                 'en' => 'Pa Sy waterfall in Mang Den', 'vi' => 'Thác Pa Sỹ tại Măng Đen',

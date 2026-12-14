@@ -189,3 +189,5 @@ footer .brand-logo { filter: invert(1) }
 .itinerary-day-card > .day-badge { margin-bottom: .5rem }
 .tour-format-links { display: flex; flex-wrap: wrap; list-style: none; padding: 0; gap: .4rem 1rem }
 .tour-format-links a { display: inline-flex; align-items: center; min-height: 44px }
+.itinerary-figure { margin: .7rem 0 0 }
+.itinerary-figure figcaption { margin-top: .35rem; color: var(--muted); font-size: .9rem }
