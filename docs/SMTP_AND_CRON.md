@@ -35,7 +35,7 @@ OUTBOX_WORKER_TRIES=3
 
 Rules:
 - `DB_QUEUE_RETRY_AFTER` (`90s`) must always be greater than `OUTBOX_WORKER_TIMEOUT` (`25s`).
-- `AdminNewInquiryMail` uses a valid `INQUIRY_NOTIFICATION_FROM` or falls back to `MAIL_FROM_ADDRESS`. Use an address on a domain verified with the SMTP provider. It sets a validated guest email as `Reply-To` when available. Guest acknowledgments continue to use `MAIL_FROM_ADDRESS` with the configured business reply address.
+- `AdminNewInquiryMail` uses a valid `INQUIRY_NOTIFICATION_FROM` or falls back to `MAIL_FROM_ADDRESS`. Use addresses on the same domain verified with the SMTP provider. The internal notification uses `MAIL_FROM_ADDRESS` as its business reply address when the domains match, and links to the validated guest address in the message body. Guest acknowledgments continue to use `MAIL_FROM_ADDRESS` with the configured business reply address.
 - Error codes stored in `notification_outbox.last_error_code` and application logs are sanitized enum codes (e.g. `SMTP_AUTH_FAILED`, `SMTP_TIMEOUT`, `SMTP_RATE_LIMITED`) and never contain guest PII or SMTP credentials.
 
 ## 2. Cron Entry (Shared Host Safe)
