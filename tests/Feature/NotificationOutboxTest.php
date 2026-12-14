@@ -163,11 +163,13 @@ class NotificationOutboxTest extends TestCase
             $this->assertSame($expectedSender, $from[0]->getAddress());
         }
 
-        // Verify EN admin notification has validated Reply-To = guest email and admin link.
+        // The admin notification uses a business Reply-To and an explicit guest email link.
         $enInquiry = Inquiry::query()->where('email', 'alex@guest.test')->firstOrFail();
         $enAdminMail = $this->findMessage('owner-inbox@vietnameasyrider.test', $enInquiry->public_reference);
         $this->assertNotNull($enAdminMail);
-        $this->assertSame('alex@guest.test', $enAdminMail->getReplyTo()[0]->getAddress());
+        $this->assertSame('no-reply@vietnameasyrider.test', $enAdminMail->getReplyTo()[0]->getAddress());
+        $this->assertStringContainsString('href="mailto:alex@guest.test"', (string) $enAdminMail->getHtmlBody());
+        $this->assertStringContainsString('mailto:alex@guest.test', (string) $enAdminMail->getTextBody());
         $this->assertStringContainsString('Highland Loop Tour', (string) $enAdminMail->getHtmlBody());
         $this->assertStringContainsString('/admin/inquiries/'.$enInquiry->id, (string) $enAdminMail->getHtmlBody());
 
@@ -178,16 +180,21 @@ class NotificationOutboxTest extends TestCase
 
         // Verify VI guest acknowledgement is localized in Vietnamese.
         $viInquiry = Inquiry::query()->where('email', 'minh@guest.test')->firstOrFail();
+        $viAdminMail = $this->findMessage('owner-inbox@vietnameasyrider.test', $viInquiry->public_reference);
+        $this->assertNotNull($viAdminMail);
+        $this->assertStringContainsString('Gửi email cho khách', (string) $viAdminMail->getHtmlBody());
         $viGuestMail = $this->findMessage('minh@guest.test', $viInquiry->public_reference);
         $this->assertNotNull($viGuestMail);
         $this->assertStringContainsString('chưa phải xác nhận đặt chỗ chính thức', (string) $viGuestMail->getHtmlBody());
         $this->assertStringContainsString('Honda XR150L', (string) $viGuestMail->getHtmlBody());
 
-        // Verify phone-only admin notification has NO Reply-To header.
+        // A phone-only inquiry has no guest email action.
         $phoneInquiry = Inquiry::query()->whereNull('email')->firstOrFail();
         $phoneAdminMail = $this->findMessage('owner-inbox@vietnameasyrider.test', $phoneInquiry->public_reference);
         $this->assertNotNull($phoneAdminMail);
-        $this->assertSame([], $phoneAdminMail->getReplyTo());
+        $this->assertSame('no-reply@vietnameasyrider.test', $phoneAdminMail->getReplyTo()[0]->getAddress());
+        $this->assertStringNotContainsString('mailto:', (string) $phoneAdminMail->getHtmlBody());
+        $this->assertStringNotContainsString('mailto:', (string) $phoneAdminMail->getTextBody());
 
         // Re-running dispatcher does NOT duplicate already-sent notifications.
         $this->artisan('notifications:dispatch-outbox')->assertExitCode(0);

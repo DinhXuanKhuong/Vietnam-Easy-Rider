@@ -20,7 +20,8 @@ return [
             'submitted_at' => 'Submitted at',
         ],
         'admin_cta' => 'Open in admin inbox',
-        'footer_note' => 'Reply directly to the guest or manage status and internal notes in the Filament admin inbox.',
+        'reply_guest' => 'Email the guest',
+        'footer_note' => 'Manage status and internal notes in the admin inbox.',
     ],
     'guest_acknowledgement' => [
         'subject' => '[:reference] We received your Vietnam Easy Rider inquiry',

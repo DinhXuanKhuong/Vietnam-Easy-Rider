@@ -70,6 +70,10 @@
     <h2 style="font-size: 16px; margin-top: 16px; margin-bottom: 6px;">{{ __('mail.admin_new_inquiry.fields.message', [], $locale) }}</h2>
     <p style="white-space: pre-line; background: #f5f5f4; padding: 12px; border-radius: 6px;">{{ $inquiry->message }}</p>
 
+    @if ($guestReplyUrl)
+        <p><a href="{{ $guestReplyUrl }}">{{ __('mail.admin_new_inquiry.reply_guest', [], $locale) }}</a></p>
+    @endif
+
     @if ($adminUrl)
         <p style="margin-top: 16px;">
             <a href="{{ $adminUrl }}" style="display: inline-block; padding: 10px 16px; background: #1c1917; color: #ffffff; text-decoration: none; border-radius: 6px;">
