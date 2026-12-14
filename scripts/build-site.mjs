@@ -798,10 +798,10 @@ select:focus, input:focus, textarea:focus {
 `);
 
 const localAssetUrls = html => html
-  .replace('</head>', "@include('site.favicon')\n</head>")
+  .replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + "@include('site.favicon')")
   .replaceAll('"/media/', '"/site-preview/media/')
-  .replaceAll('<link rel="stylesheet" href="/style.css">', googleFontsLinks + '<link rel="stylesheet" href="/site-preview/style.css">')
-  .replaceAll('"/style.css"', '"/site-preview/style.css"')
+  .replaceAll('<link rel="stylesheet" href="/style.css">', googleFontsLinks + '<link rel="stylesheet" href="/site-preview/style.css?v=20261214">')
+  .replaceAll('"/style.css"', '"/site-preview/style.css?v=20261214"')
   .replaceAll('"/preview.js"', '"/site-preview/preview.js"');
 
 const injectSeoHead = (html, alternate, alternatePath) => html
