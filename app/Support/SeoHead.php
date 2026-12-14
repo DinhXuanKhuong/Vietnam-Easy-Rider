@@ -247,7 +247,7 @@ class SeoHead
             $schema['image'] = $imageUrl;
         }
 
-        $offer = app(PriceFormatter::class)->schemaOffer($locale, $tour->price_usd, $tour->price_vnd, $schema['url']);
+        $offer = $tour->quote_only ? null : app(PriceFormatter::class)->schemaOffer($locale, $tour->price_usd, $tour->price_vnd, $schema['url']);
         if ($offer !== null) {
             $schema['offers'] = $offer;
         }

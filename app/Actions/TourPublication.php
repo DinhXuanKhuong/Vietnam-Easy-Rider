@@ -70,8 +70,11 @@ class TourPublication
             'cover.translations', 'gallery.translations', 'region.translations', 'category.translations']);
 
         $errors = [];
-        if ($tour->price_vnd === null) {
-            $errors['price_vnd'] = 'Enter a full tour price in VND.';
+        if ($tour->price_vnd === null && ! $tour->quote_only) {
+            $errors['price_vnd'] = 'Set the daily VND price or enable pricing by request.';
+        }
+        if (! $tour->easy_rider && ! $tour->self_riding) {
+            $errors['easy_rider'] = 'Enable at least one riding format.';
         }
         if (! $tour->cover) {
             $errors['cover_media_id'] = 'Choose a cover image.';
@@ -87,6 +90,9 @@ class TourPublication
                 if (blank($translation?->{$field})) {
                     $errors[$locale->value.'.'.$field] = "Add the $language $label.";
                 }
+            }
+            if ($tour->max_duration_days !== null && blank($translation?->extension)) {
+                $errors[$locale->value.'.extension'] = "Describe the longer itinerary in $language.";
             }
             if ($translation && PublicTours::isLegacyPage($locale, $translation->slug)) {
                 $errors[$locale->value.'.slug'] = "The $language slug is already used by a tour page.";

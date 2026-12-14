@@ -106,6 +106,104 @@ class ApprovedContentLoader
         ];
     }
 
+    /** @return list<string> English slugs created by this import. */
+    public function loadMultiDayCollection(User $owner, string $mediaDir): array
+    {
+        if ($owner->admin_role !== AdminRole::Owner || ! $owner->is_active) {
+            throw new RuntimeException('Loading the multi-day collection requires an active Owner.');
+        }
+        $collection = require database_path('content/multi-day-tours.php');
+        $specs = collect($collection['tours'])->reject(fn (array $spec) => Tour::query()
+            ->whereHas('translations', fn ($query) => $query->where('locale', 'en')->where('slug', $spec['slugs'][0]))
+            ->exists());
+        if ($specs->isEmpty()) {
+            return [];
+        }
+
+        $media = $this->syncMedia($owner, $mediaDir, ['da_lat', 'waterfall', 'overlook_riders', 'nha_trang', 'hoi_an', 'saigon', 'mui_ne', 'mang_den', 'hue', 'pleiku', 'kon_tum', 'lak_lake', 'hai_van', 'cat_tien']);
+
+        return DB::transaction(function () use ($owner, $collection, $specs, $media): array {
+            $region = $this->upsertRegion('central-highlands', 'tay-nguyen', 'Central Highlands', 'Tây Nguyên', 10);
+            $category = $this->upsertTourCategory('multi-day-easy-rider', 'tour-nhieu-ngay', 'Multi-Day Easy Rider', 'Tour Nhiều Ngày', 10);
+            $created = [];
+
+            foreach ($specs as $spec) {
+                $days = [];
+                $previous = 'bmt';
+                $finalDay = count($spec['days']);
+                foreach ($spec['days'] as $index => [$place, $km, $minutes, $photo, $enTitle, $enBody, $viTitle, $viBody]) {
+                    $dayNumber = $index + 1;
+                    $overnight = $dayNumber < $finalDay;
+                    $days[] = [
+                        'day_number' => $dayNumber,
+                        'distance_km' => $km,
+                        'riding_minutes' => $minutes,
+                        'media_id' => $photo === null ? null : $media[$photo]->id,
+                        'en' => [
+                            'origin' => $collection['places'][$previous][0],
+                            'destination' => $collection['places'][$place][0],
+                            'title' => $enTitle,
+                            'description' => $enBody,
+                            'accommodation' => $overnight ? 'Overnight here, property to be confirmed' : 'Tour finishes here',
+                        ],
+                        'vi' => [
+                            'origin' => $collection['places'][$previous][1],
+                            'destination' => $collection['places'][$place][1],
+                            'title' => $viTitle,
+                            'description' => $viBody,
+                            'accommodation' => $overnight ? 'Nghỉ đêm tại đây, chỗ ở sẽ xác nhận' : 'Kết thúc tour tại đây',
+                        ],
+                    ];
+                    $previous = $place;
+                }
+
+                $translations = [];
+                foreach (Locale::cases() as $index => $locale) {
+                    [$title, $summary, $highlights, $extension] = $spec[$locale->value];
+                    $translations[$locale->value] = [
+                        'title' => $title,
+                        'slug' => $spec['slugs'][$index],
+                        'excerpt' => $summary,
+                        'body' => $summary.' '.($locale === Locale::English
+                            ? 'Use the itinerary to choose the pace, overnight stops and riding format that suit your group.'
+                            : 'Tham khảo lịch trình để chọn nhịp đi, nơi nghỉ và hình thức phù hợp với nhóm của bạn.'),
+                        'start_location' => $collection['places']['bmt'][$index],
+                        'end_location' => $collection['places'][$previous][$index],
+                        'highlights' => $highlights,
+                        'extension' => $extension,
+                        'meta_title' => $title.' | Vietnam Easy Rider',
+                        'meta_description' => $summary,
+                    ];
+                }
+
+                $slug = $spec['slugs'][0];
+                $tour = $this->upsertTour($slug, [
+                    'region_id' => $region->id,
+                    'tour_category_id' => $category->id,
+                    'duration_days' => $finalDay,
+                    'duration_nights' => $finalDay - 1,
+                    'max_duration_days' => $finalDay + 1,
+                    'price_vnd' => null,
+                    'price_usd' => null,
+                    'price_unit' => PriceUnit::Person,
+                    'quote_only' => true,
+                    'easy_rider' => true,
+                    'self_riding' => true,
+                    'is_featured' => true,
+                ], $media[$spec['cover']], [], $translations, $days, [], onlyNew: true);
+                if ($tour === null) {
+                    continue;
+                }
+                $this->tourPublication->publish($owner, $tour);
+                $created[] = $slug;
+            }
+
+            DB::afterCommit(fn () => $this->cache->bump('sitemap'));
+
+            return $created;
+        });
+    }
+
     /**
      * @param  list<string>|null  $only
      * @return array<string, Media>
@@ -176,6 +274,42 @@ class ApprovedContentLoader
         ];
 
         if ($only !== null) {
+            $catalog['pleiku'] = [
+                'file' => 'pleiku-tour.webp', 'mime' => 'image/webp',
+                'en' => 'Bien Ho lake near Pleiku', 'vi' => 'Biển Hồ gần Pleiku',
+            ];
+            $catalog['kon_tum'] = [
+                'file' => 'kon-tum-tour.webp', 'mime' => 'image/webp',
+                'en' => 'Wooden cathedral in Kon Tum', 'vi' => 'Nhà thờ gỗ Kon Tum',
+            ];
+            $catalog['lak_lake'] = [
+                'file' => 'lak-lake-tour.webp', 'mime' => 'image/webp',
+                'en' => 'Lak Lake in Dak Lak', 'vi' => 'Hồ Lắk ở Đắk Lắk',
+            ];
+            $catalog['hai_van'] = [
+                'file' => 'hai-van-tour.webp', 'mime' => 'image/webp',
+                'en' => 'Mountain foothills at the Hai Van Pass near Lang Co', 'vi' => 'Sườn núi đèo Hải Vân gần Lăng Cô',
+            ];
+            $catalog['cat_tien'] = [
+                'file' => 'cat-tien-tour.webp', 'mime' => 'image/webp',
+                'en' => 'Bau Sau wetland in Cat Tien National Park', 'vi' => 'Vùng đất ngập nước Bàu Sấu tại Vườn quốc gia Cát Tiên',
+            ];
+            $catalog['mang_den'] = [
+                'file' => 'mang-den-tour.webp', 'mime' => 'image/webp',
+                'en' => 'Pa Sy waterfall in Mang Den', 'vi' => 'Thác Pa Sỹ tại Măng Đen',
+            ];
+            $catalog['hue'] = [
+                'file' => 'hue-tour.webp', 'mime' => 'image/webp',
+                'en' => 'Meridian Gate at the Imperial City of Hue', 'vi' => 'Ngọ Môn tại Đại Nội Huế',
+            ];
+            $catalog['saigon'] = [
+                'file' => 'saigon-skyline.webp', 'mime' => 'image/webp',
+                'en' => 'Ho Chi Minh City skyline', 'vi' => 'Đường chân trời TP. Hồ Chí Minh',
+            ];
+            $catalog['mui_ne'] = [
+                'file' => 'mui-ne-harbour.webp', 'mime' => 'image/webp',
+                'en' => 'Fishing boats at Mui Ne harbour', 'vi' => 'Thuyền đánh cá tại bến Mũi Né',
+            ];
             $catalog = array_intersect_key($catalog, array_flip($only));
         }
         $result = [];
@@ -809,11 +943,15 @@ class ApprovedContentLoader
         array $translations,
         array $days,
         array $stops,
-    ): Tour {
-        return DB::transaction(function () use ($enSlug, $attributes, $cover, $gallery, $translations, $days, $stops): Tour {
+        bool $onlyNew = false,
+    ): ?Tour {
+        return DB::transaction(function () use ($enSlug, $attributes, $cover, $gallery, $translations, $days, $stops, $onlyNew): ?Tour {
             $tour = Tour::query()
                 ->whereHas('translations', fn ($q) => $q->where('locale', Locale::English->value)->where('slug', $enSlug))
                 ->first() ?? new Tour;
+            if ($onlyNew && $tour->exists) {
+                return null;
+            }
 
             // Preserve Owner-set price if already configured on an existing draft/published record
             if ($tour->exists && $attributes['price_vnd'] === null && $tour->price_vnd !== null) {
@@ -847,7 +985,10 @@ class ApprovedContentLoader
                 $dayNumbers[] = $daySpec['day_number'];
                 $day = TourDay::query()->updateOrCreate(
                     ['tour_id' => $tour->id, 'day_number' => $daySpec['day_number']],
-                    ['media_id' => $daySpec['media_id']],
+                    [
+                        'media_id' => $daySpec['media_id'],
+                        ...array_intersect_key($daySpec, array_flip(TourDay::DETAIL_FIELDS)),
+                    ],
                 );
 
                 foreach (Locale::cases() as $locale) {

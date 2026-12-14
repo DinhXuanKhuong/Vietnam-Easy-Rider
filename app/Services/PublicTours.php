@@ -8,6 +8,7 @@ use App\Models\RegionTranslation;
 use App\Models\Tour;
 use App\Models\TourCategoryTranslation;
 use App\Models\TourTranslation;
+use App\Support\PriceFormatter;
 use App\Support\PublicCache;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -26,6 +27,7 @@ class PublicTours
         'tour_translations.slug',
         'tour_translations.title',
         'tour_translations.excerpt',
+        'tour_translations.highlights',
         'tour_translations.start_location',
         'tour_translations.end_location',
     ];
@@ -69,9 +71,19 @@ class PublicTours
                 $filters[$key] = $value;
             }
         }
-        foreach (['duration' => ['1', '2-3', '4+'], 'sort' => ['price', 'duration']] as $key => $values) {
+        foreach (['duration' => ['1', '2-3', '4+'], 'sort' => ['price', 'duration'], 'format' => ['easy-rider', 'self-riding']] as $key => $values) {
             if (in_array($input[$key] ?? null, $values, true)) {
                 $filters[$key] = $input[$key];
+            }
+        }
+        $destination = $input['destination'] ?? null;
+        if (is_string($destination) && mb_strlen($destination) <= 255 && trim($destination) !== '') {
+            $filters['destination'] = trim($destination);
+        }
+        foreach (['min_price', 'max_price'] as $key) {
+            $amount = $input[$key] ?? null;
+            if (is_string($amount) && preg_match('/\A[0-9]{1,12}\z/', $amount)) {
+                $filters[$key] = (int) $amount;
             }
         }
         if (is_string($input['q'] ?? null)) {
@@ -91,7 +103,7 @@ class PublicTours
             $catKey = $category ? (string) $category->tour_category_id : 'all';
             $payload = app(PublicCache::class)->remember(
                 'tours',
-                "catalog:{$locale->value}:{$catKey}:p{$page}",
+                "catalog:v2:{$locale->value}:{$catKey}:p{$page}",
                 function () use ($locale, $category, $page): array {
                     $paginator = $this->runCatalogQuery($locale, [], $category, $page);
 
@@ -123,11 +135,15 @@ class PublicTours
 
     public function choices(Locale $locale): array
     {
-        return app(PublicCache::class)->remember('tours', "choices:{$locale->value}", fn (): array => [
+        return app(PublicCache::class)->remember('tours', "choices:v2:{$locale->value}", fn (): array => [
             'regions' => RegionTranslation::query()->where('locale', $locale->value)
                 ->whereHas('region.tours', fn (Builder $tour) => $tour->published())
                 ->orderBy('name')->pluck('name', 'slug'),
             'categories' => $this->categories($locale)->orderBy('name')->pluck('name', 'slug'),
+            'destinations' => TourTranslation::query()->where('locale', $locale->value)
+                ->whereHas('tour', fn (Builder $tour) => $tour->published())
+                ->whereNotNull('end_location')->where('end_location', '!=', '')
+                ->distinct()->orderBy('end_location')->pluck('end_location'),
         ]);
     }
 
@@ -136,7 +152,7 @@ class PublicTours
     {
         return app(PublicCache::class)->remember(
             'tours',
-            "related:{$locale->value}:{$tour->id}",
+            "related:v2:{$locale->value}:{$tour->id}",
             fn (): Collection => $this->localizedTours($locale)->where('tours.id', '!=', $tour->id)
                 ->where(fn (Builder $query) => $query->where('tours.tour_category_id', $tour->tour_category_id)
                     ->orWhere('tours.region_id', $tour->region_id))
@@ -158,10 +174,31 @@ class PublicTours
             $query->whereHas('tour.region.translations', fn (Builder $translation) => $translation
                 ->where('locale', $locale->value)->where('slug', $filters['region']));
         }
+        if (isset($filters['destination'])) {
+            $query->where('tour_translations.end_location', $filters['destination']);
+        }
+        match ($filters['format'] ?? null) {
+            'easy-rider' => $query->where('tours.easy_rider', true),
+            'self-riding' => $query->where('tours.self_riding', true),
+            default => null,
+        };
+        $price = $locale === Locale::English
+            ? 'COALESCE(tours.price_usd, ROUND(tours.price_vnd * 1.0 / ?))'
+            : 'tours.price_vnd';
+        $priceBindings = $locale === Locale::English ? [app(PriceFormatter::class)->vndPerUsd()] : [];
+        if (isset($filters['min_price']) || isset($filters['max_price'])) {
+            $query->where('tours.quote_only', false);
+            if (isset($filters['min_price'])) {
+                $query->whereRaw("$price >= ?", [...$priceBindings, $filters['min_price']]);
+            }
+            if (isset($filters['max_price'])) {
+                $query->whereRaw("$price <= ?", [...$priceBindings, $filters['max_price']]);
+            }
+        }
         match ($filters['duration'] ?? null) {
             '1' => $query->where('tours.duration_days', 1),
             '2-3' => $query->whereBetween('tours.duration_days', [2, 3]),
-            '4+' => $query->where('tours.duration_days', '>=', 4),
+            '4+' => $query->whereRaw('COALESCE(tours.max_duration_days, tours.duration_days) >= 4'),
             default => null,
         };
         if (isset($filters['q'])) {
@@ -170,7 +207,9 @@ class PublicTours
                 ->orWhereLike('tour_translations.excerpt', $term)->orWhereLike('tour_translations.body', $term));
         }
         match ($filters['sort'] ?? null) {
-            'price' => $query->orderBy('tours.price_vnd'),
+            'price' => $query
+                ->orderByRaw("CASE WHEN tours.quote_only OR $price IS NULL THEN 1 ELSE 0 END", $priceBindings)
+                ->orderByRaw($price, $priceBindings),
             'duration' => $query->orderBy('tours.duration_days'),
             default => $query->orderByDesc('tours.is_featured')->orderByDesc('tours.published_at'),
         };

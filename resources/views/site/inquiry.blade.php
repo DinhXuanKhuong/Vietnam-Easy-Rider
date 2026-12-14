@@ -99,6 +99,9 @@
                 @php($defaultMessage = ($tourTitle ?? null)
                     ? __('inquiry.tour_message', ['tour' => $tourTitle])
                     : (($rentalTitle ?? null) ? __('inquiry.rental_message', ['rental' => $rentalTitle]) : ''))
+                @if ($ridingFormat ?? null)
+                    @php($defaultMessage .= ' '.__('tours.preferred_format', ['format' => __('tours.'.$ridingFormat)]))
+                @endif
                 <textarea name="message" rows="4" maxlength="1200" required @error('message') aria-invalid="true" aria-describedby="error-message" @enderror>{{ old('message', $defaultMessage) }}</textarea>
             </label>
             @error('message') <p id="error-message" class="field-error">{{ $message }}</p> @enderror

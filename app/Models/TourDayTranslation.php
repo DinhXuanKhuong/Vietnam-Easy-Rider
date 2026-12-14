@@ -11,7 +11,9 @@ class TourDayTranslation extends ContentTranslation
     /** @use HasFactory<TourDayTranslationFactory> */
     use HasFactory;
 
-    protected $fillable = ['locale', 'title', 'description', 'destination'];
+    public const FIELDS = ['title', 'description', 'destination', 'origin', 'meals', 'accommodation'];
+
+    protected $fillable = ['locale', ...self::FIELDS];
 
     protected function textRules(): array
     {
@@ -19,6 +21,9 @@ class TourDayTranslation extends ContentTranslation
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'destination' => ['nullable', 'string', 'max:255'],
+            'origin' => ['nullable', 'string', 'max:255'],
+            'meals' => ['nullable', 'string', 'max:255'],
+            'accommodation' => ['nullable', 'string', 'max:255'],
         ];
     }
 

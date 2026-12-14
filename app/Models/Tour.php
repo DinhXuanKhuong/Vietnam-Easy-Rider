@@ -25,10 +25,14 @@ class Tour extends Model
         'price_unit' => PriceUnit::Person->value,
         'status' => PublishStatus::Draft->value,
         'is_featured' => false,
+        'easy_rider' => true,
+        'self_riding' => false,
+        'quote_only' => false,
     ];
 
     protected $fillable = [
         'region_id', 'tour_category_id', 'duration_days', 'duration_nights',
+        'max_duration_days', 'easy_rider', 'self_riding', 'quote_only',
         'distance_km', 'price_vnd', 'price_usd', 'price_unit', 'is_featured',
     ];
 
@@ -38,6 +42,10 @@ class Tour extends Model
             'duration_days' => 'integer',
             'duration_nights' => 'integer',
             'distance_km' => 'integer',
+            'max_duration_days' => 'integer',
+            'easy_rider' => 'boolean',
+            'self_riding' => 'boolean',
+            'quote_only' => 'boolean',
             'price_vnd' => 'integer',
             'price_usd' => 'integer',
             'price_unit' => PriceUnit::class,
@@ -53,12 +61,20 @@ class Tour extends Model
             Validator::make($tour->getAttributes(), [
                 'duration_days' => ['required', 'integer', 'between:1,65535'],
                 'duration_nights' => ['required', 'integer', 'min:0', 'lte:duration_days'],
+                'max_duration_days' => ['nullable', 'integer', 'gt:duration_days', 'max:65535'],
                 'distance_km' => ['nullable', 'integer', 'between:1,65535'],
                 'price_vnd' => ['nullable', 'integer', 'between:0,99999999999999'],
                 'price_usd' => ['nullable', 'integer', 'between:0,999999999'],
                 'price_unit' => ['required'],
             ])->validate();
         });
+    }
+
+    public function durationLabel(Locale $locale): string
+    {
+        return $this->max_duration_days === null
+            ? trans_choice('tours.days', $this->duration_days, locale: $locale->value)
+            : __('tours.duration_range', ['min' => $this->duration_days, 'max' => $this->max_duration_days], $locale->value);
     }
 
     public function region(): BelongsTo

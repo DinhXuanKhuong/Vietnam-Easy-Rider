@@ -174,3 +174,20 @@ footer .brand-logo { filter: invert(1) }
 .catalog-facts strong { color: var(--forest) }
 .catalog-stops a { display: inline-block; padding-block: .4rem }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+
+.tour-filter-panel { margin-block: 1rem 1.5rem; border-block: 1px solid var(--sand); background: var(--paper) }
+.tour-filter-panel summary { cursor: pointer; min-height: 44px; padding: .75rem 1.2rem; font-weight: 700; color: var(--forest) }
+.tour-filter-panel .catalog-filters { margin: 0; border-bottom: 0 }
+.tour-card-highlights { padding-inline-start: 1.15rem; margin: .5rem 0 .9rem; color: var(--muted) }
+.tour-details-link { display: inline-flex; gap: .45rem; align-items: center; min-height: 44px; margin-top: .35rem }
+.tour-route-map { background: var(--paper); border: 1px solid var(--sand); padding: clamp(1rem, 3vw, 1.6rem) }
+.tour-route-map .catalog-stops { display: flex; flex-wrap: wrap; gap: .45rem; padding: 0; list-style: none }
+.tour-route-map .stop-chip { padding: .45rem .65rem }
+.day-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .75rem 1rem; margin-block: .9rem; padding-block: .8rem; border-top: 1px solid var(--sand) }
+.day-facts dt { color: var(--forest); font-weight: 650 }
+.day-facts dd { margin: 0; color: var(--muted) }
+.itinerary-day-card > .day-badge { margin-bottom: .5rem }
+.tour-format-links { display: flex; flex-wrap: wrap; list-style: none; padding: 0; gap: .4rem 1rem }
+.tour-format-links a { display: inline-flex; align-items: center; min-height: 44px }
+.itinerary-figure { margin: .7rem 0 0 }
+.itinerary-figure figcaption { margin-top: .35rem; color: var(--muted); font-size: .9rem }
