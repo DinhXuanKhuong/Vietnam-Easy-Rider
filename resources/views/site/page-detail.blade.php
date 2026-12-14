@@ -25,7 +25,7 @@
         @if ($isAbout)
             <div class="about-split">
                 <figure class="vintage-frame">
-                    <img src="/site-preview/media/vintage-easy-rider-hero.webp" alt="{{ $english ? 'Archival photograph of original Vietnam Easy Rider guides cruising with travellers on classic motorbikes' : 'Ảnh tư liệu các hướng dẫn viên Vietnam Easy Rider nguyên bản đồng hành cùng du khách trên những chiếc xe máy cổ điển' }}" width="604" height="403" loading="eager" fetchpriority="high" decoding="async">
+                    <img src="/site-preview/media/about-easy-rider-archive.png" alt="{{ $english ? 'Archival photo of two Vietnam Easy Rider guides carrying passengers on a highway' : 'Ảnh tư liệu hai hướng dẫn viên Vietnam Easy Rider chở khách trên đường' }}" width="604" height="403" loading="eager" fetchpriority="high" decoding="async">
                     <figcaption class="vintage-caption">
                         <span>{{ $english ? 'Vietnam Original Easy Rider · Since 2000' : 'Vietnam Original Easy Rider · Từ năm 2000' }}</span>
                         <span>{{ $english ? 'Da Lat → Buon Ma Thuot' : 'Đà Lạt → Buôn Ma Thuột' }}</span>

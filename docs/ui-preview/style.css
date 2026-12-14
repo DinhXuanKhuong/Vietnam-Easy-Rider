@@ -191,3 +191,5 @@ footer .brand-logo { filter: invert(1) }
 .tour-format-links a { display: inline-flex; align-items: center; min-height: 44px }
 .itinerary-figure { margin: .7rem 0 0 }
 .itinerary-figure figcaption { margin-top: .35rem; color: var(--muted); font-size: .9rem }
+
+.about-archive-photo img { display: block; width: 100%; height: auto; aspect-ratio: auto 604 / 403; object-fit: contain; filter: none }
