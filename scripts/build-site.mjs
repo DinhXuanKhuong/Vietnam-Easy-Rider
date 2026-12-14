@@ -283,6 +283,7 @@ select:focus, input:focus, textarea:focus {
   border: 1px solid rgb(176 139 87 / .35);
   filter: sepia(.12) contrast(1.04);
 }
+.vintage-frame img { aspect-ratio: auto 604 / 403; object-fit: contain; filter: none }
 .vintage-caption {
   margin-top: .65rem;
   padding-inline: .25rem;
@@ -797,6 +798,7 @@ select:focus, input:focus, textarea:focus {
 `);
 
 const localAssetUrls = html => html
+  .replace('</head>', "@include('site.favicon')\n</head>")
   .replaceAll('"/media/', '"/site-preview/media/')
   .replaceAll('<link rel="stylesheet" href="/style.css">', googleFontsLinks + '<link rel="stylesheet" href="/site-preview/style.css">')
   .replaceAll('"/style.css"', '"/site-preview/style.css"')
