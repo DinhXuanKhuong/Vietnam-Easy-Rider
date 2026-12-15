@@ -49,10 +49,10 @@ class SeoDiscoveryTest extends TestCase
         $homeEn
             ->assertHeaderMissing('X-Robots-Tag')
             ->assertSee('<meta name="robots" content="index, follow">', false)
-            ->assertSee('<link rel="canonical" href="https://vietnameasyrider.example/en/">', false)
-            ->assertSee('<link rel="alternate" hreflang="en" href="https://vietnameasyrider.example/en/">', false)
-            ->assertSee('<link rel="alternate" hreflang="vi" href="https://vietnameasyrider.example/vi/">', false)
-            ->assertSee('<link rel="alternate" hreflang="x-default" href="https://vietnameasyrider.example/en/">', false)
+            ->assertSee('<link rel="canonical" href="https://vietnameasyrider.example/en">', false)
+            ->assertSee('<link rel="alternate" hreflang="en" href="https://vietnameasyrider.example/en">', false)
+            ->assertSee('<link rel="alternate" hreflang="vi" href="https://vietnameasyrider.example/vi">', false)
+            ->assertSee('<link rel="alternate" hreflang="x-default" href="https://vietnameasyrider.example/en">', false)
             ->assertSee('<meta property="og:locale" content="en_US">', false)
             ->assertSee('<meta name="twitter:card"', false);
         $homeSchemas = $this->extractJsonLd($homeEn->getContent());
@@ -63,19 +63,19 @@ class SeoDiscoveryTest extends TestCase
         $homeVi = $this->get('/vi/')->assertOk();
         $homeVi
             ->assertHeaderMissing('X-Robots-Tag')
-            ->assertSee('<link rel="canonical" href="https://vietnameasyrider.example/vi/">', false)
-            ->assertSee('<link rel="alternate" hreflang="en" href="https://vietnameasyrider.example/en/">', false)
-            ->assertSee('<link rel="alternate" hreflang="vi" href="https://vietnameasyrider.example/vi/">', false)
-            ->assertSee('<link rel="alternate" hreflang="x-default" href="https://vietnameasyrider.example/en/">', false)
+            ->assertSee('<link rel="canonical" href="https://vietnameasyrider.example/vi">', false)
+            ->assertSee('<link rel="alternate" hreflang="en" href="https://vietnameasyrider.example/en">', false)
+            ->assertSee('<link rel="alternate" hreflang="vi" href="https://vietnameasyrider.example/vi">', false)
+            ->assertSee('<link rel="alternate" hreflang="x-default" href="https://vietnameasyrider.example/en">', false)
             ->assertSee('<meta property="og:locale" content="vi_VN">', false);
 
         // 2. Tour detail EN & VI: self-canonical (never EN->VI), reciprocal hreflang, TouristTrip + Offer + BreadcrumbList.
         $tourEn = $this->get('/en/tours/highland-loop/?utm_campaign=spring')->assertOk();
         $tourEn
             ->assertHeaderMissing('X-Robots-Tag')
-            ->assertSee('<link rel="canonical" href="https://vietnameasyrider.example/en/tours/highland-loop/">', false)
-            ->assertSee('<link rel="alternate" hreflang="vi" href="https://vietnameasyrider.example/vi/tour/vong-cung-tay-nguyen/">', false)
-            ->assertSee('<link rel="alternate" hreflang="x-default" href="https://vietnameasyrider.example/en/tours/highland-loop/">', false);
+            ->assertSee('<link rel="canonical" href="https://vietnameasyrider.example/en/tours/highland-loop">', false)
+            ->assertSee('<link rel="alternate" hreflang="vi" href="https://vietnameasyrider.example/vi/tour/vong-cung-tay-nguyen">', false)
+            ->assertSee('<link rel="alternate" hreflang="x-default" href="https://vietnameasyrider.example/en/tours/highland-loop">', false);
         $tourSchemas = $this->extractJsonLd($tourEn->getContent());
         $trip = collect($tourSchemas)->firstWhere('@type', 'TouristTrip');
         $this->assertNotNull($trip);
@@ -87,7 +87,7 @@ class SeoDiscoveryTest extends TestCase
         $rentalVi = $this->get('/vi/thue-xe/honda-xr150l/')->assertOk();
         $rentalVi
             ->assertHeaderMissing('X-Robots-Tag')
-            ->assertSee('<link rel="canonical" href="https://vietnameasyrider.example/vi/thue-xe/honda-xr150l/">', false);
+            ->assertSee('<link rel="canonical" href="https://vietnameasyrider.example/vi/thue-xe/honda-xr150l">', false);
         $rentalService = collect($this->extractJsonLd($rentalVi->getContent()))->firstWhere('@type', 'Service');
         $this->assertNotNull($rentalService);
         $this->assertSame('VND', $rentalService['offers']['priceCurrency'] ?? null);
@@ -108,7 +108,7 @@ class SeoDiscoveryTest extends TestCase
         // 5. Pagination self-canonical: page 2 keeps ?page=2 instead of canonicalizing to page 1.
         $this->get('/en/tours/?page=2')
             ->assertOk()
-            ->assertSee('<link rel="canonical" href="https://vietnameasyrider.example/en/tours/?page=2">', false);
+            ->assertSee('<link rel="canonical" href="https://vietnameasyrider.example/en/tours?page=2">', false);
 
         // 6. Search, filtered catalog, filtered FAQ, private preview, and /admin/login MUST be noindex even when allow_indexing=true.
         $this->get('/en/search/?q=highland')
@@ -139,6 +139,15 @@ class SeoDiscoveryTest extends TestCase
             ->assertOk()
             ->assertHeader('X-Robots-Tag', 'noindex, nofollow')
             ->assertDontSee('<link rel="canonical"', false);
+    }
+
+    public function test_legacy_vietnamese_faq_redirects_to_the_current_page_and_preserves_filters(): void
+    {
+        $this->get('/vi/cau-hoi-thuong-gap')->assertStatus(301)->assertRedirect('/vi/faq');
+        $this->get('/vi/cau-hoi-thuong-gap?group=tours')
+            ->assertStatus(301)->assertRedirect('/vi/faq?group=tours');
+        $this->get('/vi/faq')->assertOk();
+        $this->get('/vi/faq?group=tours')->assertOk()->assertHeader('X-Robots-Tag', 'noindex, nofollow');
     }
 
     public function test_sitemap_includes_only_published_indexable_bilingual_urls_with_lastmod_and_invalidates_immediately(): void
@@ -173,16 +182,21 @@ class SeoDiscoveryTest extends TestCase
         $xml = $response->getContent();
         $parsed = simplexml_load_string($xml);
         $this->assertNotFalse($parsed, 'Sitemap must be valid XML.');
+        $locations = [];
+        foreach ($parsed->url as $entry) {
+            $locations[] = (string) $entry->loc;
+            $this->assertStringNotEndsWith('/', (string) $entry->loc);
+        }
 
         // Published EN + VI URLs and xhtml:link alternates + lastmod present.
-        $this->assertStringContainsString('https://vietnameasyrider.example/en/', $xml);
-        $this->assertStringContainsString('https://vietnameasyrider.example/vi/', $xml);
-        $this->assertStringContainsString('https://vietnameasyrider.example/en/tours/highland-loop/', $xml);
-        $this->assertStringContainsString('https://vietnameasyrider.example/vi/tour/vong-cung-tay-nguyen/', $xml);
-        $this->assertStringContainsString('https://vietnameasyrider.example/en/motorbike-rental/honda-xr150l/', $xml);
-        $this->assertStringContainsString('https://vietnameasyrider.example/vi/thue-xe/honda-xr150l/', $xml);
-        $this->assertStringContainsString('https://vietnameasyrider.example/en/riding-lessons/', $xml);
-        $this->assertStringContainsString('https://vietnameasyrider.example/en/blog/packing-guide/', $xml);
+        $this->assertContains('https://vietnameasyrider.example/en', $locations);
+        $this->assertContains('https://vietnameasyrider.example/vi', $locations);
+        $this->assertStringContainsString('https://vietnameasyrider.example/en/tours/highland-loop', $xml);
+        $this->assertStringContainsString('https://vietnameasyrider.example/vi/tour/vong-cung-tay-nguyen', $xml);
+        $this->assertStringContainsString('https://vietnameasyrider.example/en/motorbike-rental/honda-xr150l', $xml);
+        $this->assertStringContainsString('https://vietnameasyrider.example/vi/thue-xe/honda-xr150l', $xml);
+        $this->assertStringContainsString('https://vietnameasyrider.example/en/riding-lessons', $xml);
+        $this->assertStringContainsString('https://vietnameasyrider.example/en/blog/packing-guide', $xml);
         $this->assertStringContainsString('hreflang="x-default"', $xml);
         $this->assertStringContainsString('<lastmod>', $xml);
 

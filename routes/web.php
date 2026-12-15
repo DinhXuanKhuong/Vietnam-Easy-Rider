@@ -6,9 +6,15 @@ use App\Http\Controllers\MediaController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\SiteController;
 use App\Http\Middleware\SetPublicLocale;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/en/', 302);
+Route::redirect('/', '/en', 302);
+Route::get('/vi/cau-hoi-thuong-gap', static function (Request $request) {
+    $query = $request->getQueryString();
+
+    return redirect('/vi/faq'.($query === null ? '' : '?'.$query), 301);
+});
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('seo.robots');
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
 Route::get('/credits.html', [SiteController::class, 'credits']);
