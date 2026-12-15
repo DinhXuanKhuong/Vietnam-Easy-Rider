@@ -61,4 +61,4 @@ vendor/bin/pint --test
 
 PR vào `dev` phải đặt tên nhánh theo số issue và ghi `Refs #<số issue>` ở đầu một dòng trong mô tả. PR phát hành vào `main` dùng nhánh `dev`.
 
-Job `laravel-ci` cài từ hai lockfile, build frontend, chạy Pint và chạy cùng bộ PHPUnit trên SQLite và MySQL 8.4. Job báo lỗi khi Composer audit có cảnh báo hoặc npm audit có cảnh báo mức `high` trở lên. MySQL trong CI dùng dữ liệu thử. Phiên bản DB của hosting sẽ được xác nhận ở issue #3.
+Job `laravel-ci` cài từ hai lockfile, build frontend, chạy Pint và chạy cùng bộ PHPUnit trên SQLite, MariaDB 12.3.4 tương ứng Hostinger và MySQL 8.4 để kiểm tra khả năng tương thích. Job báo lỗi khi Composer audit có cảnh báo hoặc npm audit có cảnh báo mức `high` trở lên. Các DB CI chỉ dùng dữ liệu thử. Khi tái hiện lỗi liên quan DB ở local, dùng MariaDB 12.3.4, `DB_CONNECTION=mysql` và một DB thử riêng. Xem [ADR-01](docs/DECISIONS.md#adr-01--php-và-cơ-sở-dữ-liệu) và [hồ sơ kiểm thử](docs/LARAVEL_SPIKE.md).
