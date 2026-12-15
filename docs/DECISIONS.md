@@ -22,3 +22,21 @@ Dùng **MariaDB 12.3.4** với InnoDB và utf8mb4 làm môi trường kiểm th�
 Giới hạn ứng dụng là 8 MB và 12 megapixel mỗi ảnh. Hostinger đã xác minh 512 MB PHP memory, 256 MB upload/POST và GD WebP. Chạy scheduler mỗi phút, queue dừng khi hết việc với `--max-time=40 --timeout=25`. Dùng Resend SMTP và backup mã hóa trên R2.
 
 Nếu host tương lai thiếu PHP 8.5, GD WebP, quyền trỏ `public/`, hoặc không đáp ứng cron/SMTP, thử ứng viên trên staging với cùng lockfile, chạy kiểm thử tích hợp và restore trước khi đề xuất chuyển. MySQL 8.4 là phương án tương thích nếu MariaDB không có sẵn. [Hồ sơ hosting](HOSTING_EVALUATION.md) · [Kết quả spike](LARAVEL_SPIKE.md).
+
+## Đầu vào kinh doanh và giao diện P0
+
+Owner xác nhận các nội dung dưới đây ngày 15/12/2026 trong [Issue #4](https://github.com/DinhXuanKhuong/Vietnam-Easy-Rider/issues/4). Dữ liệu trên website được đồng bộ qua [Issue #109](https://github.com/DinhXuanKhuong/Vietnam-Easy-Rider/issues/109).
+
+| Hạng mục | Quyết định |
+| --- | --- |
+| Thương hiệu, địa chỉ và liên hệ | Buon Ma Thuot Easy Rider, 218 Hung Vuong St, Buon Ma Thuot, Dak Lak, Vietnam. Số liên hệ +84 772 219 890, email booking@bmteasyrider.com. Dùng logo, bộ favicon và tài sản hình ảnh có quyền sử dụng theo nguồn Owner duyệt. |
+| Ngôn ngữ và URL | Tiếng Anh mặc định. URL gốc chuyển đến `/en`. Bản Việt ở `/vi`. Giữ URL đã xuất bản và chuyển hướng nếu đổi slug. |
+| Tour | Khởi hành từ Buôn Ma Thuột. Tour đã chốt giá dùng 80 USD hoặc 2.000.000 ₫ mỗi khách/ngày, gồm chỗ ngủ, vé tham quan và xăng. Giữ báo giá riêng cho tour mới đến khi lịch trình và dịch vụ được xác nhận. Điều kiện đổi/hủy trước 10 ngày qua email và không đặt cọc/thanh toán trước áp dụng cho tour. |
+| Thuê xe | Dùng bảng giá thuê theo ngày đã duyệt ở #97. Honda CRF300L có giá 30 USD hoặc 800.000 ₫/ngày. Tiền cọc, giấy tờ và đổi/hủy xác nhận riêng với từng khách thuê. |
+| Dạy lái | Giữ 50 USD/ngày ở bản Anh và 1.300.000 ₫/ngày ở bản Việt. |
+| Hiển thị tiền tệ | Bản Việt dùng VND, bản Anh ưu tiên giá USD Owner đã duyệt. Nếu chỉ có VND, cho phép hiển thị USD tham khảo theo tỷ giá cấu hình 26.667 ₫/USD. Tour đang báo giá vẫn giữ thông báo báo giá. |
+| Bản đồ | Thêm nút Google Maps chỉ đường đến địa chỉ 218 Hùng Vương đã xác nhận, dùng truy vấn địa chỉ khi chưa có link ghim riêng. Giữ liên kết hồ sơ Google Maps Đà Lạt làm nguồn đánh giá. |
+| Quyền Editor | Cho phép tạo, sửa và xem trước bản nháp. Owner quản lý nội dung đã xuất bản, publish/archive và xem thông tin booking. |
+| Chính sách và nội dung | Bản Anh–Việt của Điều khoản và Quyền riêng tư đã được duyệt và phát hành ở #100. Giữ mốc 365 ngày theo chính sách đã duyệt. Fixture chỉ dùng local/test. |
+
+Bố cục trang chủ, chi tiết tour, mobile và trang quản trị đã có mẫu [giao diện song ngữ](ui-preview/README.md), kiểm tra responsive ở #78 và nghiệm thu staging ở #37. Owner đã thử xuất bản tour Anh–Việt qua admin ở #17.
