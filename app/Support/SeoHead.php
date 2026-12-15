@@ -26,8 +26,11 @@ class SeoHead
 
         $base = rtrim((string) config('app.url', 'http://localhost'), '/');
         $path = '/'.ltrim($pathOrUrl, '/');
+        $pathLength = strcspn($path, '?#');
+        // Match public/.htaccess, which redirects app paths ending in a slash.
+        $canonicalPath = rtrim(substr($path, 0, $pathLength), '/') ?: '/';
 
-        return $base.$path;
+        return $base.$canonicalPath.substr($path, $pathLength);
     }
 
     public static function applyRobotsHeader(Response $response, bool $indexable): Response
