@@ -185,7 +185,7 @@ class SeoDiscoveryTest extends TestCase
         $locations = [];
         foreach ($parsed->url as $entry) {
             $locations[] = (string) $entry->loc;
-            $this->assertStringNotEndsWith('/', (string) $entry->loc);
+            $this->assertFalse(str_ends_with((string) $entry->loc, '/'));
         }
 
         // Published EN + VI URLs and xhtml:link alternates + lastmod present.
