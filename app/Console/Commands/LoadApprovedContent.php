@@ -13,7 +13,8 @@ class LoadApprovedContent extends Command
         {--owner= : Email of the Owner admin account used to record publication audit logs}
         {--media-dir= : Optional override path to Owner-approved media assets}
         {--bmt-routes-only : Load only the countryside and Da Lat tour routes}
-        {--multi-day-collection : Publish only the seven multi-day itineraries with pricing by request}';
+        {--multi-day-collection : Publish only the seven multi-day itineraries with pricing by request}
+        {--rental-fleet : Publish only the seven motorbikes from the original rental catalogue}';
 
     protected $description = 'Idempotently load Owner-approved bilingual content and structured drafts for launch review';
 
@@ -38,12 +39,25 @@ class LoadApprovedContent extends Command
 
         $mediaDir = $this->option('media-dir');
         $routesOnly = (bool) $this->option('bmt-routes-only');
-        if ($this->option('multi-day-collection')) {
-            if ($routesOnly) {
-                $this->error('Choose one tour import option.');
+        $multiDay = (bool) $this->option('multi-day-collection');
+        $rentalFleet = (bool) $this->option('rental-fleet');
+        if (count(array_filter([$routesOnly, $multiDay, $rentalFleet])) > 1) {
+            $this->error('Choose one content import option.');
 
-                return self::INVALID;
+            return self::INVALID;
+        }
+
+        if ($rentalFleet) {
+            $rentals = $loader->loadRentalFleet($owner);
+            $this->info('Published '.count($rentals).' rental models.');
+            foreach ($rentals as $slug) {
+                $this->line('/en/motorbike-rental/'.$slug.'/');
             }
+
+            return self::SUCCESS;
+        }
+
+        if ($multiDay) {
             $created = $loader->loadMultiDayCollection($owner, $mediaDir ?: public_path('site-preview/media'));
             $this->info('Published '.count($created).' new tour pages.');
             foreach ($created as $slug) {

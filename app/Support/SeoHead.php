@@ -263,7 +263,7 @@ class SeoHead
         Locale $locale,
         ?int $priceVnd,
         ?string $imageUrl,
-        ?int $priceUsd = null,
+        int|float|null $priceUsd = null,
     ): array {
         $settings = $this->siteSettings->all();
         $brandName = ($settings['brand']['site_name'] ?? null) ?: 'Vietnam Easy Rider';
