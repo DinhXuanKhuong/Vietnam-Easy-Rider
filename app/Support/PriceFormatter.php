@@ -65,7 +65,7 @@ class PriceFormatter
 
         $formatted = Number::format($amount, locale: $this->numberLocale($locale));
 
-        return __('tours.price_'.$tour->price_unit->value, ['amount' => $formatted], $locale->value);
+        return $this->withReferenceLabel(__('tours.price_'.$tour->price_unit->value, ['amount' => $formatted], $locale->value), $locale, $tour->price_usd);
     }
 
     public function formatRental(Rental $rental, Locale $locale): ?string
@@ -78,7 +78,7 @@ class PriceFormatter
         $precision = fmod($amount, 1.0) !== 0.0 ? 2 : 0;
         $formatted = Number::format($amount, precision: $precision, locale: $this->numberLocale($locale));
 
-        return __('rentals.price_day', ['amount' => $formatted], $locale->value);
+        return $this->withReferenceLabel(__('rentals.price_day', ['amount' => $formatted], $locale->value), $locale, $rental->price_usd);
     }
 
     public function formatLesson(LessonService $lesson, Locale $locale, ?string $customUnitLabel = null): ?string
@@ -93,7 +93,7 @@ class PriceFormatter
             ? $customUnitLabel
             : __('lessons.unit_'.$lesson->price_unit->value, [], $locale->value);
 
-        return __('lessons.price', ['amount' => $formatted, 'unit' => $unitLabel], $locale->value);
+        return $this->withReferenceLabel(__('lessons.price', ['amount' => $formatted, 'unit' => $unitLabel], $locale->value), $locale, $lesson->price_usd);
     }
 
     /** @return array<string, mixed>|null */
@@ -110,6 +110,11 @@ class PriceFormatter
             'price' => $amount,
             'url' => $url,
         ];
+    }
+
+    private function withReferenceLabel(string $price, Locale $locale, int|float|null $priceUsd): string
+    {
+        return $locale === Locale::English && $priceUsd === null ? $price.' (estimated conversion)' : $price;
     }
 
     private function numberLocale(Locale $locale): string

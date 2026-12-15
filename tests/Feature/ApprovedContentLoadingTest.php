@@ -16,9 +16,11 @@ use App\Models\LessonService;
 use App\Models\Media;
 use App\Models\Page;
 use App\Models\Rental;
+use App\Models\RentalPublicSlug;
 use App\Models\Review;
 use App\Models\SiteSetting;
 use App\Models\Tour;
+use App\Models\TourPublicSlug;
 use App\Models\User;
 use App\Services\LaunchContentAudit;
 use App\Services\SiteSettings;
@@ -127,7 +129,7 @@ class ApprovedContentLoadingTest extends TestCase
         $enHome->assertSee('Vietnam Easy Rider')
             ->assertSee('+84 772 219 890')
             ->assertSee('https://wa.me/84772219890')
-            ->assertSee('$75 USD')
+            ->assertSee('$80 USD')
             ->assertSee('$50 USD / day')
             ->assertDontSee('Local fixture data')
             ->assertDontSee('.test');
@@ -141,7 +143,7 @@ class ApprovedContentLoadingTest extends TestCase
         $this->get('/en/tours/buon-ma-thuot-to-da-lat-2-days')->assertOk()
             ->assertSee('<h1>Buon Ma Thuot to Da Lat</h1>', false)
             ->assertSee('<strong class="tabular">2 days / 1 night</strong>', false)
-            ->assertSee('$75 USD / person / day')
+            ->assertSee('$80 USD / person / day')
             ->assertSee('Fuel for the tour')
             ->assertSee('Dray Nur Waterfall')
             ->assertSee('Lak Lake');
@@ -170,10 +172,10 @@ class ApprovedContentLoadingTest extends TestCase
         // Published rentals & riding lessons show USD on EN and VND on VI
         $this->get('/en/motorbike-rental/')->assertOk()
             ->assertSee('Honda CRF300L Dual-Sport Rental')
-            ->assertSee('$50 USD / day');
+            ->assertSee('$30 USD / day');
         $this->get('/vi/thue-xe/')->assertOk()
             ->assertSee('Thuê Xe Địa Hình Honda CRF300L')
-            ->assertSee('1.300.000 ₫ / ngày');
+            ->assertSee('800.000 ₫ / ngày');
         $this->get('/en/riding-lessons/')->assertOk()
             ->assertSee('Motorbike Riding Lessons in Buon Ma Thuot')
             ->assertSee('$50 USD / day');
@@ -212,6 +214,53 @@ class ApprovedContentLoadingTest extends TestCase
         $this->assertSame(PublishStatus::Draft, $privacy->status);
         $this->assertStringContainsString('Reply to the email we sent', $terms->translation(Locale::English)->body);
         $this->assertStringContainsString('365 ngày', $privacy->translation(Locale::Vietnamese)->body);
+    }
+
+    public function test_approved_price_migration_updates_existing_bilingual_pages_without_changing_quote_only_tours(): void
+    {
+        $tour = Tour::factory()->create(['status' => PublishStatus::Published, 'published_at' => now()->subHour(), 'price_usd' => 75, 'price_vnd' => 2000000]);
+        $tour->translations()->create([
+            'locale' => Locale::English,
+            'slug' => 'buon-ma-thuot-to-da-lat-2-days',
+            'title' => 'Two-day test tour',
+            'included' => ['Hotel stay', 'Entrance fees'],
+            'meta_description' => 'Test rate $75 USD / person / day.',
+        ]);
+        $tour->translations()->create([
+            'locale' => Locale::Vietnamese,
+            'slug' => 'buon-ma-thuot-di-da-lat-2-ngay',
+            'title' => 'Tour thử hai ngày',
+            'included' => ['Khách sạn', 'Vé tham quan', 'Xăng xe'],
+        ]);
+        $rental = Rental::factory()->published()->create(['price_usd' => 50, 'price_vnd' => 1300000]);
+        $rental->translations()->create(['locale' => Locale::English, 'slug' => 'honda-crf300l', 'title' => 'Test CRF300L']);
+        $rental->translations()->create(['locale' => Locale::Vietnamese, 'slug' => 'thue-xe-honda-crf300l', 'title' => 'Xe thử CRF300L']);
+        foreach ($tour->translations as $translation) {
+            TourPublicSlug::query()->create(['tour_id' => $tour->id, 'locale' => $translation->locale, 'slug' => $translation->slug]);
+        }
+        foreach ($rental->translations as $translation) {
+            RentalPublicSlug::query()->create(['rental_id' => $rental->id, 'locale' => $translation->locale, 'slug' => $translation->slug]);
+        }
+        $quote = Tour::factory()->create(['status' => PublishStatus::Published, 'published_at' => now()->subHour(), 'quote_only' => true]);
+
+        $this->get('/en/motorbike-rental/honda-crf300l')->assertOk()->assertSee('$50 USD / day');
+
+        $migration = require database_path('migrations/2026_12_15_140000_update_approved_dalat_and_crf300l_prices.php');
+        $migration->up();
+        $migration->up();
+
+        $this->get('/en/motorbike-rental/honda-crf300l')->assertOk()
+            ->assertSee('$30 USD / day')->assertSee('"price":30', false)->assertDontSee('estimated conversion');
+        $this->get('/vi/thue-xe/thue-xe-honda-crf300l')->assertOk()
+            ->assertSee('800.000 ₫ / ngày')->assertSee('"price":800000', false);
+        $this->get('/en/tours/buon-ma-thuot-to-da-lat-2-days')->assertOk()
+            ->assertSee('$80 USD / person / day')->assertSee('Fuel for the tour')->assertDontSee('$75 USD');
+        $this->get('/vi/tour/buon-ma-thuot-di-da-lat-2-ngay')->assertOk()
+            ->assertSee('2.000.000 ₫ / người / ngày')->assertSee('Xăng xe');
+
+        $this->assertTrue($quote->refresh()->quote_only);
+        $this->assertSame(['Khách sạn', 'Vé tham quan', 'Xăng xe'], $tour->refresh()->translation(Locale::Vietnamese)->included);
+        $this->assertSame(['Hotel stay', 'Entrance fees', 'Fuel for the tour'], $tour->translation(Locale::English)->included);
     }
 
     public function test_buon_ma_thuot_routes_only_load_preserves_existing_tour_and_unrelated_content(): void
