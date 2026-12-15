@@ -16,7 +16,7 @@ Tài liệu bàn giao cuối dự án và lịch bảo trì định kỳ cho Iss
 | **Database (MySQL 8.4)** | Tài khoản DB ứng dụng riêng (least privilege) trong `shared/.env` | `chmod 600 shared/.env`, không dùng user `root` cho app | [ ] Đã bàn giao |
 | **Admin Panel (`/admin`)** | Tài khoản `Owner` (`AdminRole::Owner`) | Đã bật MFA Authenticator App + lưu Recovery Codes | [ ] Đã bàn giao |
 | **SMTP / Email gửi đi** | Tài khoản SMTP riêng + SPF/DKIM/DMARC trên DNS | Kiểm tra gửi thử bằng `php artisan notifications:demo-mail` | [ ] Đã bàn giao |
-| **Off-Host Backup & Key** | Quyền truy cập kho backup ngoài host (S3/R2/Drive) + `/etc/vietnam-easy-rider/backup.key` | Lưu bản sao `backup.key` trong Password Manager của Owner | [ ] Đã bàn giao |
+| **Off-Host Backup & Key** | Quyền truy cập kho backup Cloudflare R2 + khóa giải mã lưu riêng | Lưu bản sao `backup.key` trong Password Manager của Owner | [ ] Đã bàn giao |
 | **Google Search Console** | Quyền Owner property cho domain chính thức | Nộp `https://<domain>/sitemap.xml` sau khi bật `SEO_ALLOW_INDEXING=true` | [ ] Đã bàn giao |
 
 ---
@@ -27,12 +27,12 @@ Tài liệu bàn giao cuối dự án và lịch bảo trì định kỳ cho Iss
 - [ ] Kiểm tra `/admin/inquiries` và hộp thư `INQUIRY_NOTIFICATION_TO`; phản hồi yêu cầu mới trong vòng **24 giờ**.
 - [ ] Kiểm tra không có yêu cầu nào bị đánh dấu lỗi gửi email (`Delivery Failure`).
 
-### Hàng tuần — Người phụ trách: **Owner / Kỹ thuật vận hành**
+### Hàng tuần — Người chịu trách nhiệm: **Owner**
 - [ ] Kiểm tra nhật ký ứng dụng `storage/logs/laravel-*.log` (đã tự động ẩn PII) xem có lỗi 500 hoặc lỗi SMTP lặp lại không.
-- [ ] Xác nhận cron chạy đều (`notifications:dispatch-outbox`, `queue:work`, `data:prune-retention`, và cron backup `02:30`).
+- [ ] Xác nhận cron chạy đều (`notifications:dispatch-outbox`, `queue:work`, `data:prune-retention`, và cron backup production **09:45 giờ Việt Nam**).
 - [ ] Rà Google Search Console: kiểm tra lỗi 404 đột biến, trạng thái index `sitemap.xml` và các trang EN/VI mới đăng.
 
-### Hàng tháng — Người phụ trách: **Kỹ thuật vận hành** (báo cáo **Owner**)
+### Hàng tháng — Người chịu trách nhiệm: **Owner** (có thể nhờ kỹ thuật thực hiện)
 - [ ] Kiểm tra dung lượng đĩa trống (host + DB + `shared/storage/app/media`), đảm bảo còn trống ≥ 25%.
 - [ ] Chạy kiểm tra sức khỏe & bảo mật:
   ```bash
@@ -47,8 +47,8 @@ Tài liệu bàn giao cuối dự án và lịch bảo trì định kỳ cho Iss
   ```
 - [ ] Xác minh kho backup off-host có đủ bản sao lưu mã hóa mới nhất trong 24 giờ qua (đảm bảo **RPO ≤ 24h**).
 
-### Hàng quý (3 tháng/lần) — Người phụ trách: **Kỹ thuật vận hành + Owner**
-- [ ] Diễn tập **Restore Drill** trên môi trường staging bằng `scripts/ops/restore-backup.sh` từ bản backup off-host mới nhất; ghi lại **RTO** thực tế (mục tiêu **≤ 4 giờ**).
+### Hàng quý (3 tháng/lần) — Người chịu trách nhiệm: **Owner** (có thể nhờ kỹ thuật thực hiện)
+- [ ] Diễn tập **Restore Drill** trên môi trường khôi phục cách ly bằng `scripts/ops/restore-backup.sh` từ bản backup off-host mới nhất; ghi lại **RTO** thực tế (mục tiêu **≤ 4 giờ**).
 - [ ] Chạy `php artisan data:prune-retention --dry-run` để kiểm tra chính sách ẩn danh PII các inquiry đã đóng > 365 ngày.
 - [ ] Rà soát danh sách tài khoản `/admin` (`Owner`/`Editor`) và thu hồi ngay tài khoản của người không còn làm việc.
 
@@ -60,11 +60,16 @@ Tài liệu bàn giao cuối dự án và lịch bảo trì định kỳ cho Iss
 
 | Dịch vụ | Nhà cung cấp | Chu kỳ gia hạn | Ngày hết hạn | Người chịu trách nhiệm | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| Tên miền chính (`vietnameasyrider.*`) | *(Owner điền)* | Hàng năm | `YYYY-MM-DD` | Owner | Bật Auto-Renew + thẻ dự phòng |
-| Hosting / VPS Production | *(Owner điền)* | Hàng tháng / năm | `YYYY-MM-DD` | Owner | Kiểm tra quota CPU/RAM/Disk |
-| Chứng chỉ SSL/TLS | Let's Encrypt / Cloudflare | 90 ngày (tự động) | Auto-renew | Kỹ thuật | Xác minh renew trước hạn ≥ 15 ngày |
-| Dịch vụ SMTP gửi email | *(Owner điền)* | Hàng tháng / năm | `YYYY-MM-DD` | Owner | Theo dõi hạn mức gửi email/ngày |
-| Kho lưu trữ Backup Off-Host | *(Owner điền)* | Hàng tháng / năm | `YYYY-MM-DD` | Owner | Kiểm tra lifecycle & dung lượng |
+| Tên miền chính (`bmteasyrider.com`) | Cloudflare Registrar | Hàng năm | 10/11/2027, đã kiểm tra trong Cloudflare Registrar | Owner | Kiểm tra Auto Renew và phương thức thanh toán tại Cloudflare |
+| Hosting production và staging | Hostinger Premium Web Hosting | Theo gói Hostinger | 19/12/2026, ngày tự động gia hạn trong hPanel | Owner | Subscription hiển thị nhãn `vietnameasyrider.net`. Kiểm tra quota CPU/RAM/Disk |
+| Chứng chỉ SSL/TLS | Cloudflare và Hostinger | Tự gia hạn theo cấu hình nhà cung cấp | Kiểm tra trong dashboard | Owner | Kiểm tra HTTPS trên production và staging |
+| Email nhận booking | Hostinger Free Business Email | Đi cùng gói hosting | 02/01/2027, ngày hết hạn hiển thị trong mục Email | Owner | hPanel hiển thị tự động gia hạn đang bật cho `@bmteasyrider.com` |
+| SMTP gửi thông báo | Resend | Free | Không có kỳ gia hạn trả phí theo gói hiện tại | Owner | Owner xác nhận ngày 15/12/2026. Theo dõi hạn mức gửi và lỗi giao thư |
+| Kho backup off-host | Cloudflare R2 | Theo mức sử dụng | Kiểm tra Billing của Cloudflare | Owner | Kiểm tra dung lượng, lifecycle và bản sao mới nhất |
+
+Đối chiếu ngày 15/12/2026 trong [Hostinger Billing](https://hpanel.hostinger.com/billing/subscriptions), [Hostinger Email](https://hpanel.hostinger.com/emails) và Cloudflare Registrar. Quyền quản lý tên miền và mở kho R2 đã được kiểm tra từ phiên Owner. [Issue #36](https://github.com/DinhXuanKhuong/Vietnam-Easy-Rider/issues/36#issuecomment-7721648623) ghi kết quả xác minh backup theo lịch, kiểm tra checksum, giải mã và diễn tập khôi phục.
+
+Khi bàn giao, Owner xác nhận có thể tự đăng nhập GitHub, Cloudflare, Hostinger, hộp thư booking, Resend, Search Console và trang quản trị. Đối chiếu quyền truy cập kho R2 và bản sao khóa giải mã bằng trình quản lý mật khẩu. Ghi ngày kiểm tra, ngày gia hạn còn thiếu và kết quả trong [Issue #39](https://github.com/DinhXuanKhuong/Vietnam-Easy-Rider/issues/39), chỉ ghi thông tin vận hành cần thiết.
 
 ---
 

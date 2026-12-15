@@ -15,6 +15,7 @@ use App\Models\LessonService;
 use App\Models\Page;
 use App\Models\Region;
 use App\Models\Rental;
+use App\Models\RentalPublicSlug;
 use App\Models\Review;
 use App\Models\SiteSetting;
 use App\Models\Tour;
@@ -32,6 +33,76 @@ use Tests\TestCase;
 class PublicPagesAndSearchTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_home_prioritizes_published_featured_rentals_in_both_locales(): void
+    {
+        foreach ([
+            ['honda-air-blade', 'Honda Air Blade 125cc', PublishStatus::Published],
+            ['another-rental', 'Another rental', PublishStatus::Published],
+            ['suzuki-en', 'Suzuki EN 150cc', PublishStatus::Published],
+            ['honda-crf300l', 'Honda CRF300L', PublishStatus::Published],
+            ['a-draft-rental', 'Draft rental', PublishStatus::Draft],
+        ] as [$slug, $title, $status]) {
+            $rental = Rental::factory()->create(['status' => $status, 'published_at' => now()->subHour()]);
+            RentalPublicSlug::query()->create(['rental_id' => $rental->id, 'locale' => 'en', 'slug' => $slug]);
+            foreach (['en', 'vi'] as $locale) {
+                $rental->translations()->create([
+                    'locale' => $locale,
+                    'slug' => $slug.'-updated',
+                    'title' => $title,
+                ]);
+            }
+        }
+
+        foreach (['/en', '/vi'] as $url) {
+            $this->get($url)->assertOk()
+                ->assertSeeTextInOrder(['Honda CRF300L', 'Suzuki EN 150cc', 'Honda Air Blade 125cc'])
+                ->assertDontSeeText('Another rental')
+                ->assertDontSeeText('Draft rental')
+                ->assertSee('<link rel="icon" href="/favicon-192x192.png" type="image/png" sizes="192x192">', false);
+        }
+
+        $rentalId = RentalPublicSlug::query()->where('slug', 'suzuki-en')->value('rental_id');
+        Rental::query()->findOrFail($rentalId)->forceFill(['status' => PublishStatus::Archived])->save();
+
+        $this->get('/en')->assertOk()
+            ->assertSeeTextInOrder(['Honda CRF300L', 'Honda Air Blade 125cc', 'Another rental'])
+            ->assertDontSeeText('Suzuki EN 150cc');
+
+        $favicon = getimagesize(public_path('favicon-192x192.png'));
+        $this->assertSame([192, 192, IMAGETYPE_PNG], array_slice($favicon, 0, 3));
+    }
+
+    public function test_legacy_address_is_updated_in_contact_and_footer_with_other_settings_preserved(): void
+    {
+        $contact = SiteSetting::query()->create([
+            'key' => 'contact',
+            'value' => [
+                'address_en' => 'Buon Ma Thuot, Dak Lak, Vietnam',
+                'address_vi' => 'Buôn Ma Thuột, Đắk Lắk, Việt Nam',
+                'email' => 'booking@example.test',
+            ],
+        ]);
+
+        $this->get('/en/contact')->assertOk()->assertSeeText('Buon Ma Thuot, Dak Lak, Vietnam');
+
+        $migration = require database_path('migrations/2026_12_15_110000_update_buon_ma_thuot_contact_address.php');
+        $migration->up();
+
+        foreach ([
+            '/en/contact' => '218 Hung Vuong St, Buon Ma Thuot, Dak Lak, Vietnam',
+            '/vi/lien-he' => '218 Hùng Vương, Buôn Ma Thuột, Đắk Lắk, Việt Nam',
+        ] as $url => $address) {
+            $response = $this->get($url)->assertOk();
+            $this->assertSame(2, substr_count($response->getContent(), $address));
+        }
+
+        $this->assertSame('booking@example.test', $contact->refresh()->value['email']);
+        $contact->update(['value' => array_replace($contact->value, ['address_en' => 'Owner-edited address'])]);
+        $migration->up();
+
+        $this->assertSame('Owner-edited address', $contact->refresh()->value['address_en']);
+    }
 
     public function test_all_public_routes_render_in_both_locales_with_navigation_and_empty_states(): void
     {
