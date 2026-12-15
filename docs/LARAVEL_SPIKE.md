@@ -21,6 +21,14 @@
 4. Chạy `npm install` và `npm run build`. Môi trường build ghi cảnh báo thiếu tối ưu fallback font tùy chọn. Asset vẫn build thành công.
 5. Cho một scheduler callback gửi thư fixture vào SMTP sink cục bộ. Đối chiếu thời điểm chạy, người nhận và số thư.
 
-## Quyết định đang chờ
+## Đối chiếu hiện hành ngày 15/12/2026
 
-PHP 8.5.4 và SQLite chứng minh stack chạy cục bộ. Issue #2 cần xác nhận PHP CLI/web và phiên bản MySQL hoặc MariaDB trên host, quyền trỏ web root, GD, cron thật và SMTP outbound. Sau khi có môi trường đó, resolve Composer theo đúng nền tảng mục tiêu, chạy lại kiểm thử và chốt ADR/lockfiles cho issue #6. Giữ SQLite cho kiểm thử nhanh nếu hữu ích và dùng DB production tương ứng trong CI tích hợp.
+| Hạng mục | Bằng chứng |
+| --- | --- |
+| Lockfile | Laravel 13.46.0, Filament 5.12.5, Livewire 4.4.12, Tailwind 4.3.5 và Vite 8.4.1. `composer install`, `composer check-platform-reqs`, `npm ci` và `npm run build` chạy trên PHP 8.5.13 và Node 22.20.0. Build có cảnh báo fallback font tùy chọn. |
+| Hostinger staging | PHP CLI/web 8.5.13. Composer 2.9.8, platform requirements cho gói runtime đạt. GD hỗ trợ WebP. `migrate:status` và `ops:smoke-check` đạt. DB trả MariaDB 12.3.4, InnoDB và utf8mb4 qua adapter `mysql`. |
+| Đăng nhập, upload và cron | Owner đã tự tạo và xuất bản tour Anh–Việt qua admin có MFA trong [#17](https://github.com/DinhXuanKhuong/Vietnam-Easy-Rider/issues/17#issuecomment-7731743217). `MediaLibraryTest` kiểm ảnh giả, resize WebP và quyền xem. `schedule:list` trên staging xác nhận tác vụ outbox và queue mỗi phút, queue có `--max-time=40 --timeout=25`. |
+| SMTP và phục hồi | `openssl s_client -starttls smtp` từ staging tới Resend cổng 587 xác minh TLS 1.3 và chứng chỉ. Các thư thử và bản sao phục hồi đã có bằng chứng ở [#80](https://github.com/DinhXuanKhuong/Vietnam-Easy-Rider/issues/80), [#86](https://github.com/DinhXuanKhuong/Vietnam-Easy-Rider/issues/86) và [#36](https://github.com/DinhXuanKhuong/Vietnam-Easy-Rider/issues/36#issuecomment-7721648623). |
+| Tái lập MariaDB | Khởi động image chính thức `mariadb:12.3.4-noble`, đặt `APP_ENV=testing`, `DB_CONNECTION=mysql` và trỏ vào database thử. Chạy `php artisan migrate`, `php artisan migrate:rollback`, `php artisan migrate` và `php -d memory_limit=512M vendor/bin/phpunit`. CI chạy cùng suite trên SQLite, MariaDB 12.3.4 và MySQL 8.4. |
+
+Xem [ADR-01](DECISIONS.md#adr-01--php-và-cơ-sở-dữ-liệu) cho lựa chọn môi trường, giới hạn và phương án thay thế.
