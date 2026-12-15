@@ -64,5 +64,10 @@ jobs:
 
           if "pull_request" in issue:
               raise SystemExit("The branch number must reference an issue.")
-          print("Task branch and issue are valid.")
+
+          body = pull_request.get("body") or ""
+          if not re.search(rf"(?mi)^[ \t]*refs[ \t]+#{match[1]}\b", body):
+              raise SystemExit(f"Add a line starting with 'Refs #{match[1]}' to the pull request description.")
+
+          print("Task branch and issue reference are valid.")
           PY
