@@ -145,9 +145,12 @@ class AccessibilityAndAssetAuditTest extends TestCase
         $this->assertMatchesRegularExpression('/loading="lazy"[^>]*decoding="async"/i', $tourHtml);
         $this->assertStringContainsString('<section class="direct-contact-cta" aria-label="', $tourHtml);
 
-        // 3. Tour catalog cards use lazy loading with srcset/sizes and empty alt on decorative aria-hidden image links.
+        // 3. The first cover loads early when the filter panel is closed, and remains decorative.
         $catalogHtml = $this->get('/en/tours/')->assertOk()->getContent();
-        $this->assertMatchesRegularExpression('/<a href="\/en\/tours\/highland-loop\/" tabindex="-1" aria-hidden="true" class="photo">[\s\S]*?<img[^>]+srcset="[^"]+"[^>]+alt=""[^>]+loading="lazy"/i', $catalogHtml);
+        $this->assertMatchesRegularExpression('/<a href="\/en\/tours\/highland-loop\/" tabindex="-1" aria-hidden="true" class="photo">[\s\S]*?<img[^>]+srcset="[^"]+"[^>]+alt=""[^>]+loading="eager"[^>]+fetchpriority="high"/i', $catalogHtml);
+
+        $filteredHtml = $this->get('/en/tours/?q=Highland')->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('/<a href="\/en\/tours\/highland-loop\/" tabindex="-1" aria-hidden="true" class="photo">[\s\S]*?<img[^>]+loading="lazy"/i', $filteredHtml);
 
         // 4. CSS & JS asset budget checks.
         $jsPath = public_path('site-preview/preview.js');
