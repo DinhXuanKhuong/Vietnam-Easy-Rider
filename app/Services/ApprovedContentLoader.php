@@ -478,8 +478,8 @@ class ApprovedContentLoader
             'contact' => [
                 'phone' => '+84 772 219 890',
                 'email' => $preservedEmail,
-                'address_en' => 'Buon Ma Thuot, Dak Lak, Vietnam',
-                'address_vi' => 'Buôn Ma Thuột, Đắk Lắk, Việt Nam',
+                'address_en' => '218 Hung Vuong St, Buon Ma Thuot, Dak Lak, Vietnam',
+                'address_vi' => '218 Hùng Vương, Buôn Ma Thuột, Đắk Lắk, Việt Nam',
                 'whatsapp_url' => 'https://wa.me/84772219890',
                 'zalo_url' => 'https://zalo.me/84772219890',
                 'instagram_url' => 'https://www.instagram.com/vietnam_dalat_easyrider/',
