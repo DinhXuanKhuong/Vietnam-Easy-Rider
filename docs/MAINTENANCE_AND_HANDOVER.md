@@ -64,7 +64,7 @@ Tài liệu bàn giao cuối dự án và lịch bảo trì định kỳ cho Iss
 | Hosting production và staging | Hostinger Premium Web Hosting | Theo gói Hostinger | 19/12/2026, ngày tự động gia hạn trong hPanel | Owner | Subscription hiển thị nhãn `vietnameasyrider.net`. Kiểm tra quota CPU/RAM/Disk |
 | Chứng chỉ SSL/TLS | Cloudflare và Hostinger | Tự gia hạn theo cấu hình nhà cung cấp | Kiểm tra trong dashboard | Owner | Kiểm tra HTTPS trên production và staging |
 | Email nhận booking | Hostinger Free Business Email | Đi cùng gói hosting | 02/01/2027, ngày hết hạn hiển thị trong mục Email | Owner | hPanel hiển thị tự động gia hạn đang bật cho `@bmteasyrider.com` |
-| SMTP gửi thông báo | Resend | Theo gói tài khoản | Chờ Owner xác nhận trong Billing của Resend | Owner | Dashboard chuyển đến trang đăng nhập trong đợt kiểm tra 15/12/2026 |
+| SMTP gửi thông báo | Resend | Free | Không có kỳ gia hạn trả phí theo gói hiện tại | Owner | Owner xác nhận ngày 15/12/2026. Theo dõi hạn mức gửi và lỗi giao thư |
 | Kho backup off-host | Cloudflare R2 | Theo mức sử dụng | Kiểm tra Billing của Cloudflare | Owner | Kiểm tra dung lượng, lifecycle và bản sao mới nhất |
 
 Đối chiếu ngày 15/12/2026 trong [Hostinger Billing](https://hpanel.hostinger.com/billing/subscriptions), [Hostinger Email](https://hpanel.hostinger.com/emails) và Cloudflare Registrar. Quyền quản lý tên miền và mở kho R2 đã được kiểm tra từ phiên Owner. [Issue #36](https://github.com/DinhXuanKhuong/Vietnam-Easy-Rider/issues/36#issuecomment-7721648623) ghi kết quả xác minh backup theo lịch, kiểm tra checksum, giải mã và diễn tập khôi phục.
