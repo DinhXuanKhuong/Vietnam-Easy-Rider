@@ -53,6 +53,31 @@ class RentalCatalogTest extends TestCase
         $this->get('/en/motorbike-rental/crf300l/')->assertOk()->assertSee('Honda CRF300L');
     }
 
+    public function test_approved_fleet_updates_existing_air_blade_and_preserves_fractional_usd_prices(): void
+    {
+        $manage = app(ManageRentalDraft::class);
+        $data = $this->readyData();
+        $data['en']['slug'] = 'honda-air-blade';
+        $data['vi']['slug'] = 'thue-xe-honda-air-blade';
+        $airBlade = $manage->save($this->owner, $data);
+        app(RentalPublication::class)->publish($this->owner, $airBlade);
+
+        $this->artisan('content:load-approved', ['--owner' => $this->owner->email, '--rental-fleet' => true])
+            ->assertSuccessful();
+        $this->artisan('content:load-approved', ['--owner' => $this->owner->email, '--rental-fleet' => true])
+            ->assertSuccessful();
+
+        $this->assertDatabaseCount('rentals', 7);
+        $this->assertSame(5.0, $airBlade->fresh()->price_usd);
+        $this->assertSame('thue-xe-honda-air-blade', $airBlade->fresh()->translation(Locale::Vietnamese)->slug);
+        $this->get('/en/motorbike-rental/')->assertOk()->assertSee('$4.50 USD / day');
+        $this->get('/en/motorbike-rental/honda-lead/')
+            ->assertOk()
+            ->assertSee('$4.50 USD / day')
+            ->assertSee('"price":4.5', false);
+        $this->get('/vi/thue-xe/thue-xe-honda-lead/')->assertOk()->assertSee('117.000');
+    }
+
     public function test_editor_can_create_edit_and_duplicate_draft_but_cannot_publish_or_delete(): void
     {
         $data = $this->readyData();

@@ -28,7 +28,7 @@ class PriceFormatter
         return self::DEFAULT_VND_PER_USD;
     }
 
-    public function usdAmount(?int $priceUsd, ?int $priceVnd): ?int
+    public function usdAmount(int|float|null $priceUsd, ?int $priceVnd): int|float|null
     {
         if ($priceUsd !== null) {
             return $priceUsd;
@@ -41,7 +41,7 @@ class PriceFormatter
         return (int) round($priceVnd / $this->vndPerUsd());
     }
 
-    public function displayAmount(Locale $locale, ?int $priceUsd, ?int $priceVnd): ?int
+    public function displayAmount(Locale $locale, int|float|null $priceUsd, ?int $priceVnd): int|float|null
     {
         return $locale === Locale::English
             ? $this->usdAmount($priceUsd, $priceVnd)
@@ -75,7 +75,8 @@ class PriceFormatter
             return null;
         }
 
-        $formatted = Number::format($amount, locale: $this->numberLocale($locale));
+        $precision = fmod($amount, 1.0) !== 0.0 ? 2 : 0;
+        $formatted = Number::format($amount, precision: $precision, locale: $this->numberLocale($locale));
 
         return __('rentals.price_day', ['amount' => $formatted], $locale->value);
     }
@@ -96,7 +97,7 @@ class PriceFormatter
     }
 
     /** @return array<string, mixed>|null */
-    public function schemaOffer(Locale $locale, ?int $priceUsd, ?int $priceVnd, string $url): ?array
+    public function schemaOffer(Locale $locale, int|float|null $priceUsd, ?int $priceVnd, string $url): ?array
     {
         $amount = $this->displayAmount($locale, $priceUsd, $priceVnd);
         if ($amount === null) {

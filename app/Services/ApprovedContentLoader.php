@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Actions\ArticlePublication;
 use App\Actions\LessonServicePublication;
+use App\Actions\ManageRentalDraft;
 use App\Actions\ManageReview;
 use App\Actions\RentalPublication;
 use App\Actions\StoreMedia;
@@ -31,6 +32,7 @@ use App\Models\TourCategory;
 use App\Models\TourDay;
 use App\Models\TourStop;
 use App\Models\User;
+use App\Support\PriceFormatter;
 use App\Support\PublicCache;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -204,6 +206,68 @@ class ApprovedContentLoader
         });
     }
 
+    /** @return list<string> */
+    public function loadRentalFleet(User $owner): array
+    {
+        if (! $owner->isOwner()) {
+            throw new RuntimeException('Loading the rental fleet requires an active Owner.');
+        }
+
+        $manage = app(ManageRentalDraft::class);
+        $vndPerUsd = app(PriceFormatter::class)->vndPerUsd();
+        $fleet = require database_path('content/rental-fleet.php');
+        $mediaCatalog = [];
+        foreach ($fleet as $slug => [$name]) {
+            $mediaCatalog[$slug] = [
+                'file' => $slug.'.webp',
+                'mime' => 'image/webp',
+                'en' => $name.' rental motorbike',
+                'vi' => 'Xe cho thuê '.$name,
+            ];
+        }
+        $covers = $this->syncMediaCatalog($owner, database_path('content/rental-media'), $mediaCatalog);
+
+        foreach ($fleet as $slug => [$name, $engine, $usd]) {
+            $rental = Rental::query()->whereHas('translations', fn ($query) => $query
+                ->where('locale', Locale::English->value)->where('slug', $slug))->first();
+            $data = $rental ? $manage->formData($rental) : [];
+            $data['price_usd'] = $usd;
+            $data['price_vnd'] = (int) round($usd * $vndPerUsd);
+            $data['cover_media_id'] = $covers[$slug]->id;
+            $data['en'] = [
+                'title' => $name,
+                'slug' => $slug,
+                'excerpt' => "Rent the {$name} by the day in Buon Ma Thuot.",
+                'body' => "Ask our team about dates and pickup in Buon Ma Thuot for your {$name} rental.",
+                'specifications' => "Engine: {$engine}cc",
+                'meta_title' => "{$name} Rental in Buon Ma Thuot",
+                'meta_description' => "View the daily rate for the {$name} and ask Buon Ma Thuot Easy Rider about rental availability.",
+            ];
+            $data['vi'] = [
+                'title' => $name,
+                'slug' => $data['vi']['slug'] ?? 'thue-xe-'.$slug,
+                'excerpt' => "Thuê xe {$name} theo ngày tại Buôn Ma Thuột.",
+                'body' => "Liên hệ để xác nhận ngày thuê và điểm nhận xe {$name} tại Buôn Ma Thuột.",
+                'specifications' => "Dung tích động cơ: {$engine} cc",
+                'meta_title' => "Thuê xe {$name} tại Buôn Ma Thuột",
+                'meta_description' => "Xem giá thuê theo ngày của {$name} và hỏi Buon Ma Thuot Easy Rider về tình trạng xe.",
+            ];
+
+            DB::transaction(function () use ($manage, $owner, $rental, $data): void {
+                if ($rental?->status === PublishStatus::Published) {
+                    $manage->updatePublished($owner, $rental, $data);
+
+                    return;
+                }
+
+                $saved = $manage->save($owner, $data, $rental);
+                $this->rentalPublication->publish($owner, $saved);
+            });
+        }
+
+        return array_keys($fleet);
+    }
+
     /**
      * @param  list<string>|null  $only
      * @return array<string, Media>
@@ -312,6 +376,16 @@ class ApprovedContentLoader
             ];
             $catalog = array_intersect_key($catalog, array_flip($only));
         }
+
+        return $this->syncMediaCatalog($owner, $mediaDir, $catalog);
+    }
+
+    /**
+     * @param  array<string, array{file: string, mime: string, en: string, vi: string}>  $catalog
+     * @return array<string, Media>
+     */
+    private function syncMediaCatalog(User $owner, string $mediaDir, array $catalog): array
+    {
         $result = [];
         foreach ($catalog as $key => $spec) {
             $existing = MediaTranslation::query()
@@ -1087,6 +1161,14 @@ class ApprovedContentLoader
             $rental = Rental::query()
                 ->whereHas('translations', fn ($q) => $q->where('locale', Locale::English->value)->where('slug', $spec['en_slug']))
                 ->first() ?? new Rental;
+
+            // The older launch seed must not replace the fleet's published Air Blade content.
+            if ($spec['en_slug'] === 'honda-air-blade' && $rental->exists
+                && $rental->translation(Locale::English)?->title === 'Honda Air Blade 125cc') {
+                $rentals[] = $rental;
+
+                continue;
+            }
 
             if ($rental->price_vnd === null) {
                 $rental->price_vnd = $spec['price_vnd'];
