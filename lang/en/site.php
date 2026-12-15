@@ -69,6 +69,7 @@ return [
         'phone' => 'Phone',
         'email' => 'Email',
         'address' => 'Address',
+        'directions' => 'Directions on Google Maps',
     ],
     'direct_contact' => [
         'heading' => 'Or contact us directly',
