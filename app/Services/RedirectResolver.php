@@ -29,7 +29,7 @@ class RedirectResolver
             return null;
         }
 
-        return $target;
+        return $targetKey;
     }
 
     /** @return list<string> */

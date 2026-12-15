@@ -306,7 +306,7 @@ class SeoDiscoveryTest extends TestCase
 
         // Active redirect serves 301 and unknown path returns 404.
         $this->get('/en/legacy-highland')
-            ->assertRedirect('/en/tours/highland-loop/')
+            ->assertRedirect('/en/tours/highland-loop')
             ->assertStatus(301);
 
         $this->get('/en/does-not-exist-anywhere')->assertNotFound();
