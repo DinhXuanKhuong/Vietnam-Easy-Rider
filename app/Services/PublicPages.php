@@ -15,6 +15,7 @@ use App\Models\Media;
 use App\Models\Page;
 use App\Models\PageTranslation;
 use App\Models\Rental;
+use App\Models\RentalPublicSlug;
 use App\Models\RentalTranslation;
 use App\Models\Review;
 use App\Models\ReviewTranslation;
@@ -156,6 +157,13 @@ class PublicPages
                 ->limit(3)
                 ->get();
 
+            $featuredRentalSlugs = ['honda-crf300l', 'suzuki-en', 'honda-air-blade'];
+            $featuredRentalRanks = RentalPublicSlug::query()->select('rental_id')
+                ->selectRaw('MIN(CASE slug WHEN ? THEN 1 WHEN ? THEN 2 WHEN ? THEN 3 END) AS home_rank', $featuredRentalSlugs)
+                ->where('locale', Locale::English->value)
+                ->whereIn('slug', $featuredRentalSlugs)
+                ->groupBy('rental_id');
+
             $featuredRentals = RentalTranslation::query()->select([
                 'rental_translations.id',
                 'rental_translations.rental_id',
@@ -165,11 +173,13 @@ class PublicPages
                 'rental_translations.excerpt',
             ])
                 ->join('rentals', 'rentals.id', '=', 'rental_translations.rental_id')
+                ->leftJoinSub($featuredRentalRanks, 'featured_rental_ranks', 'featured_rental_ranks.rental_id', '=', 'rentals.id')
                 ->where('rental_translations.locale', $locale->value)
                 ->where('rentals.status', PublishStatus::Published->value)
                 ->whereNotNull('rentals.published_at')
                 ->where('rentals.published_at', '<=', $now)
                 ->with(['rental.cover.translations'])
+                ->orderByRaw('COALESCE(featured_rental_ranks.home_rank, 4)')
                 ->orderByDesc('rentals.published_at')
                 ->orderBy('rentals.id')
                 ->limit(3)
