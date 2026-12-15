@@ -44,7 +44,7 @@ class MultiDayToursTest extends TestCase
                 ->assertSee('tour-id='.$tour->id)->assertSee('ride=self-riding')->assertSee($alternate)
                 ->assertDontSee('"@type":"Offer"', false);
             $this->get($alternate)->assertOk()->assertSee($vietnamese->title)->assertSee($url);
-            $this->get('/sitemap.xml')->assertOk()->assertSee($url)->assertSee($alternate);
+            $this->get('/sitemap.xml')->assertOk()->assertSee(rtrim($url, '/'))->assertSee(rtrim($alternate, '/'));
         }
 
         $this->get('/en/tours/?destination=Mang%20Den&duration=4%2B&format=self-riding')

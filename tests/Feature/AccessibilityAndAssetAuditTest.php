@@ -125,7 +125,8 @@ class AccessibilityAndAssetAuditTest extends TestCase
         $this->assertSame([], $brokenLinks, 'Found broken internal links: '.json_encode($brokenLinks));
 
         // Every sitemap URL must be reachable from /en/ or /vi/ (zero orphan pages).
-        $orphans = array_values(array_diff($sitemapPaths, array_keys($visited)));
+        $visitedCanonicalPaths = array_map(static fn (string $path): string => rtrim($path, '/') ?: '/', array_keys($visited));
+        $orphans = array_values(array_diff($sitemapPaths, $visitedCanonicalPaths));
         $this->assertSame([], $orphans, 'Found orphan sitemap URLs unreachable via internal links: '.json_encode($orphans));
     }
 

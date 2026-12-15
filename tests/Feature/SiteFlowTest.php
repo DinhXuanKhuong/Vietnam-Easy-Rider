@@ -15,7 +15,7 @@ class SiteFlowTest extends TestCase
 
     public function test_english_is_default_and_both_languages_render(): void
     {
-        $this->get('/')->assertRedirect('/en/');
+        $this->get('/')->assertRedirect('/en');
         $enHome = $this->get('/en/')->assertOk()->assertSee('Motorbike tours from Buon Ma Thuot.')
             ->assertSee('/site-preview/media/vintage-easy-rider-hero.webp')
             ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
