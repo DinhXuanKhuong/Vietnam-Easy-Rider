@@ -104,6 +104,34 @@ class PublicPagesAndSearchTest extends TestCase
         $this->assertSame('Owner-edited address', $contact->refresh()->value['address_en']);
     }
 
+    public function test_contact_directions_use_the_localized_address_and_rental_conversions_are_labeled(): void
+    {
+        SiteSetting::query()->create([
+            'key' => 'contact',
+            'value' => ['address_en' => 'Example Street, Buon Ma Thuot', 'address_vi' => 'Đường mẫu, Buôn Ma Thuột'],
+        ]);
+
+        foreach ([
+            ['/en/contact', 'Example Street, Buon Ma Thuot', 'Directions on Google Maps'],
+            ['/vi/lien-he', 'Đường mẫu, Buôn Ma Thuột', 'Chỉ đường trên Google Maps'],
+        ] as [$url, $address, $label]) {
+            $this->get($url)->assertOk()->assertSee($label)
+                ->assertSee('https://www.google.com/maps/dir/?api=1&amp;destination='.rawurlencode($address), false);
+        }
+
+        $rental = Rental::factory()->published()->create(['price_usd' => null, 'price_vnd' => 800000]);
+        $rental->translations()->create(['locale' => 'en', 'slug' => 'example-bike', 'title' => 'Example bike']);
+        $rental->translations()->create(['locale' => 'vi', 'slug' => 'xe-mau', 'title' => 'Xe mẫu']);
+        foreach ($rental->translations as $translation) {
+            RentalPublicSlug::query()->create(['rental_id' => $rental->id, 'locale' => $translation->locale, 'slug' => $translation->slug]);
+        }
+        SiteSetting::query()->create(['key' => 'currency', 'value' => ['vnd_per_usd' => 26667]]);
+        app(SiteSettings::class)->invalidate();
+
+        $this->get('/en/motorbike-rental/example-bike')->assertOk()->assertSee('$30 USD / day (estimated conversion)');
+        $this->get('/vi/thue-xe/xe-mau')->assertOk()->assertSee('800.000 ₫ / ngày')->assertDontSee('estimated conversion');
+    }
+
     public function test_all_public_routes_render_in_both_locales_with_navigation_and_empty_states(): void
     {
         // Empty-DB routes (Terms, Privacy, Reviews, FAQ, Search) render clean localized empty states.

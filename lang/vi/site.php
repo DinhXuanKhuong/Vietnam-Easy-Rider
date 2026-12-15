@@ -69,6 +69,7 @@ return [
         'phone' => 'Điện thoại',
         'email' => 'Email',
         'address' => 'Địa chỉ',
+        'directions' => 'Chỉ đường trên Google Maps',
     ],
     'direct_contact' => [
         'heading' => 'Hoặc liên hệ trực tiếp',

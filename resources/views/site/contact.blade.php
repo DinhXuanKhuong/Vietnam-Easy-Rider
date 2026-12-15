@@ -11,6 +11,10 @@
     $email = $channels['email'];
     $mailtoHref = $channels['mailto_href'];
     $address = $channels['address'];
+    $directionsUrl = $address === null ? null : 'https://www.google.com/maps/dir/?'.http_build_query([
+        'api' => 1,
+        'destination' => $address,
+    ], '', '&', PHP_QUERY_RFC3986);
     $whatsappBase = $channels['whatsapp_base'];
     $whatsappUrl = $channels['whatsapp_url'];
     $zaloUrl = $channels['zalo_url'];
@@ -102,6 +106,9 @@
                     <div class="aside-quick-buttons">
                         <a class="button button-secondary" href="{{ $whatsappUrl }}" rel="noopener noreferrer">WhatsApp</a>
                         <a class="button button-secondary" href="{{ $zaloUrl }}" rel="noopener noreferrer">Zalo</a>
+                        @if ($directionsUrl)
+                            <a class="button button-secondary contact-directions" href="{{ $directionsUrl }}" rel="noopener noreferrer">{{ __('site.contact.directions') }}</a>
+                        @endif
                     </div>
                 </div>
 

@@ -465,6 +465,7 @@ select:focus, input:focus, textarea:focus {
 .aside-intro { color: var(--muted); font-size: .92rem; margin: 0 0 1rem }
 .aside-policy p { margin: 0; font-size: .92rem; color: var(--muted) }
 .aside-quick-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-top: 1.25rem }
+.aside-quick-buttons .contact-directions { grid-column: 1 / -1 }
 .contact-channels { display: grid; gap: .35rem; margin: 0; padding: 0; list-style: none; font-size: .9rem }
 .contact-channels li {
   display: grid;
@@ -800,8 +801,8 @@ select:focus, input:focus, textarea:focus {
 const localAssetUrls = html => html
   .replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + "@include('site.favicon')")
   .replaceAll('"/media/', '"/site-preview/media/')
-  .replaceAll('<link rel="stylesheet" href="/style.css">', googleFontsLinks + '<link rel="stylesheet" href="/site-preview/style.css?v=20261214">')
-  .replaceAll('"/style.css"', '"/site-preview/style.css?v=20261214"')
+  .replaceAll('<link rel="stylesheet" href="/style.css">', googleFontsLinks + '<link rel="stylesheet" href="/site-preview/style.css?v=20261215-109">')
+  .replaceAll('"/style.css"', '"/site-preview/style.css?v=20261215-109"')
   .replaceAll('"/preview.js"', '"/site-preview/preview.js"');
 
 const injectSeoHead = (html, alternate, alternatePath) => html

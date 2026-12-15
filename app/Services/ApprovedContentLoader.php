@@ -629,7 +629,7 @@ class ApprovedContentLoader
                 'duration_nights' => 1,
                 'distance_km' => 210,
                 'price_vnd' => 2000000,
-                'price_usd' => 75,
+                'price_usd' => 80,
                 'price_unit' => PriceUnit::Person,
                 'is_featured' => true,
             ],
@@ -655,7 +655,7 @@ class ApprovedContentLoader
                         'Personal travel insurance and gratuities',
                     ],
                     'meta_title' => 'Buon Ma Thuot to Da Lat Motorbike Tour 2D1N | Easy Rider',
-                    'meta_description' => 'Book the 2-day Buon Ma Thuot to Da Lat Easy Rider motorbike tour via Dray Nur Waterfall and Lak Lake. $75 USD / person / day, hotel & entry tickets included.',
+                    'meta_description' => 'Ride from Buon Ma Thuot to Da Lat in 2 days via Dray Nur and Lak Lake. $80 USD per person per day includes lodging, entry fees and fuel.',
                 ],
                 Locale::Vietnamese->value => [
                     'title' => 'Buôn Ma Thuột đi Đà Lạt',
@@ -676,7 +676,7 @@ class ApprovedContentLoader
                         'Bảo hiểm du lịch cá nhân và tiền thưởng tùy chọn',
                     ],
                     'meta_title' => 'Tour Xe Máy Buôn Ma Thuột – Đà Lạt 2N1Đ | Easy Rider',
-                    'meta_description' => 'Tour xe máy Easy Rider 2 ngày 1 đêm từ Buôn Ma Thuột đi Đà Lạt qua thác Dray Nur và Hồ Lắk. Giá 2.000.000 ₫ / người / ngày, gồm khách sạn và vé tham quan.',
+                    'meta_description' => 'Tour xe máy Easy Rider 2 ngày 1 đêm từ Buôn Ma Thuột đi Đà Lạt qua thác Dray Nur và Hồ Lắk. Giá 2.000.000 ₫ / người / ngày, gồm chỗ nghỉ, vé tham quan và xăng.',
                 ],
             ],
             days: [
@@ -1033,8 +1033,6 @@ class ApprovedContentLoader
             }
             if ($tour->exists && ($attributes['price_usd'] ?? null) === null && $tour->price_usd !== null) {
                 $attributes['price_usd'] = $tour->price_usd;
-            } elseif (($attributes['price_usd'] ?? null) === null && ($attributes['price_vnd'] ?? null) === 2000000) {
-                $attributes['price_usd'] = 75;
             }
 
             $tour->fill($attributes);
@@ -1105,8 +1103,8 @@ class ApprovedContentLoader
             [
                 'en_slug' => 'honda-crf300l',
                 'cover' => $media['crf300l'],
-                'price_vnd' => 1300000,
-                'price_usd' => 50,
+                'price_vnd' => 800000,
+                'price_usd' => 30,
                 'translations' => [
                     Locale::English->value => [
                         'title' => 'Honda CRF300L Dual-Sport Rental',
