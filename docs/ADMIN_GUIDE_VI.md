@@ -43,12 +43,22 @@ Tài liệu hướng dẫn vận hành hàng ngày dành cho **Owner** và **Edi
 ## 3. Quy trình quản lý Nội dung Song ngữ (EN / VI)
 
 ### 3.1 Tour (`Tours`)
-1. Bấm **New Tour**, chọn **Region** (Vùng) và **Category** (Danh mục), nhập số ngày (`duration_days`), số đêm (`duration_nights`), quãng đường (`distance_km`), giá VND trọn gói (`price_vnd`) và đơn vị giá (`Per person` / `Per group`).
+1. Bấm **New Tour**, chọn **Region** (Vùng) và **Category** (Danh mục), nhập số ngày (`duration_days`), số đêm (`duration_nights`), quãng đường (`distance_km`), rồi vào tab **Pricing**. Nhập **2.000.000 VND/ngày** và **80 USD/ngày**, chọn **Per person / day** cho giá tour đã được Owner duyệt. Hai phiên bản hiển thị theo đơn vị tiền của từng ngôn ngữ.
 2. Chọn **Cover image** và ảnh **Gallery** từ thư viện Media.
 3. Điền đầy đủ tab **English (EN)** và **Tiếng Việt (VI)**: Tiêu đề, Slug, Tóm tắt (`Excerpt`), Mô tả chi tiết, Điểm xuất phát/kết thúc, Bao gồm/Không bao gồm, `Meta title` và `Meta description`.
 4. Thêm đầy đủ **Lịch trình từng ngày (Days)** từ Ngày 1 đến ngày cuối (cả EN & VI) và các **Điểm dừng (Stops)** có tọa độ GPS.
 5. Bấm **Save** (lưu ở trạng thái `Draft`), sau đó bấm **Preview EN / Preview VI** để kiểm tra giao diện thực tế trước khi công khai.
-6. Khi đã hoàn chỉnh, **Owner** bấm **Publish**. Trang công khai, danh sách tour và `sitemap.xml` sẽ tự động cập nhật trong vòng vài giây (không cần deploy lại).
+6. Khi đã hoàn chỉnh, **Owner** bấm **Publish**. Trang công khai, danh sách tour và `sitemap.xml` sẽ tự động cập nhật sau khi xuất bản.
+
+#### Nghiệm thu tour trên staging (Issue #17)
+
+Dùng [trang tạo tour trên staging](https://staging.bmteasyrider.com/admin/tours/create) và tài khoản Owner có MFA. Dùng dữ liệu giả, ví dụ **[UAT #17] Buon Ma Thuot Day Ride** ở EN và **[UAT #17] Một ngày ở Buôn Ma Thuột** ở VI. Chọn **1 ngày, 0 đêm**, một ảnh bìa sẵn có và một mục lịch trình có tiêu đề EN/VI.
+
+1. Lưu bản nháp với nội dung EN và mở **Preview EN**. URL công khai của bản nháp phải trả 404 khi chưa đăng nhập vào trang quản trị.
+2. Thử **Publish** khi thiếu nội dung VI. Hệ thống phải giữ trạng thái **Draft** và chỉ rõ mục còn thiếu.
+3. Bổ sung bản VI, ảnh bìa, lịch trình và giá. Xem trước cả hai bản, xuất bản, rồi tìm tour trong danh sách và mở hai URL công khai trên staging. Kiểm tra cả giá theo người/ngày và lịch trình.
+4. Sửa giá và slug EN. Xác minh giá mới và chuyển hướng 301 từ URL cũ. Chọn **Archive** và kiểm tra tour đã rời danh sách và sitemap, URL chi tiết không còn truy cập được.
+5. Ghi kết quả theo AC01–AC05 và các lỗi phát hiện vào [Issue #17](https://github.com/DinhXuanKhuong/Vietnam-Easy-Rider/issues/17). Giữ mật khẩu và mã MFA trong trình quản lý mật khẩu.
 
 ### 3.2 Thuê xe (`Rentals`) và Dạy lái (`Lesson Service`)
 - **Thuê xe:** Tạo bản nháp, chọn ảnh bìa từ Media, nhập giá thuê/ngày (VND), thông số kỹ thuật song ngữ EN/VI và SEO meta → kiểm tra Preview → Owner bấm **Publish**.
