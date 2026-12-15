@@ -1,0 +1,41 @@
+<?php
+
+return [
+    'tour_message' => 'I’m interested in this route: :tour.',
+    'rental_message' => 'I’m interested in renting this motorbike: :rental.',
+    'heading' => 'Send an inquiry',
+    'intro' => 'Share your plans and an email or international phone number so the team can reply.',
+    'services' => [
+        'tours' => 'Guided tours',
+        'hire' => 'Motorbike rental',
+        'lessons' => 'Riding lessons',
+        'general' => 'General inquiry',
+    ],
+    'attributes' => [
+        'name' => 'Name',
+        'email' => 'Email',
+        'phone' => 'Phone (with country code)',
+        'start_date' => 'Preferred start date',
+        'end_date' => 'Return date',
+        'party_size' => 'Number of riders',
+        'message' => 'Your plans',
+        'service' => 'Service',
+        'consent' => 'Permission to contact you',
+        'request_id' => 'Form ID',
+        'tour_id' => 'Selected tour',
+        'rental_id' => 'Selected motorbike',
+        'website' => 'Website',
+    ],
+    'phone_placeholder' => '+84 901 234 567',
+    'contact_hint' => 'Provide an email address, a phone number with country code, or both.',
+    'consent' => 'I agree to be contacted about this inquiry.',
+    'submit' => 'Send inquiry',
+    'success' => 'Your inquiry has been received.',
+    'reference_label' => 'Reference: :reference',
+    'review_fields' => 'Check the highlighted fields and try again.',
+    'errors' => [
+        'multiple_services' => 'Choose either a tour or a motorbike rental per inquiry.',
+        'service_mismatch' => 'The selected item does not match the chosen service type.',
+        'service_unavailable' => 'The selected service is not currently available.',
+    ],
+];

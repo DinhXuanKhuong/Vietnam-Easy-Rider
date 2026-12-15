@@ -1,0 +1,27 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Actions\SubmitInquiry;
+use App\Enums\Locale;
+use App\Http\Requests\StoreInquiryRequest;
+use Illuminate\Http\RedirectResponse;
+
+class InquiryController
+{
+    public function __invoke(StoreInquiryRequest $request, SubmitInquiry $submitInquiry, string $locale): RedirectResponse
+    {
+        $language = Locale::from($locale);
+        $contact = route('site.page', [
+            'locale' => $locale,
+            'page' => $language->contactPage(),
+        ], absolute: false);
+
+        $inquiry = $submitInquiry->handle($language, $request->validated());
+
+        return redirect($contact)
+            ->with('inquiry_received', true)
+            ->with('inquiry_reference', $inquiry->public_reference)
+            ->header('Cache-Control', 'private, no-store');
+    }
+}

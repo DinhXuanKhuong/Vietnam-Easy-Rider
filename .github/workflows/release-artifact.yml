@@ -1,0 +1,68 @@
+name: Release Artifact
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: 'Release version label (e.g. v1.0.0-rc1)'
+        required: true
+        type: string
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: read
+
+jobs:
+  build-artifact:
+    name: build-release-artifact
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.5'
+          extensions: curl, dom, fileinfo, gd, intl, mbstring, pdo_mysql, pdo_sqlite, xml, zip
+          tools: composer:v2
+          coverage: none
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install production PHP dependencies
+        run: |
+          composer validate --no-check-publish
+          composer install --no-dev --optimize-autoloader --classmap-authoritative --no-interaction --prefer-dist --no-progress
+          composer check-platform-reqs --no-dev
+
+      - name: Build production frontend assets
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Package release tarball and checksum
+        env:
+          RELEASE_VERSION: ${{ inputs.release_version || github.ref_name }}
+        run: |
+          chmod +x scripts/ops/build-release.sh
+          scripts/ops/build-release.sh "$RELEASE_VERSION" dist
+
+      - name: Upload release artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: vietnam-easy-rider-${{ inputs.release_version || github.ref_name }}
+          path: |
+            dist/*.tar.gz
+            dist/*.tar.gz.sha256
+          retention-days: 30
