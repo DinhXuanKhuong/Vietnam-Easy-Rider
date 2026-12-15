@@ -376,6 +376,7 @@ class ApprovedContentLoader
             ];
             $catalog = array_intersect_key($catalog, array_flip($only));
         }
+
         return $this->syncMediaCatalog($owner, $mediaDir, $catalog);
     }
 
