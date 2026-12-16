@@ -6,7 +6,7 @@
 <article class="card catalog-card">
     @if ($ride->cover)
         <a href="{{ $detail }}" tabindex="-1" aria-hidden="true" class="photo">
-            @include('site.tour-image', ['image' => $ride->cover, 'preview' => false, 'card' => true])
+            @include('site.tour-image', ['image' => $ride->cover, 'preview' => false, 'card' => true, 'eager' => $eager ?? false])
         </a>
     @endif
     <div class="card-body">

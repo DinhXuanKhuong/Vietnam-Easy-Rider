@@ -1,4 +1,4 @@
-import { mkdir, rm, writeFile, copyFile, cp } from 'node:fs/promises';
+import { mkdir, rm, writeFile, copyFile, cp, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { copy, bikes } from './content.mjs';
@@ -140,7 +140,7 @@ async function generate(lang) {
       ? `<span aria-current="true">English</span><span class="sep" aria-hidden="true">·</span><a href="${alternateLink}" lang="vi" hreflang="vi">Tiếng Việt</a>`
       : `<a href="${alternateLink}" lang="en" hreflang="en">English</a><span class="sep" aria-hidden="true">·</span><span aria-current="true">Tiếng Việt</span>`;
     const document = `<!doctype html>
-<html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="description" content="${esc(summary)}"><title>${esc(title)} | Vietnam Easy Rider</title><link rel="alternate" hreflang="${alternate}" href="${alternateLink}"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:wght@500;600;700&display=swap"><link rel="stylesheet" href="/style.css"><script src="/preview.js" defer></script></head>
+<html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="description" content="${esc(summary)}"><title>${esc(title)} | Vietnam Easy Rider</title><link rel="alternate" hreflang="${alternate}" href="${alternateLink}"><link rel="stylesheet" href="/style.css"><script src="/preview.js" defer></script></head>
 <body><a class="skip" href="#content">${esc(t.skip)}</a><header class="masthead"><div class="wrap masthead-inner">${brand}<nav class="desktop" aria-label="${esc(t.menu)}">${nav}</nav><div class="masthead-actions"><div class="language" aria-label="${esc(t.language)}">${langSwitcher}</div><details class="mobile"><summary>${iconMenu}<span>${esc(t.menu)}</span></summary><nav aria-label="${esc(t.menu)}">${nav}</nav></details></div></div></header><main id="content" tabindex="-1">${body}</main><footer class="site-footer"><div class="wrap footer-grid"><div class="footer-brand">${brand}<p class="footer-about">${esc(t.intro)}</p><p class="footer-origin">${esc(t.originLabel)} <a href="https://vietnameasyrider.net/" rel="noopener noreferrer">vietnameasyrider.net</a></p><p class="footer-location">${iconPin}<span>${esc(t.location)}</span></p></div><nav class="footer-col" aria-label="${esc(t.discover)}"><h2 class="footer-heading">${esc(t.discover)}</h2><ul class="footer-nav-list"><li>${link('about', t.about)}</li><li>${link('tours', t.tours)}</li><li>${link('hire', t.hire)}</li><li>${link('lessons', t.lessons)}</li><li>${link('journal', t.journal)}</li></ul></nav><nav class="footer-col" aria-label="${esc(t.infoHeading)}"><h2 class="footer-heading">${esc(t.infoHeading)}</h2><ul class="footer-nav-list"><li><a href="${reviewsHref}">${esc(t.reviews)}</a></li><li><a href="${faqHref}">${esc(t.faq)}</a></li><li><a href="${termsHref}">${esc(t.terms)}</a></li><li><a href="${privacyHref}">${esc(t.privacy)}</a></li><li><a href="${searchHref}">${esc(t.searchSite)}</a></li><li>${photoCredits}</li></ul></nav><div class="footer-col footer-channels"><h2 class="footer-heading">${esc(t.channels)}</h2>${footerChannels}</div></div><div class="footer-bottom"><div class="wrap footer-bottom-inner"><p class="footer-copy">${esc(t.copyright)}</p><div class="footer-lang" aria-label="${esc(t.language)}">${footerLang}</div></div></div></footer></body></html>`;
     await mkdir(directory,{recursive:true});
     await writeFile(join(directory,'index.html'),document);
@@ -151,5 +151,11 @@ await rm(dist, {recursive:true, force:true});
 await mkdir(dist, {recursive:true});
 await Promise.all(['en','vi'].map(generate));
 await cp(join(root, 'media'),join(dist,'media'),{recursive:true});
-await Promise.all(['style.css','preview.js','credits.html'].map(file => copyFile(join(root,file),join(dist,file))));
+const fontFaces = await readFile(join(root, 'fonts/font-faces.css'), 'utf8');
+const style = await readFile(join(root, 'style.css'), 'utf8');
+await Promise.all([
+  writeFile(join(dist, 'style.css'), fontFaces + style),
+  cp(join(root, 'fonts'), join(dist, 'fonts'), { recursive: true, filter: source => !source.endsWith('font-faces.css') }),
+  ...['preview.js', 'credits.html'].map(file => copyFile(join(root, file), join(dist, file))),
+]);
 await writeFile(join(dist,'index.html'),'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=/en/"><title>Vietnam Easy Rider</title><a href="/en/">Vietnam Easy Rider</a></html>');

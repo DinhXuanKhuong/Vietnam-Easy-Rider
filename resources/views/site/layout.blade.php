@@ -59,10 +59,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @include('site.seo-head')
     @include('site.favicon')
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:wght@500;600;700&display=swap">
-    <link rel="stylesheet" href="/site-preview/style.css?v=20261215-109">
+    <link rel="stylesheet" href="/site-preview/style.css?v=20261215-29">
     <script src="/site-preview/preview.js" defer></script>
 </head>
 <body>
@@ -81,9 +78,9 @@
             <div class="language" aria-label="{{ __('site.language') }}">
                 @if ($language === Locale::English)
                     <span class="lang-active" aria-current="true">EN</span>
-                    <a data-language-switch href="{{ $alternateUrl }}" lang="vi" hreflang="vi" aria-label="Tiếng Việt">VI</a>
+                    <a data-language-switch href="{{ $alternateUrl }}" lang="vi" hreflang="vi" aria-label="VI — Tiếng Việt">VI</a>
                 @else
-                    <a data-language-switch href="{{ $alternateUrl }}" lang="en" hreflang="en" aria-label="English">EN</a>
+                    <a data-language-switch href="{{ $alternateUrl }}" lang="en" hreflang="en" aria-label="EN — English">EN</a>
                     <span class="lang-active" aria-current="true">VI</span>
                 @endif
             </div>
