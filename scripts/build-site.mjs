@@ -15,6 +15,7 @@ await mkdir(assets, { recursive: true });
 await Promise.all([
   cp(join(preview, 'media'), join(assets, 'media'), { recursive: true }),
   cp(join(preview, 'preview.js'), join(assets, 'preview.js')),
+  cp(join(preview, 'fonts'), join(assets, 'fonts'), { recursive: true }),
 ]);
 
 for (const entry of await readdir(join(assets, 'media'))) {
@@ -26,9 +27,7 @@ for (const entry of await readdir(join(assets, 'media'))) {
   await rm(encodedPath);
 }
 
-const googleFontsLinks = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:wght@500;600;700&display=swap">';
-const css = (await readFile(join(preview, 'style.css'), 'utf8'))
-  .replace(/^@import url\('https:\/\/fonts\.googleapis\.com\/[^']*'\);\s*/m, '');
+const css = await readFile(join(preview, 'style.css'), 'utf8');
 await writeFile(join(assets, 'style.css'), css + `
 :root {
   --forest: #1c2e24;
@@ -801,8 +800,8 @@ select:focus, input:focus, textarea:focus {
 const localAssetUrls = html => html
   .replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + "@include('site.favicon')")
   .replaceAll('"/media/', '"/site-preview/media/')
-  .replaceAll('<link rel="stylesheet" href="/style.css">', googleFontsLinks + '<link rel="stylesheet" href="/site-preview/style.css?v=20261215-109">')
-  .replaceAll('"/style.css"', '"/site-preview/style.css?v=20261215-109"')
+  .replaceAll('<link rel="stylesheet" href="/style.css">', '<link rel="stylesheet" href="/site-preview/style.css?v=20261215-29">')
+  .replaceAll('"/style.css"', '"/site-preview/style.css?v=20261215-29"')
   .replaceAll('"/preview.js"', '"/site-preview/preview.js"');
 
 const injectSeoHead = (html, alternate, alternatePath) => html

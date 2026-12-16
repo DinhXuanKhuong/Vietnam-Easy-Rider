@@ -99,7 +99,7 @@
             <p class="meta catalog-count">{{ trans_choice('tours.count', $results->total()) }}</p>
             <div class="cards" id="catalog-results">
                 @foreach ($results as $item)
-                    @include('site.tour-card', ['item' => $item])
+                    @include('site.tour-card', ['item' => $item, 'eager' => $loop->first && $filters === []])
                 @endforeach
             </div>
         @endif
