@@ -261,7 +261,14 @@ select:focus-visible, input:focus-visible, textarea:focus-visible {
   font-size: .9rem;
   margin: 0;
 }
-.hero-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: .25rem }
+.hero-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 25rem;
+  gap: .65rem;
+  margin-top: .25rem;
+}
+.hero-actions .button { justify-content: center; padding-inline: .65rem; text-align: center }
 .hero-live .hero-media {
   margin: 0;
   overflow: hidden;
@@ -317,6 +324,7 @@ select:focus-visible, input:focus-visible, textarea:focus-visible {
   border: 1px solid var(--sand);
   border-radius: var(--radius-md);
 }
+.about-split .vintage-frame { box-shadow: 0 18px 38px rgb(0 0 0 / .24) }
 .vintage-frame picture, .vintage-frame img { display: block; width: 100%; height: auto; border-radius: 4px }
 .vintage-frame img { aspect-ratio: auto 604 / 403; object-fit: contain }
 .vintage-caption {
@@ -888,6 +896,9 @@ select:focus-visible, input:focus-visible, textarea:focus-visible {
   .search-bar input, .search-bar select, .catalog-filters input, .catalog-filters select { font-size: 1rem }
   .footer-bottom-inner { flex-direction: column; align-items: flex-start }
 }
+@media (max-width: 23rem) {
+  .hero-actions { grid-template-columns: minmax(0, 1fr) }
+}
 @media (max-width: 24rem) {
   .masthead-inner, .masthead-actions { gap: .5rem }
   .masthead .brand-logo { width: 6rem }
@@ -907,8 +918,8 @@ select:focus-visible, input:focus-visible, textarea:focus-visible {
 const localAssetUrls = html => html
   .replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + "@include('site.favicon')")
   .replaceAll('"/media/', '"/site-preview/media/')
-  .replaceAll('<link rel="stylesheet" href="/style.css">', '<link rel="stylesheet" href="/site-preview/style.css?v=20261217-127">')
-  .replaceAll('"/style.css"', '"/site-preview/style.css?v=20261217-127"')
+  .replaceAll('<link rel="stylesheet" href="/style.css">', '<link rel="stylesheet" href="/site-preview/style.css?v=20261217-127b">')
+  .replaceAll('"/style.css"', '"/site-preview/style.css?v=20261217-127b"')
   .replaceAll('"/preview.js"', '"/site-preview/preview.js"');
 
 const injectSeoHead = (html, alternate, alternatePath) => html
