@@ -30,22 +30,22 @@ for (const entry of await readdir(join(assets, 'media'))) {
 const css = await readFile(join(preview, 'style.css'), 'utf8');
 await writeFile(join(assets, 'style.css'), css + `
 :root {
-  --forest: #1c2e24;
+  --forest: #193b32;
   --forest-deep: #14221a;
-  --terracotta: #8e3e22;
+  --terracotta: #ad4728;
   --action-active: #723019;
   --ivory: #f2eadb;
-  --paper: #faf5e9;
+  --paper: #faf7ef;
   --sand: #d2c3a8;
   --brass: #b08b57;
-  --ink: #23201b;
+  --ink: #202d29;
   --muted: #5a5347;
+  --text-small: .875rem;
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 12px;
   --shadow-card: 0 2px 10px rgb(28 46 36 / .06);
   --shadow-card-hover: 0 8px 24px rgb(28 46 36 / .1);
-  --ring-accent: 0 0 0 3px rgb(142 62 34 / .22);
   --bookplate-shadow: inset 0 0 0 4px var(--paper), inset 0 0 0 5px rgb(176 139 87 / .26), var(--shadow-card);
 }
 
@@ -54,9 +54,12 @@ body {
   flex-direction: column;
   min-height: 100dvh;
   background-color: var(--ivory);
-  background-image: radial-gradient(rgb(122 98 66 / .07) 1px, transparent 0);
-  background-size: 22px 22px;
   color: var(--ink);
+  font-size: clamp(1rem, .96rem + .19vw, 1.125rem);
+}
+body:has(.hero-live) {
+  background-image: radial-gradient(rgb(122 98 66 / .045) 1px, transparent 0);
+  background-size: 22px 22px;
 }
 html { scroll-padding-top: 5.5rem }
 main { flex: 1 0 auto }
@@ -75,7 +78,7 @@ main { flex: 1 0 auto }
   position: sticky;
   top: 0;
   z-index: 30;
-  background: rgb(242 234 219 / .94);
+  background: color-mix(in srgb, var(--ivory) 94%, transparent);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--sand);
   box-shadow: 0 3px 0 rgb(176 139 87 / .18);
@@ -111,7 +114,7 @@ main { flex: 1 0 auto }
   border: 1px solid var(--sand);
   border-radius: var(--radius-sm);
   background: var(--paper);
-  font-size: .8rem;
+  font-size: var(--text-small);
   font-weight: 600;
 }
 .language .lang-active, .language a {
@@ -173,6 +176,9 @@ main { flex: 1 0 auto }
 
 /* Buttons & controls */
 .button {
+  min-width: 44px;
+  font-size: 1rem;
+  text-align: center;
   border-radius: var(--radius-sm);
   padding: .75rem 1.35rem;
   transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 160ms ease;
@@ -191,16 +197,16 @@ main { flex: 1 0 auto }
 }
 .button-secondary:hover { background: var(--ivory); border-color: var(--forest); color: var(--forest) }
 select, input, textarea {
-  border: 1px solid var(--sand);
+  border: 1px solid var(--stroke-input);
   border-radius: var(--radius-sm);
   background: var(--white);
   padding: .6rem .8rem;
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
-select:focus, input:focus, textarea:focus {
-  outline: none;
+select:focus-visible, input:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--terracotta);
+  outline-offset: 2px;
   border-color: var(--terracotta);
-  box-shadow: var(--ring-accent);
 }
 
 /* Home full-bleed vintage editorial hero & compact search strip */
@@ -288,7 +294,7 @@ select:focus, input:focus, textarea:focus {
   padding-inline: .25rem;
   font-family: var(--display);
   font-style: italic;
-  font-size: .84rem;
+  font-size: var(--text-small);
   color: var(--muted);
   display: flex;
   flex-wrap: wrap;
@@ -301,7 +307,7 @@ select:focus, input:focus, textarea:focus {
   align-items: center;
   gap: .9rem;
   color: var(--brass);
-  font-size: .75rem;
+  font-size: var(--text-small);
   margin: 1.5rem 0;
 }
 .vintage-rule::before, .vintage-rule::after {
@@ -386,7 +392,7 @@ select:focus, input:focus, textarea:focus {
 }
 .footer-origin {
   margin: 0;
-  font-size: .84rem;
+  font-size: var(--text-small);
   color: rgb(255 255 255 / .76);
 }
 .footer-origin a { color: #e8d5b7; text-decoration: underline; text-underline-offset: 3px }
@@ -411,11 +417,19 @@ select:focus, input:focus, textarea:focus {
 .card h3 a:hover { text-decoration: underline }
 .card-body { padding: clamp(1.1rem, 2vw, 1.5rem) }
 .catalog-facts { font-variant-numeric: tabular-nums }
+.catalog-card .catalog-facts {
+  align-self: stretch;
+  margin-top: auto;
+  overflow-wrap: anywhere;
+}
+.catalog-card .catalog-facts + .text-link { margin-top: .25rem }
+.text-link { min-width: 44px; font-size: 1rem }
+.meta { font-size: var(--text-small) }
 .cards-two { grid-template-columns: repeat(2, minmax(0, 1fr)) }
 
 /* Contact page & compact paired form */
 .eyebrow-tag {
-  font-size: .85rem;
+  font-size: var(--text-small);
   font-weight: 600;
   color: var(--terracotta);
   margin: 0 0 .4rem;
@@ -443,12 +457,12 @@ select:focus, input:focus, textarea:focus {
 .form-field { display: grid; gap: .3rem; min-width: 0 }
 .form label { font-size: .9rem; font-weight: 600; color: var(--forest) }
 .form input:not([type="checkbox"]), .form textarea, .form select { width: 100%; font-size: 1rem }
-.form-hint { margin: -.25rem 0 0; font-size: .82rem; font-weight: 500; color: var(--muted) }
+.form-hint { margin: -.25rem 0 0; font-size: var(--text-small); font-weight: 500; color: var(--muted) }
 .form-status { background: #edf5ef; border: 1px solid var(--forest); border-radius: var(--radius-sm); color: var(--forest); padding: .85rem 1rem; margin-bottom: 1rem }
 .form-alert { background: #fdf0ec; border: 1px solid var(--terracotta); border-radius: var(--radius-sm); color: #763a28; padding: .85rem 1rem; margin-bottom: 1rem; font-weight: 600 }
 .form .consent { display: flex; gap: .65rem; align-items: flex-start; min-height: 44px; font-weight: 500; color: var(--ink); padding-top: .25rem }
 .form .consent input { min-height: 20px; width: 20px; margin-top: 3px; flex: none; accent-color: var(--terracotta) }
-.form .field-error { color: #8c2d19; font-size: .84rem; font-weight: 600; margin: 0 }
+.form .field-error { color: #8c2d19; font-size: var(--text-small); font-weight: 600; margin: 0 }
 .form-submit { width: 100% }
 
 .contact-aside { display: grid; gap: 1.25rem; background: transparent; border: 0; padding: 0 }
@@ -473,7 +487,7 @@ select:focus, input:focus, textarea:focus {
   align-items: center;
   gap: .5rem;
 }
-.channel-label { display: inline-flex; align-items: center; gap: .45rem; color: rgb(255 255 255 / .72); font-size: .85rem }
+.channel-label { display: inline-flex; align-items: center; gap: .45rem; color: rgb(255 255 255 / .72); font-size: var(--text-small) }
 .contact-channels-light .channel-label { color: var(--muted) }
 .contact-channels-light a { color: var(--forest); font-weight: 500; text-decoration: none }
 .contact-channels-light a:hover { color: var(--terracotta); text-decoration: underline }
@@ -505,7 +519,7 @@ select:focus, input:focus, textarea:focus {
   margin-top: 1.25rem;
 }
 .route-facts > div { min-width: 0; overflow-wrap: anywhere }
-.fact-label { display: block; font-size: .78rem; color: var(--muted); margin-bottom: .15rem }
+.fact-label { display: block; font-size: var(--text-small); color: var(--muted); margin-bottom: .15rem }
 .price-accent { color: var(--terracotta) }
 .detail-header + .photo.wide-photo { border-radius: var(--radius-lg); margin-bottom: 2rem; border: 1px solid var(--sand) }
 .detail-grid {
@@ -533,10 +547,10 @@ select:focus, input:focus, textarea:focus {
   border-radius: 999px;
   background: var(--forest);
   color: var(--white);
-  font-size: .78rem;
+  font-size: var(--text-small);
   font-weight: 600;
 }
-.day-destination { font-size: .85rem; font-weight: 600; color: var(--terracotta) }
+.day-destination { font-size: var(--text-small); font-weight: 600; color: var(--terracotta) }
 .itinerary-day-card h3 { font-family: var(--display); color: var(--forest); font-size: 1.2rem; margin: 0 0 .5rem; font-weight: 600 }
 .itinerary-day-card p { margin: 0 0 .9rem; color: var(--muted) }
 .itinerary-photo { border-radius: var(--radius-sm); aspect-ratio: 16 / 9 }
@@ -555,7 +569,7 @@ select:focus, input:focus, textarea:focus {
   overflow-wrap: anywhere;
 }
 .stop-name { font-weight: 600; color: var(--forest); min-width: 0 }
-.stop-chip .text-link { font-size: .82rem }
+.stop-chip .text-link { font-size: var(--text-small) }
 .inclusions-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem }
 .inclusion-card {
   background: var(--paper);
@@ -588,7 +602,7 @@ select:focus, input:focus, textarea:focus {
   border-radius: var(--radius-sm);
   background: var(--ivory);
   color: var(--forest);
-  font-size: .86rem;
+  font-size: var(--text-small);
   font-weight: 600;
   text-decoration: none;
   transition: border-color 160ms ease, background-color 160ms ease;
@@ -606,20 +620,20 @@ select:focus, input:focus, textarea:focus {
 }
 .footer-brand { display: grid; gap: .5rem; align-content: start }
 .footer-brand .brand-logo { width: 6.25rem }
-.footer-about { margin: 0; font-size: .84rem; line-height: 1.5; color: rgb(255 255 255 / .78); max-width: 32ch }
-.footer-origin { margin: 0; font-size: .8rem; line-height: 1.4; color: rgb(255 255 255 / .74) }
+.footer-about { margin: 0; font-size: var(--text-small); line-height: 1.5; color: rgb(255 255 255 / .78); max-width: 32ch }
+.footer-origin { margin: 0; font-size: var(--text-small); line-height: 1.4; color: rgb(255 255 255 / .74) }
 .footer-location {
   margin: 0;
   display: inline-flex;
   align-items: center;
   gap: .375rem;
-  font-size: .8rem;
+  font-size: var(--text-small);
   line-height: 1.4;
   color: #e8d5b7;
 }
 .footer-heading {
   font-family: var(--body);
-  font-size: .8125rem;
+  font-size: var(--text-small);
   font-weight: 600;
   letter-spacing: 0;
   color: #e8d5b7;
@@ -632,7 +646,7 @@ select:focus, input:focus, textarea:focus {
   align-items: center;
   min-height: 28px;
   padding-block: 2px;
-  font-size: .85rem;
+  font-size: var(--text-small);
   line-height: 1.35;
   color: rgb(255 255 255 / .84);
   text-decoration: none;
@@ -646,11 +660,11 @@ select:focus, input:focus, textarea:focus {
   grid-template-columns: 5.75rem minmax(0, 1fr);
   gap: .5rem;
 }
-.site-footer .channel-label { font-size: .8rem; gap: .375rem }
+.site-footer .channel-label { font-size: var(--text-small); gap: .375rem }
 .site-footer .contact-channels a {
   color: rgb(255 255 255 / .9);
   text-decoration: none;
-  font-size: .84rem;
+  font-size: var(--text-small);
   line-height: 1.35;
 }
 .site-footer .contact-channels a:hover { color: var(--white); text-decoration: underline }
@@ -663,7 +677,7 @@ select:focus, input:focus, textarea:focus {
   justify-content: space-between;
   gap: .5rem 1.25rem;
   padding-block: .75rem;
-  font-size: .8rem;
+  font-size: var(--text-small);
   color: rgb(255 255 255 / .72);
 }
 .footer-copy { margin: 0 }
@@ -752,6 +766,27 @@ select:focus, input:focus, textarea:focus {
 .review-card blockquote { margin: .5rem 0; font-style: normal; color: var(--ink) }
 .review-source { color: var(--muted); font-weight: 500 }
 
+/* A lone featured card uses the full next row on tablets. */
+@media (38rem < width <= 68rem) {
+  .cards.featured-cards { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .featured-cards > .catalog-card:nth-child(odd):last-child {
+    grid-column: 1 / -1;
+  }
+  .featured-cards > .catalog-card:nth-child(odd):last-child:has(> .photo) {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+  .featured-cards > .catalog-card:nth-child(odd):last-child > .photo {
+    position: relative;
+    aspect-ratio: auto;
+    min-height: 11rem;
+  }
+  .featured-cards > .catalog-card:nth-child(odd):last-child > .photo img {
+    position: absolute;
+    inset: 0;
+  }
+}
+
 /* Responsive breakpoints */
 @media (max-width: 68rem) {
   .masthead .desktop { display: none }
@@ -773,6 +808,7 @@ select:focus, input:focus, textarea:focus {
   .hero-live { grid-template-columns: minmax(0, 1fr) }
 }
 @media (max-width: 68rem), (pointer: coarse) {
+  .footer-location a,
   .footer-nav-list a,
   .contact-channels a,
   .footer-lang a { display: inline-flex; align-items: center; min-height: 44px }
@@ -782,8 +818,9 @@ select:focus, input:focus, textarea:focus {
   .footer-brand, .footer-channels { grid-column: 1 / -1 }
   .footer-grid { gap: 1.35rem 1rem }
   .aside-quick-buttons { grid-template-columns: minmax(0, 1fr) }
+  .search-bar > label:has(input[type="search"]) { flex-basis: 100% }
   .search-bar > .button, .search-bar .catalog-actions .button,
-  .catalog-filters .catalog-actions .button { flex: 1 }
+  .catalog-filters .catalog-actions .button { flex: 1 1 auto }
   .search-bar .catalog-actions { width: 100% }
   .search-bar input, .search-bar select, .catalog-filters input, .catalog-filters select { font-size: 1rem }
   .footer-bottom-inner { flex-direction: column; align-items: flex-start }
@@ -807,8 +844,8 @@ select:focus, input:focus, textarea:focus {
 const localAssetUrls = html => html
   .replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + "@include('site.favicon')")
   .replaceAll('"/media/', '"/site-preview/media/')
-  .replaceAll('<link rel="stylesheet" href="/style.css">', '<link rel="stylesheet" href="/site-preview/style.css?v=20261217-121">')
-  .replaceAll('"/style.css"', '"/site-preview/style.css?v=20261217-121"')
+  .replaceAll('<link rel="stylesheet" href="/style.css">', '<link rel="stylesheet" href="/site-preview/style.css?v=20261217-125">')
+  .replaceAll('"/style.css"', '"/site-preview/style.css?v=20261217-125"')
   .replaceAll('"/preview.js"', '"/site-preview/preview.js"');
 
 const injectSeoHead = (html, alternate, alternatePath) => html

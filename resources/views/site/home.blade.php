@@ -76,7 +76,7 @@
                 <h2>{{ __('site.home.tours_heading') }}</h2>
                 <a class="text-link" href="{{ PublicTours::indexUrl($language) }}">{{ __('site.home.tours_all') }}</a>
             </header>
-            <div class="cards">
+            <div class="cards featured-cards">
                 @foreach ($featuredTours as $item)
                     @include('site.tour-card', ['item' => $item, 'headingTag' => 'h3'])
                 @endforeach
@@ -90,7 +90,7 @@
                 <h2>{{ __('site.home.rentals_heading') }}</h2>
                 <a class="text-link" href="{{ PublicRentals::indexUrl($language) }}">{{ __('site.home.rentals_all') }}</a>
             </header>
-            <div class="cards">
+            <div class="cards featured-cards">
                 @foreach ($featuredRentals as $item)
                     @include('site.rental-card', ['item' => $item, 'headingTag' => 'h3'])
                 @endforeach
