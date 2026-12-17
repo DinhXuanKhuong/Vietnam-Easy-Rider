@@ -16,6 +16,7 @@ await Promise.all([
   cp(join(preview, 'media'), join(assets, 'media'), { recursive: true }),
   cp(join(preview, 'preview.js'), join(assets, 'preview.js')),
   cp(join(root, 'resources/js/tour-filters.js'), join(assets, 'tour-filters.js')),
+  cp(join(root, 'resources/js/service-actions.js'), join(assets, 'service-actions.js')),
   cp(join(preview, 'fonts'), join(assets, 'fonts'), { recursive: true }),
 ]);
 
@@ -277,6 +278,52 @@ body:has(.tour-filter-sheet[open]) { overflow: hidden }
   .tour-catalog .section-intro p { margin-bottom: 0 }
   .tour-filter-bar { justify-content: flex-start }
   .tour-filter-sheet input, .tour-filter-sheet select { font-size: 1rem }
+}
+
+.service-actions {
+  position: fixed;
+  inset-inline-end: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 18;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.service-actions[hidden] { display: none }
+.service-actions-booking { display: none }
+.service-actions-whatsapp {
+  border: 1px solid var(--forest);
+  border-radius: var(--radius-md);
+  background: var(--forest);
+  color: var(--white);
+  box-shadow: var(--shadow-card);
+}
+.service-actions-whatsapp:hover, .service-actions-whatsapp:active { background: var(--forest-deep) }
+html { scroll-padding-block-end: var(--service-actions-clearance, 0px) }
+
+@media (max-width: 48rem) {
+  .service-actions {
+    inset-inline: 0;
+    bottom: 0;
+    gap: .55rem;
+    padding: .5rem max(.7rem, env(safe-area-inset-right)) max(.5rem, env(safe-area-inset-bottom)) max(.7rem, env(safe-area-inset-left));
+    border-top: 1px solid var(--sand);
+    background: var(--paper);
+    box-shadow: 0 -4px 16px rgb(28 46 36 / .09);
+  }
+  .service-actions-booking { display: grid; grid-template-columns: minmax(0, 1fr); gap: .2rem; flex: 1; min-width: 0 }
+  .service-actions-rate {
+    font-size: .875rem;
+    font-weight: 600;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    color: var(--forest);
+  }
+  .service-actions .button { min-height: 44px; padding: .42rem .7rem; text-align: center; line-height: 1.25 }
+  .service-actions-whatsapp { align-self: end; box-shadow: none }
+}
+@media (min-width: 34rem) and (max-width: 48rem) {
+  .service-actions-booking { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center }
 }
 
 /* Home tour introduction and chooser */
@@ -1024,8 +1071,8 @@ body:has(.tour-filter-sheet[open]) { overflow: hidden }
 const localAssetUrls = html => html
   .replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + "@include('site.favicon')")
   .replaceAll('"/media/', '"/site-preview/media/')
-  .replaceAll('<link rel="stylesheet" href="/style.css">', '<link rel="stylesheet" href="/site-preview/style.css?v=20261217-129">')
-  .replaceAll('"/style.css"', '"/site-preview/style.css?v=20261217-129"')
+  .replaceAll('<link rel="stylesheet" href="/style.css">', '<link rel="stylesheet" href="/site-preview/style.css?v=20261217-130">')
+  .replaceAll('"/style.css"', '"/site-preview/style.css?v=20261217-130"')
   .replaceAll('"/preview.js"', '"/site-preview/preview.js"');
 
 const injectSeoHead = (html, alternate, alternatePath) => html

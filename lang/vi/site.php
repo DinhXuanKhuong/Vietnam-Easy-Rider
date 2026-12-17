@@ -90,6 +90,15 @@ return [
         'address' => 'Địa chỉ',
         'directions' => 'Chỉ đường trên Google Maps',
     ],
+    'service_actions' => [
+        'label' => 'Đặt dịch vụ',
+        'custom_itinerary' => 'Lịch trình riêng',
+        'get_quote' => 'Nhận báo giá',
+        'request_tour' => 'Đặt tour',
+        'request_rental' => 'Hỏi thuê xe',
+        'request_lesson' => 'Đặt lịch học',
+        'on_request' => 'Liên hệ báo giá',
+    ],
     'direct_contact' => [
         'heading' => 'Hoặc liên hệ trực tiếp',
         'whatsapp' => 'WhatsApp',

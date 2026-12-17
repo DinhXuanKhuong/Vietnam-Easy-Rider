@@ -59,7 +59,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @include('site.seo-head')
     @include('site.favicon')
-    <link rel="stylesheet" href="/site-preview/style.css?v=20261217-129">
+    <link rel="stylesheet" href="/site-preview/style.css?v=20261217-130">
     <script src="/site-preview/preview.js" defer></script>
     @stack('page-scripts')
 </head>
@@ -102,6 +102,7 @@
 <main id="content" tabindex="-1">
     @yield('content')
 </main>
+@stack('floating-actions')
 <footer class="site-footer">
     <div class="wrap footer-grid">
         <div class="footer-brand">
