@@ -14,6 +14,7 @@ use App\Models\Region;
 use App\Models\Tour;
 use App\Models\TourCategory;
 use App\Models\User;
+use App\Services\FeaturedTours;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -69,6 +70,37 @@ class TourAdminTest extends TestCase
         $this->assertSame(['Finish', 'Start'], $tour->days->map(fn ($day) => $day->translations->sole()->title)->all());
         $this->assertSame(['Second stop', 'First stop'], $tour->stops->map(fn ($stop) => $stop->translations->sole()->name)->all());
         $this->assertSame([$dayImage->id, $cover->id], $tour->gallery->modelKeys());
+    }
+
+    public function test_owner_can_save_the_featured_tour_order_and_editor_cannot(): void
+    {
+        $owner = User::factory()->create(['admin_role' => AdminRole::Owner]);
+        $editor = User::factory()->create(['admin_role' => AdminRole::Editor]);
+        $first = Tour::factory()->create(['status' => PublishStatus::Published, 'published_at' => now()]);
+        $second = Tour::factory()->create(['status' => PublishStatus::Published, 'published_at' => now()]);
+        $draft = Tour::factory()->create();
+        $featured = app(FeaturedTours::class);
+
+        $this->actingAs($owner);
+        Livewire::test(ListTours::class)
+            ->assertActionVisible('featuredTours')
+            ->callAction('featuredTours', data: ['tours' => [['tour_id' => $second->id], ['tour_id' => $first->id]]])
+            ->assertHasNoActionErrors();
+        $this->assertSame([$second->id, $first->id], $featured->ids());
+        $this->assertDatabaseHas('audit_logs', ['actor_id' => $owner->id, 'action' => 'tours.featured_order.update']);
+
+        Livewire::test(ListTours::class)
+            ->callAction('featuredTours', data: ['tours' => [['tour_id' => $first->id], ['tour_id' => $first->id]]])
+            ->assertHasActionErrors();
+        Livewire::test(ListTours::class)
+            ->callAction('featuredTours', data: ['tours' => [['tour_id' => $draft->id]]])
+            ->assertHasActionErrors();
+        $this->assertSame([$second->id, $first->id], $featured->ids());
+
+        $this->actingAs($editor);
+        Livewire::test(ListTours::class)->assertActionHidden('featuredTours');
+        $this->expectException(AuthorizationException::class);
+        $featured->save($editor, [$first->id]);
     }
 
     public function test_duplicate_action_copies_content_and_new_slugs_without_publishing(): void

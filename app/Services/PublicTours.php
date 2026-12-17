@@ -104,7 +104,7 @@ class PublicTours
             $catKey = $category ? (string) $category->tour_category_id : 'all';
             $payload = app(PublicCache::class)->remember(
                 'tours',
-                "catalog:v2:{$locale->value}:{$catKey}:p{$page}",
+                "catalog:v3:{$locale->value}:{$catKey}:p{$page}",
                 function () use ($locale, $category, $page): array {
                     $paginator = $this->runCatalogQuery($locale, [], $category, $page);
 
@@ -153,8 +153,8 @@ class PublicTours
     {
         return app(PublicCache::class)->remember(
             'tours',
-            "related:v2:{$locale->value}:{$tour->id}",
-            fn (): Collection => $this->localizedTours($locale)->where('tours.id', '!=', $tour->id)
+            "related:v3:{$locale->value}:{$tour->id}",
+            fn (): Collection => $this->cardQuery($locale)->where('tours.id', '!=', $tour->id)
                 ->where(fn (Builder $query) => $query->where('tours.tour_category_id', $tour->tour_category_id)
                     ->orWhere('tours.region_id', $tour->region_id))
                 ->orderByDesc('tours.is_featured')->orderByDesc('tours.published_at')->orderBy('tours.id')
@@ -162,9 +162,16 @@ class PublicTours
         );
     }
 
+    /** @return Collection<int, TourTranslation> */
+    public function featured(Locale $locale): Collection
+    {
+        return app(FeaturedTours::class)->order($this->cardQuery($locale))
+            ->orderBy('tours.id')->limit(FeaturedTours::LIMIT)->get();
+    }
+
     private function runCatalogQuery(Locale $locale, array $filters, ?TourCategoryTranslation $category, int $page): LengthAwarePaginator
     {
-        $query = $this->localizedTours($locale);
+        $query = $this->cardQuery($locale);
         if ($category) {
             $query->where('tours.tour_category_id', $category->tour_category_id);
         } elseif (isset($filters['category'])) {
@@ -210,7 +217,7 @@ class PublicTours
                 ->orderByRaw("CASE WHEN tours.quote_only OR $price IS NULL THEN 1 ELSE 0 END", $priceBindings)
                 ->orderByRaw($price, $priceBindings),
             'duration' => $query->orderBy('tours.duration_days'),
-            default => $query->orderByDesc('tours.is_featured')->orderByDesc('tours.published_at'),
+            default => app(FeaturedTours::class)->order($query),
         };
 
         return $query->orderBy('tours.id')->paginate(12, ['*'], 'page', $page)->appends($filters);
@@ -223,7 +230,7 @@ class PublicTours
                 ->whereHas('translations', fn (Builder $translation) => $translation->where('locale', $locale->value)));
     }
 
-    private function localizedTours(Locale $locale): Builder
+    public function cardQuery(Locale $locale): Builder
     {
         return TourTranslation::query()->select(self::CARD_COLUMNS)
             ->join('tours', 'tours.id', '=', 'tour_translations.tour_id')
@@ -231,7 +238,13 @@ class PublicTours
             ->where('tours.status', PublishStatus::Published->value)
             ->whereNotNull('tours.published_at')
             ->where('tours.published_at', '<=', now())
-            ->with(['tour.cover.translations']);
+            ->with([
+                'tour.cover.translations',
+                'tour.stops' => fn ($stops) => $stops->where('position', '>', 1)
+                    ->whereHas('translations', fn (Builder $texts) => $texts->where('locale', $locale->value))
+                    ->with(['translations' => fn ($texts) => $texts->where('locale', $locale->value)])
+                    ->limit(2),
+            ]);
     }
 
     public function invalidate(): void

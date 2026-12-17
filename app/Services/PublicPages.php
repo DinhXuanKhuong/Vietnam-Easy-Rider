@@ -21,7 +21,6 @@ use App\Models\Review;
 use App\Models\ReviewTranslation;
 use App\Models\SiteSetting;
 use App\Models\Tour;
-use App\Models\TourTranslation;
 use App\Support\PublicCache;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -131,31 +130,11 @@ class PublicPages
     /** @return array<string, mixed> */
     public function homeData(Locale $locale): array
     {
-        return app(PublicCache::class)->remember('home', "data:{$locale->value}", function () use ($locale): array {
+        return app(PublicCache::class)->remember('home', "data:v2:{$locale->value}", function () use ($locale): array {
             $settings = app(SiteSettings::class)->all();
             $now = now();
 
-            $featuredTours = TourTranslation::query()->select([
-                'tour_translations.id',
-                'tour_translations.tour_id',
-                'tour_translations.locale',
-                'tour_translations.slug',
-                'tour_translations.title',
-                'tour_translations.excerpt',
-                'tour_translations.start_location',
-                'tour_translations.end_location',
-            ])
-                ->join('tours', 'tours.id', '=', 'tour_translations.tour_id')
-                ->where('tour_translations.locale', $locale->value)
-                ->where('tours.status', PublishStatus::Published->value)
-                ->whereNotNull('tours.published_at')
-                ->where('tours.published_at', '<=', $now)
-                ->with(['tour.cover.translations'])
-                ->orderByDesc('tours.is_featured')
-                ->orderByDesc('tours.published_at')
-                ->orderBy('tours.id')
-                ->limit(3)
-                ->get();
+            $featuredTours = app(PublicTours::class)->featured($locale);
 
             $featuredRentalSlugs = ['honda-crf300l', 'suzuki-en', 'honda-air-blade'];
             $featuredRentalRanks = RentalPublicSlug::query()->select('rental_id')

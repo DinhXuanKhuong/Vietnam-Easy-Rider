@@ -132,25 +132,10 @@ class PublicArticles
     {
         return app(PublicCache::class)->rememberComposite(
             ['articles', 'tours'],
-            "related_tours:{$locale->value}:{$article->id}",
-            fn (): Collection => TourTranslation::query()->select([
-                'tour_translations.id',
-                'tour_translations.tour_id',
-                'tour_translations.locale',
-                'tour_translations.slug',
-                'tour_translations.title',
-                'tour_translations.excerpt',
-                'tour_translations.start_location',
-                'tour_translations.end_location',
-            ])
-                ->join('tours', 'tours.id', '=', 'tour_translations.tour_id')
+            "related_tours:v2:{$locale->value}:{$article->id}",
+            fn (): Collection => app(PublicTours::class)->cardQuery($locale)
                 ->join('article_tour', 'article_tour.tour_id', '=', 'tours.id')
                 ->where('article_tour.article_id', $article->id)
-                ->where('tour_translations.locale', $locale->value)
-                ->where('tours.status', PublishStatus::Published->value)
-                ->whereNotNull('tours.published_at')
-                ->where('tours.published_at', '<=', now())
-                ->with(['tour.cover.translations'])
                 ->orderByDesc('tours.is_featured')
                 ->orderBy('tours.id')
                 ->get(),
