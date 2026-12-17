@@ -40,6 +40,14 @@ class SubmitInquiry
                 $phone = filled($validated['phone'] ?? null) ? trim(strip_tags((string) $validated['phone'])) : null;
 
                 $snapshot = $this->buildSnapshot($locale, $service, $tourId, $rentalId);
+                $details = array_filter([
+                    'riding_format' => $validated['riding_format'] ?? null,
+                    'pickup' => trim(strip_tags((string) ($validated['pickup'] ?? ''))),
+                    'experience' => $validated['experience'] ?? null,
+                ], fn ($value) => filled($value));
+                if ($details !== []) {
+                    $snapshot['details'] = $details;
+                }
                 $now = now();
 
                 $inquiry = Inquiry::query()->create([
@@ -106,6 +114,8 @@ class SubmitInquiry
                 'title' => $translation?->title ?? 'Tour #'.$tour->id,
                 'slug' => $translation?->slug,
                 'duration_days' => $tour->duration_days,
+                'start_location' => $translation?->start_location,
+                'end_location' => $translation?->end_location,
                 'price_vnd' => $tour->quote_only ? null : $tour->price_vnd,
                 'price_usd' => $tour->quote_only ? null : $tour->price_usd,
                 'price_unit' => $tour->price_unit?->value,

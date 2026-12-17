@@ -31,12 +31,6 @@
             <p>{{ $translation?->summary ?: __('site.contact.description') }}</p>
         </header>
 
-        @if ($translation && filled($translation->body))
-            <div class="prose-content contact-lead">
-                {!! $translation->body !!}
-            </div>
-        @endif
-
         <div class="contact-layout">
             @include('site.inquiry')
 

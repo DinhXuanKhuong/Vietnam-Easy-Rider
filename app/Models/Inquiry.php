@@ -50,6 +50,37 @@ class Inquiry extends Model
         ];
     }
 
+    /** @return array<string, string> */
+    public function serviceDetails(): array
+    {
+        $locale = $this->locale->value;
+        $details = $this->snapshot['details'] ?? [];
+        $rows = [];
+        $pickup = $details['pickup'] ?? null;
+        $dropoff = $this->snapshot['end_location'] ?? null;
+        if (filled($pickup)) {
+            $rows[__('inquiry.form.'.$this->service->value.'.pickup', [], $locale)] = $pickup;
+        }
+        if (filled($dropoff)) {
+            $rows[__('inquiry.dropoff', [], $locale)] = $dropoff;
+        }
+        if (isset($details['riding_format'])) {
+            $rows[__('inquiry.attributes.riding_format', [], $locale)] = __('tours.'.$details['riding_format'], [], $locale);
+        }
+        if (isset($details['experience'])) {
+            $rows[__('inquiry.attributes.experience', [], $locale)] = __('inquiry.experience.'.$details['experience'], [], $locale);
+        }
+
+        return $rows;
+    }
+
+    public function partySizeLabel(): string
+    {
+        return $this->service === InquiryService::General
+            ? __('inquiry.attributes.party_size', [], $this->locale->value)
+            : __('inquiry.form.'.$this->service->value.'.party_size', [], $this->locale->value);
+    }
+
     public function tour(): BelongsTo
     {
         return $this->belongsTo(Tour::class);
