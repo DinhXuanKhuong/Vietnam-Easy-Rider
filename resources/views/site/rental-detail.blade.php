@@ -4,6 +4,12 @@
 @php
     $english = $language === \App\Enums\Locale::English;
     $formattedPrice = app(\App\Support\PriceFormatter::class)->formatRental($rental, $language);
+    if (! $preview && $translation) {
+        $bookingUrl = route('site.page', ['locale' => $language->value, 'page' => $language->contactPage(), 'service' => 'hire', 'rental-id' => $rental->id], absolute: false);
+        $contactChannels = app(\App\Support\DirectContactLinks::class)->forContext(
+            $language, $translation->title, url(\App\Services\PublicRentals::url($language, $translation->slug)),
+        );
+    }
 @endphp
 <article class="wrap section article">
     @if ($preview)
@@ -51,7 +57,7 @@
         <p>{{ __('rentals.before_body') }}</p>
         <div class="trip-actions">
             @if (! $preview && $translation)
-                <a class="button" href="{{ route('site.page', ['locale' => $language->value, 'page' => $language->contactPage(), 'service' => 'hire', 'rental-id' => $rental->id], absolute: false) }}">{{ __('rentals.request') }}</a>
+                <a class="button" data-inline-service-booking href="{{ $bookingUrl }}">{{ __('rentals.request') }}</a>
             @endif
             <a class="text-link" href="{{ \App\Services\PublicRentals::lessonsUrl($language) }}">{{ __('rentals.explore_lessons') }}</a>
             <a class="text-link" href="{{ \App\Services\PublicTours::indexUrl($language) }}">{{ __('rentals.explore_tours') }}</a>
@@ -59,10 +65,17 @@
         @if (! $preview && $translation)
             @include('site.direct-contact-cta', [
                 'language' => $language,
-                'serviceTitle' => $translation->title,
-                'publicUrl' => url(\App\Services\PublicRentals::url($language, $translation->slug)),
+                'contactChannels' => $contactChannels,
             ])
         @endif
     </section>
 </article>
+@if (! $preview && $translation)
+    @include('site.service-actions', [
+        'actionRate' => $formattedPrice ?? __('site.service_actions.on_request'),
+        'actionLabel' => __('site.service_actions.request_rental'),
+        'bookingUrl' => $bookingUrl,
+        'contactChannels' => $contactChannels,
+    ])
+@endif
 @endsection

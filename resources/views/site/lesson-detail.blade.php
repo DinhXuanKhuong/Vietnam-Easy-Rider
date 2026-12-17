@@ -4,6 +4,12 @@
 @php
     $english = $language === \App\Enums\Locale::English;
     $formattedPrice = app(\App\Support\PriceFormatter::class)->formatLesson($lesson, $language, $translation?->price_unit_label);
+    if (! $preview && $translation) {
+        $bookingUrl = route('site.page', ['locale' => $language->value, 'page' => $language->contactPage(), 'service' => 'lessons'], absolute: false);
+        $contactChannels = app(\App\Support\DirectContactLinks::class)->forContext(
+            $language, $translation->title, url(\App\Services\PublicLessons::url($language)),
+        );
+    }
 @endphp
 <article class="wrap section {{ $lesson->cover ? 'split' : 'article' }}">
     <div>
@@ -22,7 +28,7 @@
             <p>{{ __('lessons.before_body') }}</p>
             <div class="trip-actions">
                 @if (! $preview && $translation)
-                    <a class="button" href="{{ route('site.page', ['locale' => $language->value, 'page' => $language->contactPage(), 'service' => 'lessons'], absolute: false) }}">{{ __('lessons.request') }}</a>
+                    <a class="button" data-inline-service-booking href="{{ $bookingUrl }}">{{ __('lessons.request') }}</a>
                 @endif
                 <a class="text-link" href="{{ \App\Services\PublicRentals::indexUrl($language) }}">{{ __('lessons.explore_rentals') }}</a>
                 <a class="text-link" href="{{ \App\Services\PublicTours::indexUrl($language) }}">{{ __('lessons.explore_tours') }}</a>
@@ -30,8 +36,7 @@
             @if (! $preview && $translation)
                 @include('site.direct-contact-cta', [
                     'language' => $language,
-                    'serviceTitle' => $translation->title,
-                    'publicUrl' => url(\App\Services\PublicLessons::url($language)),
+                    'contactChannels' => $contactChannels,
                 ])
             @endif
         </section>
@@ -42,4 +47,12 @@
         </div>
     @endif
 </article>
+@if (! $preview && $translation)
+    @include('site.service-actions', [
+        'actionRate' => $formattedPrice ?? __('site.service_actions.on_request'),
+        'actionLabel' => __('site.service_actions.request_lesson'),
+        'bookingUrl' => $bookingUrl,
+        'contactChannels' => $contactChannels,
+    ])
+@endif
 @endsection

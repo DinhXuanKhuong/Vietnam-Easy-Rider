@@ -28,6 +28,11 @@
         'destination' => $routePoints->last().', Vietnam',
         'waypoints' => $routePoints->slice(1, -1)->take(9)->map(fn ($point) => $point.', Vietnam')->implode('|'),
     ], encoding_type: PHP_QUERY_RFC3986) : null;
+    if (! $preview && $translation) {
+        $contactChannels = app(\App\Support\DirectContactLinks::class)->forContext(
+            $language, $translation->title, url(\App\Services\PublicTours::url($language, $translation->slug)),
+        );
+    }
     $bookingUrl = route('site.page', [
         'locale' => $language->value,
         'page' => $language->contactPage(),
@@ -66,7 +71,7 @@
                     <p class="booking-total">{{ $estimatedTotal }}</p>
                 @endif
                 @if (! $preview && $translation)
-                    <form class="tour-booking-form" action="{{ route('site.page', ['locale' => $language->value, 'page' => $language->contactPage()], absolute: false) }}#inquiry-start" method="get">
+                    <form class="tour-booking-form" id="tour-booking-form" action="{{ route('site.page', ['locale' => $language->value, 'page' => $language->contactPage()], absolute: false) }}#inquiry-start" method="get">
                         <input type="hidden" name="service" value="tours">
                         <input type="hidden" name="tour-id" value="{{ $tour->id }}">
                         <label>
@@ -77,13 +82,12 @@
                             <span>{{ __('inquiry.form.tours.party_size') }}</span>
                             <input name="party_size" type="number" min="1" max="20" inputmode="numeric">
                         </label>
-                        <button class="button booking-cta booking-shortcut" type="submit">{{ $bookingLabel }}</button>
+                        <button class="button booking-cta booking-shortcut" data-inline-service-booking type="submit">{{ $bookingLabel }}</button>
                     </form>
                     <p class="booking-policy">{{ $bookingNote }}</p>
                     @include('site.direct-contact-cta', [
                         'language' => $language,
-                        'serviceTitle' => $translation->title,
-                        'publicUrl' => url(\App\Services\PublicTours::url($language, $translation->slug)),
+                        'contactChannels' => $contactChannels,
                     ])
                 @endif
             </div>
@@ -299,5 +303,13 @@
             @endforeach
         </div>
     </section>
+@endif
+@if (! $preview && $translation)
+    @include('site.service-actions', [
+        'actionRate' => $formattedPrice ?? __('site.service_actions.custom_itinerary'),
+        'actionLabel' => __($formattedPrice === null ? 'site.service_actions.get_quote' : 'site.service_actions.request_tour'),
+        'bookingForm' => 'tour-booking-form',
+        'contactChannels' => $contactChannels,
+    ])
 @endif
 @endsection

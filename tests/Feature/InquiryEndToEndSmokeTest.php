@@ -105,6 +105,8 @@ class InquiryEndToEndSmokeTest extends TestCase
 
         $tourResponse = $this->get('/en/tours/central-highlands-ride'.$piiQuery)->assertOk();
         $tourResponse
+            ->assertSee('data-service-actions hidden', false)
+            ->assertSee('form="tour-booking-form"', false)
             ->assertSee('https://wa.me/84901234567?text=', false)
             ->assertSee(rawurlencode('Central Highlands Ride'), false)
             ->assertSee('https://zalo.me/84901234567"', false)
@@ -116,6 +118,8 @@ class InquiryEndToEndSmokeTest extends TestCase
 
         $rentalResponse = $this->get('/vi/thue-xe/honda-xr150l'.$piiQuery)->assertOk();
         $rentalResponse
+            ->assertSee('data-service-actions hidden', false)
+            ->assertSee('rental-id='.$rental->id)
             ->assertSee('https://wa.me/84901234567?text=', false)
             ->assertSee(rawurlencode('Honda XR150L'), false)
             ->assertSee('https://zalo.me/84901234567"', false)
@@ -127,6 +131,7 @@ class InquiryEndToEndSmokeTest extends TestCase
 
         $lessonResponse = $this->get('/en/riding-lessons'.$piiQuery)->assertOk();
         $lessonResponse
+            ->assertSee('data-service-actions hidden', false)
             ->assertSee('https://wa.me/84901234567?text=', false)
             ->assertSee(rawurlencode('Manual Clutch Training'), false)
             ->assertSee('https://zalo.me/84901234567"', false)
@@ -135,6 +140,7 @@ class InquiryEndToEndSmokeTest extends TestCase
 
         $contactResponse = $this->get('/en/contact?service=tours&tour-id='.$tour->id.'&email=secret-pii@guest.test&name=SecretGuest')->assertOk();
         $contactResponse
+            ->assertDontSee('data-service-actions', false)
             ->assertSee('https://wa.me/84901234567?text=', false)
             ->assertSee('https://zalo.me/84901234567"', false)
             ->assertSee('tel:+84901234567', false)
@@ -167,7 +173,8 @@ class InquiryEndToEndSmokeTest extends TestCase
             ->get($previewUrl)
             ->assertOk()
             ->assertSee('Secret Draft Tour')
-            ->assertDontSee('direct-contact-cta');
+            ->assertDontSee('direct-contact-cta')
+            ->assertDontSee('data-service-actions', false);
     }
 
     public function test_all_four_inquiry_flows_invalid_rental_dates_smtp_retry_and_inbox_rbac(): void

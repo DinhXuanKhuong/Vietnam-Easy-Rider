@@ -90,6 +90,15 @@ return [
         'address' => 'Address',
         'directions' => 'Directions on Google Maps',
     ],
+    'service_actions' => [
+        'label' => 'Booking options',
+        'custom_itinerary' => 'Custom itinerary',
+        'get_quote' => 'Get a quote',
+        'request_tour' => 'Request tour',
+        'request_rental' => 'Request rental',
+        'request_lesson' => 'Request lesson',
+        'on_request' => 'Price on request',
+    ],
     'direct_contact' => [
         'heading' => 'Or contact us directly',
         'whatsapp' => 'WhatsApp',
