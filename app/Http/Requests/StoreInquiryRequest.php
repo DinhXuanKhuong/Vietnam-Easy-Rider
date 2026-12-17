@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\InquiryService;
+use App\Models\LessonService;
 use App\Models\Rental;
 use App\Models\Tour;
 use Illuminate\Foundation\Http\FormRequest;
@@ -27,9 +28,14 @@ class StoreInquiryRequest extends FormRequest
             'phone' => ['nullable', 'required_without:email', 'string', 'max:32', 'regex:/\A\+[1-9][0-9\s\-().]{6,25}\z/'],
             'tour_id' => ['nullable', 'integer', 'min:1'],
             'rental_id' => ['nullable', 'integer', 'min:1'],
-            'start_date' => ['nullable', 'required_with:end_date', 'date', 'after_or_equal:today'],
-            'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
-            'party_size' => ['nullable', 'integer', 'min:1', 'max:20'],
+            'start_date' => ['exclude_if:service,general', 'nullable', Rule::requiredIf(
+                $this->input('service') === InquiryService::Hire->value && filled($this->input('end_date')),
+            ), 'date_format:Y-m-d', 'after_or_equal:today'],
+            'end_date' => ['exclude_unless:service,hire', 'nullable', 'date_format:Y-m-d', 'after_or_equal:start_date'],
+            'party_size' => ['exclude_if:service,general', 'nullable', 'integer', 'min:1', 'max:20'],
+            'riding_format' => ['exclude_unless:service,tours', 'nullable', Rule::in(['easy_rider', 'self_riding'])],
+            'pickup' => ['exclude_unless:service,tours,hire', 'nullable', 'string', 'max:180'],
+            'experience' => ['exclude_unless:service,lessons', 'nullable', Rule::in(['beginner', 'some_experience', 'confident'])],
             'message' => ['required', 'string', 'max:1200'],
             'consent' => ['accepted'],
             'website' => ['nullable', 'string', 'max:0'],
@@ -39,7 +45,12 @@ class StoreInquiryRequest extends FormRequest
     /** @return array<string, string> */
     public function attributes(): array
     {
-        return __('inquiry.attributes');
+        $service = $this->input('service');
+        $attributes = __('inquiry.attributes');
+
+        return is_string($service) && in_array($service, InquiryService::values(), true) && $service !== InquiryService::General->value
+            ? [...$attributes, ...__('inquiry.form.'.$service)]
+            : $attributes;
     }
 
     public function after(): array
@@ -56,11 +67,24 @@ class StoreInquiryRequest extends FormRequest
                     return;
                 }
 
+                if ($service === InquiryService::Lessons->value && ! LessonService::query()->published()->exists()) {
+                    $validator->errors()->add('service', __('inquiry.errors.service_unavailable'));
+                }
+
                 if (filled($tourId) && ! $validator->errors()->has('tour_id')) {
                     if ($service !== InquiryService::Tours->value) {
                         $validator->errors()->add('tour_id', __('inquiry.errors.service_mismatch'));
-                    } elseif (! Tour::query()->published()->whereKey((int) $tourId)->exists()) {
-                        $validator->errors()->add('tour_id', __('inquiry.errors.service_unavailable'));
+                    } else {
+                        $tour = Tour::query()->published()->find((int) $tourId);
+                        if (! $tour) {
+                            $validator->errors()->add('tour_id', __('inquiry.errors.service_unavailable'));
+                        } elseif (match ($this->input('riding_format')) {
+                            'easy_rider' => ! $tour->easy_rider,
+                            'self_riding' => ! $tour->self_riding,
+                            default => false,
+                        }) {
+                            $validator->errors()->add('riding_format', __('inquiry.errors.format_unavailable'));
+                        }
                     }
                 }
 

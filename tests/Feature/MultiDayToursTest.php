@@ -54,9 +54,9 @@ class MultiDayToursTest extends TestCase
 
         $first = $tours->first();
         $this->get('/en/contact/?service=tours&tour-id='.$first->id.'&ride=self-riding')->assertOk()
-            ->assertSee('Preferred riding format: Self-riding.');
+            ->assertSee('value="self_riding" selected', false);
         $this->get('/en/contact/?service=tours&tour-id='.$first->id.'&ride[]=self-riding')->assertOk()
-            ->assertDontSee('Preferred riding format:');
+            ->assertDontSee('value="self_riding" selected', false);
         $draft = app(ManageTourDraft::class);
         $data = $draft->formData($first);
         $data['price_usd'] = 80;

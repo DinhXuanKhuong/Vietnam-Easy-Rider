@@ -42,6 +42,8 @@ class InquirySubmissionTest extends TestCase
             'title' => 'Buon Ma Thuot to Da Lat',
             'excerpt' => 'Highland route',
             'body' => 'Body',
+            'start_location' => 'Buon Ma Thuot',
+            'end_location' => 'Da Lat',
         ]);
 
         $requestId = (string) Str::uuid();
@@ -54,6 +56,7 @@ class InquirySubmissionTest extends TestCase
             'phone' => '+84 901 234 567',
             'start_date' => now()->addWeek()->toDateString(),
             'party_size' => 2,
+            'pickup' => 'Hotel lobby',
             'message' => '<script>alert(1)</script>Two riders from Buon Ma Thuot.',
             'consent' => '1',
             // Attempted client tampering must be ignored:
@@ -61,6 +64,19 @@ class InquirySubmissionTest extends TestCase
             'status' => 'confirmed',
             'snapshot' => ['title' => 'Forged Title'],
         ];
+
+        $tourUrl = '/en/contact?service=tours&tour-id='.$tour->id;
+        $this->get($tourUrl)->assertOk()
+            ->assertSee('Pickup in Buon Ma Thuot. Drop-off in Da Lat.')
+            ->assertSee('name="pickup"', false)
+            ->assertDontSee('name="end_date"', false);
+
+        $this->from($tourUrl)->post('/en/inquiries', [...$payload, 'riding_format' => 'self_riding'])
+            ->assertRedirect($tourUrl)->assertSessionHasErrors('riding_format');
+
+        $this->get($tourUrl)->assertOk()
+            ->assertSee('name="pickup" type="text" value="Hotel lobby"', false)
+            ->assertSee('name="tour_id" value="'.$tour->id.'"', false);
 
         $response = $this->post('/en/inquiries', $payload);
         $response->assertRedirect('/en/contact')
@@ -85,6 +101,8 @@ class InquirySubmissionTest extends TestCase
         $this->assertSame('alex@example.test', $inquiry->email);
         $this->assertSame('+84 901 234 567', $inquiry->phone);
         $this->assertSame(2, $inquiry->party_size);
+        $this->assertSame('Hotel lobby', $inquiry->snapshot['details']['pickup']);
+        $this->assertSame('Da Lat', $inquiry->serviceDetails()['Tour drop-off']);
         $this->assertSame('alert(1)Two riders from Buon Ma Thuot.', $inquiry->message);
 
         // Snapshot came from DB, not from browser tampering.
@@ -128,6 +146,8 @@ class InquirySubmissionTest extends TestCase
             'start_date' => now()->addDays(2)->toDateString(),
             'end_date' => now()->addDays(5)->toDateString(),
             'message' => 'Muốn thuê 3 ngày.',
+            'pickup' => 'Tại văn phòng',
+            'experience' => 'beginner',
             'consent' => '1',
         ])->assertRedirect('/vi/lien-he')->assertSessionHas('inquiry_received', true);
 
@@ -135,6 +155,7 @@ class InquirySubmissionTest extends TestCase
         $this->assertSame('rental', $rentalInquiry->snapshot['entity'] ?? null);
         $this->assertSame('Honda XR150L', $rentalInquiry->snapshot['title'] ?? null);
         $this->assertSame(350000, $rentalInquiry->snapshot['price_vnd'] ?? null);
+        $this->assertSame(['pickup' => 'Tại văn phòng'], $rentalInquiry->snapshot['details']);
 
         // 2. Lessons inquiry snapshots published LessonService.
         $lesson = LessonService::query()->create(['price_vnd' => 500000]);
@@ -147,6 +168,8 @@ class InquirySubmissionTest extends TestCase
             'name' => 'Sam Lee',
             'email' => 'sam@example.test',
             'message' => 'Beginner lesson next week.',
+            'experience' => 'beginner',
+            'party_size' => 2,
             'consent' => '1',
         ])->assertRedirect('/en/contact');
 
@@ -154,6 +177,7 @@ class InquirySubmissionTest extends TestCase
         $this->assertSame('lesson', $lessonInquiry->snapshot['entity'] ?? null);
         $this->assertSame('Manual Clutch Course', $lessonInquiry->snapshot['title'] ?? null);
         $this->assertSame(500000, $lessonInquiry->snapshot['price_vnd'] ?? null);
+        $this->assertSame(['Riding experience' => 'First time or beginner'], $lessonInquiry->serviceDetails());
 
         // 3. General inquiry with phone-only (no email) creates ONLY admin_new_inquiry outbox entry.
         $this->post('/en/inquiries', [
@@ -162,11 +186,17 @@ class InquirySubmissionTest extends TestCase
             'name' => 'Phone Guest',
             'phone' => '+61 412 345 678',
             'message' => 'Please message me on WhatsApp.',
+            'start_date' => 'not relevant',
+            'party_size' => -3,
+            'pickup' => 'Not relevant',
             'consent' => '1',
         ])->assertRedirect('/en/contact');
 
         $generalInquiry = Inquiry::query()->where('service', InquiryService::General->value)->with('outboxEntries')->firstOrFail();
         $this->assertNull($generalInquiry->email);
+        $this->assertNull($generalInquiry->start_date);
+        $this->assertNull($generalInquiry->party_size);
+        $this->assertSame([], $generalInquiry->serviceDetails());
         $this->assertSame('+61 412 345 678', $generalInquiry->phone);
         $this->assertCount(1, $generalInquiry->outboxEntries);
         $this->assertSame(OutboxKind::AdminNewInquiry, $generalInquiry->outboxEntries->first()->kind);
@@ -206,6 +236,7 @@ class InquirySubmissionTest extends TestCase
         // Past start_date and end_date before start_date rejected.
         $this->from('/en/contact')->post('/en/inquiries', [
             ...$base,
+            'service' => InquiryService::Hire->value,
             'start_date' => now()->subDay()->toDateString(),
             'end_date' => now()->subDays(2)->toDateString(),
         ])->assertRedirect('/en/contact')->assertSessionHasErrors(['start_date', 'end_date']);

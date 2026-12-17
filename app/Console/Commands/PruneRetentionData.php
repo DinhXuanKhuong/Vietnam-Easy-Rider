@@ -59,6 +59,7 @@ class PruneRetentionData extends Command
                     'email' => 'anonymized@redacted.invalid',
                     'phone' => null,
                     'message' => '[anonymized]',
+                    'snapshot->details' => null,
                 ]);
             }
         }

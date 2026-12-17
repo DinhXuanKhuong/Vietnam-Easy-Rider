@@ -46,9 +46,13 @@ class InquiryResource extends Resource
                 TextEntry::make('name')->label('Guest name'),
                 TextEntry::make('email')->placeholder('—'),
                 TextEntry::make('phone')->placeholder('—'),
-                TextEntry::make('party_size')->label('Party size')->placeholder('—'),
+                TextEntry::make('party_size')->label(fn (Inquiry $record): string => $record->partySizeLabel())->placeholder('—'),
                 TextEntry::make('start_date')->label('Start date')->date()->placeholder('—'),
                 TextEntry::make('end_date')->label('End date')->date()->placeholder('—'),
+                TextEntry::make('service_details')->label('Service details')
+                    ->state(fn (Inquiry $record): array => collect($record->serviceDetails())
+                        ->map(fn (string $value, string $label): string => $label.': '.$value)->values()->all())
+                    ->listWithLineBreaks()->placeholder('—')->columnSpanFull(),
                 TextEntry::make('message')->columnSpanFull(),
             ]),
             Section::make('Service snapshot (captured at submission)')->columns(3)->schema([

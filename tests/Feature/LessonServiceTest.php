@@ -183,10 +183,10 @@ class LessonServiceTest extends TestCase
 
         // Contact CTA selects lessons service and preserves it when switching language.
         $this->get('/en/contact?service=lessons')->assertOk()
-            ->assertSee('<option value="lessons" selected>', false)
+            ->assertSee('name="service" value="lessons"', false)
             ->assertSee('data-language-switch href="/vi/lien-he?service=lessons"', false);
         $this->get('/vi/lien-he?service=lessons')->assertOk()
-            ->assertSee('<option value="lessons" selected>', false)
+            ->assertSee('name="service" value="lessons"', false)
             ->assertSee('data-language-switch href="/en/contact?service=lessons"', false);
 
         // Direct save on published record is forbidden; confirmed public update updates both locales.

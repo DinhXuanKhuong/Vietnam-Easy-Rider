@@ -22,8 +22,11 @@
 {{ __('mail.admin_new_inquiry.fields.dates', [], $locale) }}: {{ $inquiry->start_date?->toDateString() ?? '-' }}@if ($inquiry->end_date) -> {{ $inquiry->end_date->toDateString() }}@endif
 @endif
 @if ($inquiry->party_size)
-{{ __('mail.admin_new_inquiry.fields.party_size', [], $locale) }}: {{ $inquiry->party_size }}
+{{ $inquiry->partySizeLabel() }}: {{ $inquiry->party_size }}
 @endif
+@foreach ($inquiry->serviceDetails() as $label => $value)
+- {{ $label }}: {{ $value }}
+@endforeach
 
 {{ __('mail.admin_new_inquiry.fields.message', [], $locale) }}:
 {{ $inquiry->message }}
