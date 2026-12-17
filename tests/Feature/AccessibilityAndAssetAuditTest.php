@@ -147,10 +147,10 @@ class AccessibilityAndAssetAuditTest extends TestCase
 
         // 3. The first cover loads early when the filter panel is closed, and remains decorative.
         $catalogHtml = $this->get('/en/tours/')->assertOk()->getContent();
-        $this->assertMatchesRegularExpression('/<a href="\/en\/tours\/highland-loop\/" tabindex="-1" aria-hidden="true" class="photo">[\s\S]*?<img[^>]+srcset="[^"]+"[^>]+alt=""[^>]+loading="eager"[^>]+fetchpriority="high"/i', $catalogHtml);
+        $this->assertMatchesRegularExpression('/<div class="photo tour-card-photo">\s*<a href="\/en\/tours\/highland-loop\/" tabindex="-1" aria-hidden="true">[\s\S]*?<img[^>]+srcset="[^"]+"[^>]+alt=""[^>]+loading="eager"[^>]+fetchpriority="high"/i', $catalogHtml);
 
         $filteredHtml = $this->get('/en/tours/?q=Highland')->assertOk()->getContent();
-        $this->assertMatchesRegularExpression('/<a href="\/en\/tours\/highland-loop\/" tabindex="-1" aria-hidden="true" class="photo">[\s\S]*?<img[^>]+loading="lazy"/i', $filteredHtml);
+        $this->assertMatchesRegularExpression('/<div class="photo tour-card-photo">\s*<a href="\/en\/tours\/highland-loop\/" tabindex="-1" aria-hidden="true">[\s\S]*?<img[^>]+loading="lazy"/i', $filteredHtml);
 
         // 4. CSS & JS asset budget checks.
         $jsPath = public_path('site-preview/preview.js');

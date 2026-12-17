@@ -42,7 +42,7 @@ class TourForm
                     Toggle::make('self_riding')->label('Guided self-riding option'),
                     TextInput::make('duration_nights')->label('Nights')->integer()->minValue(0)->default(0)->lte('duration_days')->required(),
                     TextInput::make('distance_km')->label('Distance (km)')->integer()->minValue(1)->maxValue(65535),
-                    Toggle::make('is_featured')->label('Feature this tour'),
+                    Toggle::make('is_featured')->label('Prefer as a fallback')->helperText('Set the primary order under Featured tour order in the tours list.'),
                     TextEntry::make('missing')->label('Draft checklist')->columnSpanFull()->state(self::missingFields(...)),
                 ])->columns(2),
                 Tab::make('English')->schema(self::translationFields('en'))->columns(2),

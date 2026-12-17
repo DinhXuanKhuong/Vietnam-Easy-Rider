@@ -25,6 +25,8 @@ use App\Models\ReviewTranslation;
 use App\Models\Tour;
 use App\Models\TourCategory;
 use App\Models\TourCategoryTranslation;
+use App\Models\TourStop;
+use App\Models\TourStopTranslation;
 use App\Models\TourTranslation;
 use BackedEnum;
 use Closure;
@@ -73,6 +75,8 @@ class PublicCache
         Tour::class => true,
         TourCategory::class => true,
         TourCategoryTranslation::class => true,
+        TourStop::class => true,
+        TourStopTranslation::class => true,
         TourTranslation::class => true,
     ];
 
