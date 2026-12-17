@@ -282,11 +282,11 @@ class PublicPagesAndSearchTest extends TestCase
         $category = TourCategory::query()->create();
         $publishedTour = Tour::query()->create(['region_id' => $region->id, 'tour_category_id' => $category->id, 'duration_days' => 2, 'price_vnd' => 2000000]);
         $publishedTour->forceFill(['status' => PublishStatus::Published, 'published_at' => now()->subHour()])->save();
-        $publishedTour->translations()->create(['locale' => 'en', 'slug' => 'highlands-loop', 'title' => 'Published Highlands Loop', 'excerpt' => 'Public tour summary', 'body' => 'Body']);
-        $publishedTour->translations()->create(['locale' => 'vi', 'slug' => 'vong-tay-nguyen', 'title' => 'Tour Tây Nguyên Công Khai', 'excerpt' => 'Tóm tắt tour', 'body' => 'Nội dung']);
+        $publishedTour->translations()->create(['locale' => 'en', 'slug' => 'highlands-loop', 'title' => 'Published Highlands Loop', 'end_location' => 'Da Lat', 'excerpt' => 'Public tour summary', 'body' => 'Body']);
+        $publishedTour->translations()->create(['locale' => 'vi', 'slug' => 'vong-tay-nguyen', 'title' => 'Tour Tây Nguyên Công Khai', 'end_location' => 'Đà Lạt', 'excerpt' => 'Tóm tắt tour', 'body' => 'Nội dung']);
 
         $draftTour = Tour::query()->create(['region_id' => $region->id, 'tour_category_id' => $category->id, 'duration_days' => 3, 'price_vnd' => 3000000]);
-        $draftTour->translations()->create(['locale' => 'en', 'slug' => 'secret-draft-tour', 'title' => 'Secret Draft Tour', 'excerpt' => 'Hidden', 'body' => 'Hidden']);
+        $draftTour->translations()->create(['locale' => 'en', 'slug' => 'secret-draft-tour', 'title' => 'Secret Draft Tour', 'end_location' => 'Secret Destination', 'excerpt' => 'Hidden', 'body' => 'Hidden']);
 
         // Visible vs hidden review.
         $visibleReview = Review::factory()->visible()->create([
@@ -313,6 +313,9 @@ class PublicPagesAndSearchTest extends TestCase
             ->assertSee('Live Highlands Hero EN')
             ->assertSee('/media/site/'.$heroMedia->public_id.'/'.$heroSize)
             ->assertSee('Published Highlands Loop')
+            ->assertSee('<option value="Da Lat">Da Lat</option>', false)
+            ->assertSee('href="/en/tours/?destination=Da+Lat"', false)
+            ->assertDontSee('Secret Destination')
             ->assertSee('Public Rider')
             ->assertSee('Visible review quote.')
             ->assertDontSee('Secret Draft Tour')
@@ -322,6 +325,8 @@ class PublicPagesAndSearchTest extends TestCase
         $this->get('/vi/')
             ->assertOk()
             ->assertSee('Tiêu đề Tây Nguyên VI')
+            ->assertSee('<option value="Đà Lạt">Đà Lạt</option>', false)
+            ->assertSee('action="/vi/tour/"', false)
             ->assertSee('Tour Tây Nguyên Công Khai')
             ->assertSee('Đánh giá hiển thị công khai.');
     }
