@@ -9,6 +9,7 @@ use App\Models\LessonServiceTranslation;
 use App\Models\PageTranslation;
 use App\Models\RentalTranslation;
 use App\Models\TourTranslation;
+use App\Support\SearchText;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 
@@ -62,29 +63,28 @@ class PublicSearch
             'faqs' => [],
         ];
 
-        if ($query === '') {
+        $terms = SearchText::terms($query);
+        if ($terms === []) {
             return ['groups' => $groups, 'total' => 0];
         }
 
-        $term = '%'.addcslashes($query, '\\%_').'%';
-
         if ($type === 'all' || $type === 'tours') {
-            $groups['tours'] = $this->searchTours($locale, $term);
+            $groups['tours'] = $this->searchTours($locale, $terms);
         }
         if ($type === 'all' || $type === 'rentals') {
-            $groups['rentals'] = $this->searchRentals($locale, $term);
+            $groups['rentals'] = $this->searchRentals($locale, $terms);
         }
         if ($type === 'all' || $type === 'lessons') {
-            $groups['lessons'] = $this->searchLessons($locale, $term);
+            $groups['lessons'] = $this->searchLessons($locale, $terms);
         }
         if ($type === 'all' || $type === 'articles') {
-            $groups['articles'] = $this->searchArticles($locale, $term);
+            $groups['articles'] = $this->searchArticles($locale, $terms);
         }
         if ($type === 'all' || $type === 'pages') {
-            $groups['pages'] = $this->searchPages($locale, $term);
+            $groups['pages'] = $this->searchPages($locale, $terms);
         }
         if ($type === 'all' || $type === 'faqs') {
-            $groups['faqs'] = $this->searchFaqs($locale, $term);
+            $groups['faqs'] = $this->searchFaqs($locale, $terms);
         }
 
         $total = array_sum(array_map('count', $groups));
@@ -93,21 +93,25 @@ class PublicSearch
     }
 
     /** @return list<array{title: string, excerpt: string, url: string, badge: string}> */
-    private function searchTours(Locale $locale, string $term): array
+    public function suggestions(Locale $locale): array
+    {
+        return [
+            ...$this->searchTours($locale, null, 2),
+            ...$this->searchRentals($locale, null, 2),
+        ];
+    }
+
+    /** @return list<array{title: string, excerpt: string, url: string, badge: string}> */
+    private function searchTours(Locale $locale, ?array $terms, int $limit = 12): array
     {
         return TourTranslation::query()->select('tour_translations.*')
             ->join('tours', 'tours.id', '=', 'tour_translations.tour_id')
             ->where('tour_translations.locale', $locale->value)
             ->whereHas('tour', fn (Builder $tour) => $tour->published())
-            ->where(fn (Builder $q) => $q
-                ->whereLike('tour_translations.title', $term)
-                ->orWhereLike('tour_translations.excerpt', $term)
-                ->orWhereLike('tour_translations.body', $term)
-                ->orWhereLike('tour_translations.start_location', $term)
-                ->orWhereLike('tour_translations.end_location', $term))
+            ->when($terms !== null, fn (Builder $query) => SearchText::filter($query, $terms))
             ->orderByDesc('tours.is_featured')
             ->orderBy('tours.id')
-            ->limit(12)
+            ->limit($limit)
             ->get()
             ->map(fn (TourTranslation $item): array => [
                 'title' => $item->title,
@@ -119,20 +123,16 @@ class PublicSearch
     }
 
     /** @return list<array{title: string, excerpt: string, url: string, badge: string}> */
-    private function searchRentals(Locale $locale, string $term): array
+    private function searchRentals(Locale $locale, ?array $terms, int $limit = 12): array
     {
         return RentalTranslation::query()->select('rental_translations.*')
             ->join('rentals', 'rentals.id', '=', 'rental_translations.rental_id')
             ->where('rental_translations.locale', $locale->value)
             ->whereHas('rental', fn (Builder $rental) => $rental->published())
-            ->where(fn (Builder $q) => $q
-                ->whereLike('rental_translations.title', $term)
-                ->orWhereLike('rental_translations.excerpt', $term)
-                ->orWhereLike('rental_translations.body', $term)
-                ->orWhereLike('rental_translations.specifications', $term))
+            ->when($terms !== null, fn (Builder $query) => SearchText::filter($query, $terms))
             ->orderByDesc('rentals.published_at')
             ->orderBy('rentals.id')
-            ->limit(12)
+            ->limit($limit)
             ->get()
             ->map(fn (RentalTranslation $item): array => [
                 'title' => $item->title,
@@ -144,15 +144,13 @@ class PublicSearch
     }
 
     /** @return list<array{title: string, excerpt: string, url: string, badge: string}> */
-    private function searchLessons(Locale $locale, string $term): array
+    private function searchLessons(Locale $locale, array $terms): array
     {
         return LessonServiceTranslation::query()->select('lesson_service_translations.*')
             ->join('lesson_services', 'lesson_services.id', '=', 'lesson_service_translations.lesson_service_id')
             ->where('lesson_service_translations.locale', $locale->value)
             ->whereHas('lessonService', fn (Builder $lesson) => $lesson->published())
-            ->where(fn (Builder $q) => $q
-                ->whereLike('lesson_service_translations.title', $term)
-                ->orWhereLike('lesson_service_translations.body', $term))
+            ->tap(fn (Builder $query) => SearchText::filter($query, $terms))
             ->orderBy('lesson_services.id')
             ->limit(5)
             ->get()
@@ -166,16 +164,13 @@ class PublicSearch
     }
 
     /** @return list<array{title: string, excerpt: string, url: string, badge: string}> */
-    private function searchArticles(Locale $locale, string $term): array
+    private function searchArticles(Locale $locale, array $terms): array
     {
         return ArticleTranslation::query()->select('article_translations.*')
             ->join('articles', 'articles.id', '=', 'article_translations.article_id')
             ->where('article_translations.locale', $locale->value)
             ->whereHas('article', fn (Builder $article) => $article->published())
-            ->where(fn (Builder $q) => $q
-                ->whereLike('article_translations.title', $term)
-                ->orWhereLike('article_translations.excerpt', $term)
-                ->orWhereLike('article_translations.body', $term))
+            ->tap(fn (Builder $query) => SearchText::filter($query, $terms))
             ->orderByDesc('articles.is_featured')
             ->orderByDesc('articles.published_at')
             ->orderBy('articles.id')
@@ -191,16 +186,13 @@ class PublicSearch
     }
 
     /** @return list<array{title: string, excerpt: string, url: string, badge: string}> */
-    private function searchPages(Locale $locale, string $term): array
+    private function searchPages(Locale $locale, array $terms): array
     {
         return PageTranslation::query()->select('page_translations.*')
             ->join('pages', 'pages.id', '=', 'page_translations.page_id')
             ->where('page_translations.locale', $locale->value)
             ->whereHas('page', fn (Builder $page) => $page->published())
-            ->where(fn (Builder $q) => $q
-                ->whereLike('page_translations.title', $term)
-                ->orWhereLike('page_translations.summary', $term)
-                ->orWhereLike('page_translations.body', $term))
+            ->tap(fn (Builder $query) => SearchText::filter($query, $terms))
             ->with('page')
             ->orderBy('pages.id')
             ->limit(10)
@@ -215,16 +207,14 @@ class PublicSearch
     }
 
     /** @return list<array{title: string, excerpt: string, url: string, badge: string}> */
-    private function searchFaqs(Locale $locale, string $term): array
+    private function searchFaqs(Locale $locale, array $terms): array
     {
         return FaqTranslation::query()->select('faq_translations.*')
             ->join('faqs', 'faqs.id', '=', 'faq_translations.faq_id')
             ->where('faq_translations.locale', $locale->value)
             ->where('faqs.is_visible', true)
             ->withAvailableTour()
-            ->where(fn (Builder $q) => $q
-                ->whereLike('faq_translations.question', $term)
-                ->orWhereLike('faq_translations.answer', $term))
+            ->tap(fn (Builder $query) => SearchText::filter($query, $terms))
             ->with('faq')
             ->orderBy('faqs.sort_order')
             ->orderBy('faqs.id')

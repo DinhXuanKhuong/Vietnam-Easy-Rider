@@ -62,8 +62,16 @@
                 <div class="browse-chips">
                     <a class="browse-chip" href="{{ PublicPages::searchUrl($language) }}">{{ __('site.search.reset') }}</a>
                     <a class="browse-chip" href="{{ PublicTours::indexUrl($language) }}">{{ __('site.nav.tours') }}</a>
-                    <a class="browse-chip" href="{{ PublicPages::faqUrl($language) }}">{{ __('site.footer.faq') }}</a>
+                    <a class="browse-chip" href="{{ PublicRentals::indexUrl($language) }}">{{ __('site.nav.rentals') }}</a>
                 </div>
+                @if ($suggestions !== [])
+                    <h2>{{ $english ? 'Tours and motorbikes to explore' : 'Tour và xe máy bạn có thể khám phá' }}</h2>
+                    <ul>
+                        @foreach ($suggestions as $suggestion)
+                            <li><a class="text-link" href="{{ $suggestion['url'] }}">{{ $suggestion['title'] }}</a></li>
+                        @endforeach
+                    </ul>
+                @endif
             </div>
         @else
             <p class="meta catalog-count">{{ trans_choice('site.search.count', $total, ['count' => $total]) }}</p>

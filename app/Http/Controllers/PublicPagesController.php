@@ -9,6 +9,7 @@ use App\Models\SiteSetting;
 use App\Services\PublicPages;
 use App\Services\PublicSearch;
 use App\Services\SiteSettings;
+use App\Support\SearchText;
 use App\Support\SeoHead;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -232,6 +233,7 @@ class PublicPagesController
             'type' => $type,
             'groups' => $results['groups'],
             'total' => $results['total'],
+            'suggestions' => $results['total'] === 0 && SearchText::normalize($query) !== '' ? $search->suggestions($language) : [],
         ], 'private, no-store');
     }
 

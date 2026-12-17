@@ -447,6 +447,58 @@ class PublicPagesAndSearchTest extends TestCase
             ->assertDontSee('Lak Lake Escape Tour');
     }
 
+    public function test_search_and_tour_catalog_match_bilingual_aliases_and_rank_route_fields(): void
+    {
+        $createTour = function (string $slug, string $english, string $vietnamese, array $attributes = [], array $copy = []): Tour {
+            $tour = Tour::factory()->create([...$attributes, 'status' => PublishStatus::Published, 'published_at' => now()->subHour()]);
+            $tour->translations()->create(['locale' => 'en', 'slug' => $slug, 'title' => $english, ...$copy]);
+            $tour->translations()->create(['locale' => 'vi', 'slug' => $slug.'-vi', 'title' => $vietnamese]);
+
+            return $tour;
+        };
+        $createTour('mention', 'Other itinerary', 'Hành trình khác', ['is_featured' => true], ['body' => 'You could continue to Da Lat.']);
+        $dalat = $createTour('da-lat', 'Buon Ma Thuot to Da Lat', 'Buôn Ma Thuột đi Đà Lạt');
+        $createTour('ho-chi-minh', 'Buon Ma Thuot to Ho Chi Minh City', 'Buôn Ma Thuột đến TP. Hồ Chí Minh');
+        $createTour('hoi-an', 'Buon Ma Thuot to Hoi An', 'Buôn Ma Thuột đi Hội An');
+        $draft = $createTour('draft-route', 'Da Lat secret draft', 'Đà Lạt bản nháp riêng');
+        $draft->forceFill(['status' => PublishStatus::Draft])->save();
+
+        $crf = Rental::factory()->published()->create();
+        $crf->translations()->create(['locale' => 'en', 'slug' => 'honda-crf300l', 'title' => 'Honda CRF300L']);
+        $crf->translations()->create(['locale' => 'vi', 'slug' => 'thue-xe-honda-crf300l', 'title' => 'Thuê xe Honda CRF300L']);
+
+        foreach ([
+            ['/en/search/', '/en/tours/', '/en/motorbike-rental/honda-crf300l/'],
+            ['/vi/tim-kiem/', '/vi/tour/', '/vi/thue-xe/thue-xe-honda-crf300l/'],
+        ] as [$search, $catalog, $bikeUrl]) {
+            foreach (['Dalat', 'Da Lat', 'Đà-Lạt', 'DA   LAT'] as $query) {
+                $this->get($search.'?q='.urlencode($query).'&type=tours')
+                    ->assertOk()->assertSee($catalog.($search === '/en/search/' ? 'da-lat/' : 'da-lat-vi/'))
+                    ->assertDontSee('draft-route');
+            }
+
+            foreach (['Saigon' => 'ho-chi-minh', 'Sài Gòn' => 'ho-chi-minh', 'HCMC' => 'ho-chi-minh', 'Hoian' => 'hoi-an'] as $query => $slug) {
+                $suffix = $search === '/en/search/' ? '' : '-vi';
+                $this->get($catalog.'?q='.urlencode($query))->assertOk()->assertSee($catalog.$slug.$suffix.'/');
+            }
+
+            foreach (['CRF 300', 'CRF300', 'CRF-300L'] as $query) {
+                $this->get($search.'?q='.urlencode($query).'&type=rentals')->assertOk()->assertSee($bikeUrl);
+            }
+
+            $this->get($search.'?q=Ban+Me+Thuot&type=tours')->assertOk()->assertSee($catalog);
+            $this->get($search.'?q=zzzzzzzzz')->assertOk()->assertSee('CRF300L')->assertDontSee('id="search-results"', false);
+        }
+
+        $this->get('/en/search/?q=Dalat&type=tours')
+            ->assertOk()->assertSeeInOrder(['Buon Ma Thuot to Da Lat', 'Other itinerary']);
+        $this->get('/en/search/?q=CRF+300&type=rentals')
+            ->assertOk()->assertSee('1 result found');
+
+        $dalat->translations()->where('locale', 'vi')->firstOrFail()->update(['title' => 'Đường Đồi Thông']);
+        $this->get('/vi/tim-kiem/?q=duong+doi+thong&type=tours')->assertOk()->assertSee('Đường Đồi Thông');
+    }
+
     public function test_local_fixture_seeder_is_idempotent_in_testing_and_blocked_in_production(): void
     {
         $this->seed(LocalFixtureSeeder::class);
