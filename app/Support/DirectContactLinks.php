@@ -140,7 +140,8 @@ class DirectContactLinks
      *     zalo_url: string,
      *     instagram_url: string,
      *     facebook_url: ?string,
-     *     address: ?string
+     *     address: ?string,
+     *     directions_url: ?string
      * }
      */
     public function forContext(Locale $locale, ?string $serviceTitle = null, ?string $publicUrl = null): array
@@ -195,6 +196,10 @@ class DirectContactLinks
             'instagram_url' => $instagramUrl,
             'facebook_url' => $facebookUrl,
             'address' => $address,
+            'directions_url' => $address === null ? null : 'https://www.google.com/maps/dir/?'.http_build_query([
+                'api' => 1,
+                'destination' => $address,
+            ], '', '&', PHP_QUERY_RFC3986),
         ];
     }
 

@@ -12,11 +12,9 @@
     $siteSettings = $siteSettings ?? app(\App\Services\SiteSettings::class)->all();
     $logoMedia = $logoMedia ?? app(\App\Services\PublicPages::class)->siteMedia($siteSettings['brand']['logo_media_id'] ?? null);
     $brandName = ($siteSettings['brand']['site_name'] ?? null) ?: 'Vietnam Easy Rider';
-    $contact = $siteSettings['contact'] ?? [];
     $footer = $siteSettings['footer'] ?? [];
     $footerSummary = ($footer['about_'.$locale] ?? null) ?: __('site.footer.default_summary');
     $footerCopyright = ($footer['copyright_'.$locale] ?? null) ?: '© '.$brandName;
-    $address = $contact['address_'.$locale] ?? null;
 
     $logoUrl = '/site-preview/media/vietnam-easy-rider-logo.png';
     $logoAlt = $brandName;
@@ -43,6 +41,8 @@
     ];
 
     $channels = app(\App\Support\DirectContactLinks::class)->forContext($language);
+    $address = $channels['address'];
+    $directionsUrl = $channels['directions_url'];
     $phone = $channels['phone'];
     $telHref = $channels['tel_href'];
     $whatsappUrl = $channels['whatsapp_url'];
@@ -115,7 +115,7 @@
             @if ($address)
                 <p class="footer-location">
                     <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-                    <span>{{ $address }}</span>
+                    <a href="{{ $directionsUrl }}" rel="noopener noreferrer">{{ $address }}</a>
                 </p>
             @endif
         </div>

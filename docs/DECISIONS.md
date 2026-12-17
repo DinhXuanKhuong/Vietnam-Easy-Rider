@@ -46,3 +46,7 @@ Bố cục trang chủ, chi tiết tour, mobile và trang quản trị đã có 
 Lưu văn bản đã chuẩn hóa khi lưu bản dịch và điền cho dữ liệu hiện có bằng migration. Tìm kiếm công khai dùng cùng quy tắc trên SQLite, MySQL và MariaDB. Tên và điểm đến khớp trực tiếp đứng trước tên thay thế, sau đó đến phần mô tả. Lựa chọn sắp xếp giá hoặc thời lượng của khách vẫn được ưu tiên trong danh mục tour.
 
 Chấp nhận lỗi gõ nhỏ ở địa danh và tên xe phổ biến. Kết quả khớp đúng vẫn đứng trước kết quả gần đúng. Không tự sửa chữ số trong mã xe.
+
+## Địa chỉ doanh nghiệp (#122)
+
+Địa chỉ Buôn Ma Thuột lấy từ cài đặt Liên hệ Anh–Việt do Owner quản lý. Footer, trang Liên hệ, hai trang pháp lý và dữ liệu doanh nghiệp trên trang chủ dùng cùng địa chỉ theo ngôn ngữ. Các liên kết Google Maps lấy đích từ địa chỉ hiển thị. Nội dung lưu chỉ bỏ địa chỉ cũ trùng lặp ở Điều khoản và Chính sách quyền riêng tư. Chi tiết lịch sử của chi nhánh Đà Lạt tiếp tục nằm trong trang Giới thiệu.
