@@ -91,6 +91,41 @@ class PublishedTourCatalogTest extends TestCase
             ->assertOk()->assertSee('Forest Ride');
     }
 
+    public function test_compact_filters_count_localized_results_and_match_duration_ranges(): void
+    {
+        $published = $this->ride('Two-day Da Lat', 'Đà Lạt hai ngày', [
+            'duration_days' => 2, 'price_usd' => 80, 'price_vnd' => 2000000, 'quote_only' => false,
+        ]);
+        $adventure = $this->ride('Da Lat Adventure', 'Phiêu lưu Đà Lạt', [
+            'duration_days' => 3, 'max_duration_days' => 4, 'price_usd' => 60, 'price_vnd' => 1500000, 'quote_only' => true,
+        ]);
+        foreach ([$published, $adventure] as $tour) {
+            $tour->translations()->where('locale', 'vi')->update(['end_location' => 'Đà Lạt']);
+        }
+
+        foreach ([
+            ['/en/tours/', 'Da Lat', 'Two-day Da Lat', 'Da Lat Adventure', 'USD', 'Show 1 tour'],
+            ['/vi/tour/', 'Đà Lạt', 'Đà Lạt hai ngày', 'Phiêu lưu Đà Lạt', 'VND', 'Xem 1 tour'],
+        ] as [$catalog, $destination, $shortTour, $longTour, $currency, $countLabel]) {
+            $query = '?sort=price&destination='.rawurlencode($destination);
+            $this->get($catalog.$query)
+                ->assertOk()->assertSeeTextInOrder([$shortTour, $longTour])
+                ->assertSee($currency)->assertSee('id="catalog-results" tabindex="-1"', false)
+                ->assertSee('href="'.$catalog.'?destination='.rawurlencode($destination).'#catalog-results"', false);
+            $this->get($catalog.$query.'&duration=2-3&priced_only=1')
+                ->assertOk()->assertSeeText($shortTour)->assertDontSeeText($longTour);
+            $this->get($catalog.$query.'&duration=4%2B')
+                ->assertOk()->assertSeeText($longTour)->assertDontSeeText($shortTour);
+            $this->get($catalog.$query.'&duration=4%2B&priced_only=1')
+                ->assertOk()->assertDontSeeText($shortTour)->assertDontSeeText($longTour);
+            $this->getJson($catalog.$query.'&duration=2-3&priced_only=1&filter_count=1&page=9')
+                ->assertOk()->assertHeader('X-Robots-Tag', 'noindex, nofollow')
+                ->assertHeader('Cache-Control', 'no-store, private')->assertExactJson(['count' => 1, 'label' => $countLabel]);
+            $this->getJson($catalog.$query.'&duration=4%2B&priced_only=1&filter_count=1')
+                ->assertOk()->assertJsonPath('count', 0);
+        }
+    }
+
     public function test_catalog_paginates_twelve_with_stable_ties_and_preserves_filters(): void
     {
         for ($number = 1; $number <= 13; $number++) {
@@ -100,7 +135,7 @@ class PublishedTourCatalogTest extends TestCase
 
         $this->get('/en/tours/?q=Catalog&sort=price')
             ->assertOk()->assertSeeInOrder(['Catalog 99', 'Catalog 01', 'Catalog 02', 'Catalog 11'])
-            ->assertDontSee('Catalog 12')->assertSee('sort=price&amp;q=Catalog&amp;page=2', false);
+            ->assertDontSee('Catalog 12')->assertSee('sort=price&amp;q=Catalog&amp;page=2#catalog-results', false);
         $this->get('/en/tours/?q=Catalog&sort=price&page=2')
             ->assertOk()->assertSeeInOrder(['Catalog 12', 'Catalog 13'])->assertDontSee('Catalog 11');
         $this->get('/en/tours/?q=Catalog&sort=duration')
