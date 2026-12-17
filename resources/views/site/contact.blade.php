@@ -11,10 +11,7 @@
     $email = $channels['email'];
     $mailtoHref = $channels['mailto_href'];
     $address = $channels['address'];
-    $directionsUrl = $address === null ? null : 'https://www.google.com/maps/dir/?'.http_build_query([
-        'api' => 1,
-        'destination' => $address,
-    ], '', '&', PHP_QUERY_RFC3986);
+    $directionsUrl = $channels['directions_url'];
     $whatsappBase = $channels['whatsapp_base'];
     $whatsappUrl = $channels['whatsapp_url'];
     $zaloUrl = $channels['zalo_url'];

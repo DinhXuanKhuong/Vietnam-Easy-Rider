@@ -132,6 +132,54 @@ class PublicPagesAndSearchTest extends TestCase
         $this->get('/vi/thue-xe/xe-mau')->assertOk()->assertSee('800.000 ₫ / ngày')->assertDontSee('estimated conversion');
     }
 
+    public function test_business_address_edits_reach_legal_pages_footer_contact_and_schema(): void
+    {
+        $this->seed(LocalFixtureSeeder::class);
+        $owner = User::factory()->create(['admin_role' => AdminRole::Owner]);
+        $cases = [
+            'en' => ['terms', 'privacy', 'contact', '218 Hung Vuong St, Buon Ma Thuot Ward, Vietnam', 'Test street, Buon Ma Thuot'],
+            'vi' => ['dieu-khoan', 'chinh-sach-bao-mat', 'lien-he', '218 đường Hùng Vương, phường Buôn Ma Thuột, Việt Nam', 'Đường thử, Buôn Ma Thuột'],
+        ];
+
+        foreach ($cases as $locale => [$terms, $privacy, $contact, $oldAddress]) {
+            $prefix = $locale === 'en'
+                ? 'Buon Ma Thuot Easy Rider operates this website from '
+                : 'Buon Ma Thuot Easy Rider vận hành website tại ';
+            foreach ([
+                PageKey::Terms->value => 'Buon Ma Thuot Easy Rider, ',
+                PageKey::Privacy->value => $prefix,
+            ] as $pageKey => $intro) {
+                Page::query()->where('page_key', $pageKey)->sole()->translations()
+                    ->where('locale', $locale)->sole()->update([
+                        'body' => '<p>'.$intro.$oldAddress.'.</p><p>365 / 10</p>',
+                    ]);
+            }
+            $this->get("/$locale/$terms")->assertOk()->assertSeeText($oldAddress);
+            $this->get("/$locale/$privacy")->assertOk()->assertSeeText($oldAddress);
+        }
+
+        $migration = require database_path('migrations/2026_12_17_000003_remove_duplicated_business_addresses_from_legal_pages.php');
+        $migration->up();
+        $migration->up();
+
+        app(ManageSiteSettings::class)->save($owner, [
+            'contact' => ['address_en' => $cases['en'][4], 'address_vi' => $cases['vi'][4]],
+        ]);
+
+        foreach ($cases as $locale => [$terms, $privacy, $contact, $oldAddress, $address]) {
+            $maps = 'https://www.google.com/maps/dir/?api=1&amp;destination='.rawurlencode($address);
+            foreach ([$terms, $privacy] as $page) {
+                $response = $this->get("/$locale/$page")->assertOk()
+                    ->assertDontSeeText($oldAddress)->assertSeeText('365 / 10');
+                $this->assertSame(2, substr_count($response->getContent(), $maps));
+            }
+            $response = $this->get("/$locale/$contact")->assertOk();
+            $this->assertSame(2, substr_count($response->getContent(), $maps));
+            $this->get("/$locale")->assertOk()->assertSee($maps, false)
+                ->assertSee('"address":"'.$address.'"', false);
+        }
+    }
+
     public function test_all_public_routes_render_in_both_locales_with_navigation_and_empty_states(): void
     {
         // Empty-DB routes (Terms, Privacy, Reviews, FAQ, Search) render clean localized empty states.

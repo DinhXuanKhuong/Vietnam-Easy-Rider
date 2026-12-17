@@ -45,7 +45,7 @@ class PublicPagesController
             ],
             'indexable' => true,
             'schemas' => [
-                $seoHead->organizationSchema(),
+                $seoHead->organizationSchema($language),
                 $seoHead->websiteSchema($language),
             ],
         ]);

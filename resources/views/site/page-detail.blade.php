@@ -8,6 +8,9 @@
 
     $english = $language === Locale::English;
     $isAbout = $pageKey === PageKey::About;
+    $businessContact = in_array($pageKey, [PageKey::Terms, PageKey::Privacy], true)
+        ? app(\App\Support\DirectContactLinks::class)->forContext($language)
+        : null;
 @endphp
 
 @section('content')
@@ -50,6 +53,12 @@
         @if ($translation && filled($translation->body))
             <div class="story-card prose-content">
                 {!! $translation->body !!}
+                @if ($businessContact['address'] ?? null)
+                    <p>
+                        <strong>{{ __('site.contact.address') }}</strong><br>
+                        <a href="{{ $businessContact['directions_url'] }}" rel="noopener noreferrer">{{ $businessContact['address'] }}</a>
+                    </p>
+                @endif
             </div>
             @if ($isAbout)
                 <div class="about-cta-bar">
