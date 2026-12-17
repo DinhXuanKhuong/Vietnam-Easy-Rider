@@ -18,6 +18,7 @@ use App\Services\PublicTours;
 use App\Services\SiteSettings;
 use App\Support\SeoHead;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\View;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -189,8 +190,14 @@ class SiteController
         $title = $tour?->title;
         $rentalTitle = $rental?->title;
         $ridingFormat = null;
+        $bookingDefaults = [];
         if ($tour) {
             $contextQuery['tour-id'] = $tour->tour_id;
+            $bookingDefaults = array_filter(Validator::make($request->only(['start_date', 'party_size']), [
+                'start_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:today'],
+                'party_size' => ['nullable', 'integer', 'min:1', 'max:20'],
+            ])->valid());
+            $contextQuery += $bookingDefaults;
             $ridingFormat = match ($request->query('ride')) {
                 'easy-rider' => $tour->tour?->easy_rider ? 'easy_rider' : null,
                 'self-riding' => $tour->tour?->self_riding ? 'self_riding' : null,
@@ -222,6 +229,7 @@ class SiteController
                 ? app(PublicLessons::class)->published()?->translation($language)?->title
                 : null,
             'ridingFormat' => $ridingFormat,
+            'bookingDefaults' => $bookingDefaults,
             'catalogTourId' => $tour?->tour_id,
             'rentalTitle' => $rentalTitle,
             'catalogRentalId' => $rental?->rental_id,
