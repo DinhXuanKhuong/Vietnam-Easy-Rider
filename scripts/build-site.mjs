@@ -15,6 +15,7 @@ await mkdir(assets, { recursive: true });
 await Promise.all([
   cp(join(preview, 'media'), join(assets, 'media'), { recursive: true }),
   cp(join(preview, 'preview.js'), join(assets, 'preview.js')),
+  cp(join(root, 'resources/js/tour-filters.js'), join(assets, 'tour-filters.js')),
   cp(join(preview, 'fonts'), join(assets, 'fonts'), { recursive: true }),
 ]);
 
@@ -207,6 +208,75 @@ select:focus-visible, input:focus-visible, textarea:focus-visible {
   outline: 2px solid var(--terracotta);
   outline-offset: 2px;
   border-color: var(--terracotta);
+}
+
+.tour-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: .6rem 1rem;
+}
+.tour-quick-filters, .tour-active-filters { display: flex; flex-wrap: wrap; gap: .45rem }
+.tour-quick-filters .browse-chip, .tour-active-filters .browse-chip {
+  min-height: 44px;
+  max-width: 100%;
+  padding-inline: .75rem;
+  overflow-wrap: anywhere;
+}
+.tour-quick-filters .browse-chip[aria-current="true"] { background: var(--forest); border-color: var(--forest); color: var(--white) }
+.tour-filter-bar .tour-filter-panel { margin: 0; border: 1px solid var(--sand); border-radius: var(--radius-sm) }
+.tour-filter-bar .tour-filter-panel[open] { flex: 1 0 100%; min-width: 0 }
+.tour-filter-bar .tour-filter-panel summary { padding: .5rem .75rem }
+.tour-catalog .catalog-filters { display: block; padding: 0; margin: 0; border: 0; border-radius: inherit }
+.tour-filter-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  align-items: end;
+  gap: .65rem 1rem;
+  padding: 1rem;
+}
+.tour-catalog .tour-filter-check {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: .6rem;
+}
+.tour-catalog .tour-filter-check input { width: 1.15rem; min-height: auto; height: 1.15rem; flex-shrink: 0; accent-color: var(--forest) }
+.tour-duration-note { grid-column: 1 / -1; margin: 0; font-size: var(--text-small); color: var(--muted) }
+.tour-catalog .catalog-actions { padding: .75rem 1rem; border-top: 1px solid var(--sand); background: var(--paper) }
+.tour-catalog .catalog-actions .text-link, .tour-clear-filters { display: inline-flex; align-items: center; min-height: 44px }
+.tour-active-filters { margin-top: .6rem; align-items: center }
+.tour-catalog .catalog-count { font-size: 1.2rem; margin-block: 1.1rem .7rem }
+.tour-catalog > .destination-links { margin-top: 1.5rem }
+.tour-filter-sheet {
+  inset: auto 0 0;
+  margin: 0 auto;
+  width: min(100%, 42rem);
+  max-width: none;
+  max-height: min(88dvh, 46rem);
+  padding: 0;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--sand);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  overflow: hidden;
+}
+.tour-filter-sheet[open], .tour-filter-sheet .catalog-filters { display: flex; flex-direction: column }
+.tour-filter-sheet .catalog-filters { min-height: 0 }
+.tour-filter-sheet::backdrop { background: rgb(20 34 26 / .62) }
+body:has(.tour-filter-sheet[open]) { overflow: hidden }
+.tour-filter-sheet-header { display: flex; align-items: center; justify-content: space-between; gap: .65rem; padding: .75rem 1rem; border-bottom: 1px solid var(--sand) }
+.tour-filter-sheet-header h2 { font-size: 1.3rem }
+.tour-filter-sheet .tour-filter-fields { overflow-y: auto; overscroll-behavior: contain; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.tour-filter-sheet .tour-filter-check { grid-column: 1 / -1 }
+.tour-filter-sheet .catalog-actions { padding-bottom: max(.75rem, env(safe-area-inset-bottom)) }
+
+@media (width < 48rem) {
+  .tour-catalog .section-intro { margin-bottom: .85rem }
+  .tour-catalog .section-intro p { margin-bottom: 0 }
+  .tour-filter-bar { justify-content: flex-start }
+  .tour-filter-sheet input, .tour-filter-sheet select { font-size: 1rem }
 }
 
 /* Home tour introduction and chooser */
@@ -918,8 +988,8 @@ select:focus-visible, input:focus-visible, textarea:focus-visible {
 const localAssetUrls = html => html
   .replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + "@include('site.favicon')")
   .replaceAll('"/media/', '"/site-preview/media/')
-  .replaceAll('<link rel="stylesheet" href="/style.css">', '<link rel="stylesheet" href="/site-preview/style.css?v=20261217-127c">')
-  .replaceAll('"/style.css"', '"/site-preview/style.css?v=20261217-127c"')
+  .replaceAll('<link rel="stylesheet" href="/style.css">', '<link rel="stylesheet" href="/site-preview/style.css?v=20261217-128">')
+  .replaceAll('"/style.css"', '"/site-preview/style.css?v=20261217-128"')
   .replaceAll('"/preview.js"', '"/site-preview/preview.js"');
 
 const injectSeoHead = (html, alternate, alternatePath) => html

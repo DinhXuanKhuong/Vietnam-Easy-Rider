@@ -77,6 +77,9 @@ class PublicTours
                 $filters[$key] = $input[$key];
             }
         }
+        if (($input['priced_only'] ?? null) === '1') {
+            $filters['priced_only'] = '1';
+        }
         $destination = $input['destination'] ?? null;
         if (is_string($destination) && mb_strlen($destination) <= 255 && trim($destination) !== '') {
             $filters['destination'] = trim($destination);
@@ -169,7 +172,18 @@ class PublicTours
             ->orderBy('tours.id')->limit(FeaturedTours::LIMIT)->get();
     }
 
+    public function catalogCount(Locale $locale, array $filters, ?TourCategoryTranslation $category): int
+    {
+        return $this->catalogQuery($locale, $filters, $category)->reorder()->count('tours.id');
+    }
+
     private function runCatalogQuery(Locale $locale, array $filters, ?TourCategoryTranslation $category, int $page): LengthAwarePaginator
+    {
+        return $this->catalogQuery($locale, $filters, $category)
+            ->orderBy('tours.id')->paginate(12, ['*'], 'page', $page)->appends($filters);
+    }
+
+    private function catalogQuery(Locale $locale, array $filters, ?TourCategoryTranslation $category): Builder
     {
         $query = $this->cardQuery($locale);
         if ($category) {
@@ -194,8 +208,8 @@ class PublicTours
             ? 'COALESCE(tours.price_usd, ROUND(tours.price_vnd * 1.0 / ?))'
             : 'tours.price_vnd';
         $priceBindings = $locale === Locale::English ? [app(PriceFormatter::class)->vndPerUsd()] : [];
-        if (isset($filters['min_price']) || isset($filters['max_price'])) {
-            $query->where('tours.quote_only', false);
+        if (isset($filters['priced_only']) || isset($filters['min_price']) || isset($filters['max_price'])) {
+            $query->where('tours.quote_only', false)->whereRaw("$price IS NOT NULL", $priceBindings);
             if (isset($filters['min_price'])) {
                 $query->whereRaw("$price >= ?", [...$priceBindings, $filters['min_price']]);
             }
@@ -203,10 +217,11 @@ class PublicTours
                 $query->whereRaw("$price <= ?", [...$priceBindings, $filters['max_price']]);
             }
         }
+        $longestDuration = 'COALESCE(tours.max_duration_days, tours.duration_days)';
         match ($filters['duration'] ?? null) {
             '1' => $query->where('tours.duration_days', 1),
-            '2-3' => $query->whereBetween('tours.duration_days', [2, 3]),
-            '4+' => $query->whereRaw('COALESCE(tours.max_duration_days, tours.duration_days) >= 4'),
+            '2-3' => $query->where('tours.duration_days', '<=', 3)->whereRaw("$longestDuration >= 2"),
+            '4+' => $query->whereRaw("$longestDuration >= 4"),
             default => null,
         };
         if (isset($filters['q'])) {
@@ -220,7 +235,7 @@ class PublicTours
             default => app(FeaturedTours::class)->order($query),
         };
 
-        return $query->orderBy('tours.id')->paginate(12, ['*'], 'page', $page)->appends($filters);
+        return $query;
     }
 
     private function categories(Locale $locale): Builder

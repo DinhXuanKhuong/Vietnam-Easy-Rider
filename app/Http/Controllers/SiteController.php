@@ -343,6 +343,13 @@ class SiteController
         if ($category) {
             unset($filters['category']);
         }
+        if ($request->query('filter_count') === '1') {
+            $count = $tours->catalogCount($language, $filters, $category);
+
+            return response()->json(['count' => $count, 'label' => trans_choice('tours.apply_count', $count)])
+                ->header('Cache-Control', 'private, no-store')
+                ->header('X-Robots-Tag', 'noindex, nofollow');
+        }
         $results = $tours->catalog($language, $filters, $category);
         if (! $category && $filters === [] && $results->total() === 0) {
             return null;
