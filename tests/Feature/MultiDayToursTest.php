@@ -39,6 +39,7 @@ class MultiDayToursTest extends TestCase
             $this->assertTrue($tour->days->every(fn ($day) => $day->media_id !== null));
             $this->get($url)->assertOk()
                 ->assertSee($english->title)->assertSee('Price on request')
+                ->assertSee('Custom itinerary')->assertSee('Get a quote')
                 ->assertSee('Route map')->assertSee('www.google.com/maps/dir/')
                 ->assertSee('Estimated riding time')->assertSee('Optional day '.$tour->max_duration_days)
                 ->assertSee('<details class="itinerary-day"', false)
