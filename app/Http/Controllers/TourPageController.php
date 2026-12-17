@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\FaqGroup;
 use App\Enums\Locale;
 use App\Models\Tour;
 use App\Models\TourPublicSlug;
@@ -92,6 +93,10 @@ class TourPageController
             'alternateUrl' => $preview
                 ? URL::temporarySignedRoute('filament.admin.tours.preview', now()->addMinutes(30), ['tour' => $tour, 'locale' => $alternate->value])
                 : ($alternateTranslation ? PublicTours::url($alternate, $alternateTranslation->slug) : PublicTours::indexUrl($alternate)),
+            'relatedFaqs' => $preview ? collect() : app(PublicPages::class)->faqs($locale)
+                ->filter(fn ($item) => $item->faq->tour_id === $tour->id
+                    || ($item->faq->tour_id === null && $item->faq->group === FaqGroup::Booking))
+                ->sortByDesc(fn ($item) => $item->faq->tour_id === $tour->id)->take(4),
             'related' => $preview ? collect() : app(PublicTours::class)->related($tour, $locale),
         ])->header('Cache-Control', $preview ? 'private, no-store' : 'public, no-cache');
 

@@ -22,6 +22,7 @@
                 'tour-id' => $catalogTourId ?? null,
                 'rental-id' => $catalogRentalId ?? null,
                 'ride' => isset($ridingFormat) ? str_replace('_', '-', $ridingFormat) : null,
+                ...($bookingDefaults ?? []),
             ]) : []),
         ], absolute: false) }}#inquiry-start" @if ($service === $key) aria-current="page" @endif>{{ $label }}</a>
     @endforeach

@@ -161,7 +161,8 @@ class ApprovedContentLoadingTest extends TestCase
             ->assertSee('<strong class="tabular">1 day</strong>', false)
             ->assertSee('$75 USD / person / day')->assertSee('Dray Nur')->assertSee('Lak Lake')
             ->assertSee('/vi/tour/tour-ngoai-o-buon-ma-thuot/')
-            ->assertSee('class="button booking-shortcut" href="/en/contact?service=tours&amp;tour-id='.$countryside->id.'"', false);
+            ->assertSee('action="/en/contact#inquiry-start" method="get"', false)
+            ->assertSee('name="tour-id" value="'.$countryside->id.'"', false);
         $this->get('/vi/tour/tour-ngoai-o-buon-ma-thuot')->assertOk()
             ->assertSee('<h1>Tour Ngoại Ô Buôn Ma Thuột</h1>', false)
             ->assertSee('2.000.000 ₫ / người / ngày')->assertSee('Xăng xe trong suốt hành trình');

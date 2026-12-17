@@ -169,7 +169,8 @@ class PublishedTourCatalogTest extends TestCase
             ->assertSee($en)->assertSee('Ngày qua rừng')->assertSee('/ người / ngày')
             ->assertSee('Điểm dừng trong rừng')->assertSee('query=12.123456%2C108.123456')
             ->assertSee('Tour rừng khác')->assertDontSee('Tour ẩn')->assertDontSee('Tour ở xa')
-            ->assertSee('class="button booking-shortcut" href="/vi/lien-he?service=tours&amp;tour-id='.$tour->id.'"', false)
+            ->assertSee('action="/vi/lien-he#inquiry-start" method="get"', false)
+            ->assertSee('name="tour-id" value="'.$tour->id.'"', false)
             ->assertDontSee('<iframe', false);
         $this->assertStringNotContainsString('href="'.$vi.'"', $detail->getContent());
         $this->get('/vi/lien-he/?service=tours&tour-id='.$tour->id)->assertOk()
@@ -178,6 +179,28 @@ class PublishedTourCatalogTest extends TestCase
         $this->get('/en/contact?service=tours&tour-slug='.$tour->translation(Locale::English)->slug)->assertOk()
             ->assertSee('Forest Circuit')
             ->assertSee('data-language-switch href="/vi/lien-he?service=tours&amp;tour-id='.$tour->id.'"', false);
+    }
+
+    public function test_tour_request_prefills_valid_dates_and_guest_count_in_both_locales(): void
+    {
+        $tour = $this->ride('Da Lat ride', 'Chuyến đi Đà Lạt');
+        $date = now()->addDays(5)->toDateString();
+        $params = '?service=tours&tour-id='.$tour->id;
+        foreach (['/en/contact/', '/vi/lien-he/'] as $contact) {
+            $this->get($contact.$params.'&start_date='.$date.'&party_size=3')
+                ->assertOk()
+                ->assertSee('name="start_date" type="date" value="'.$date.'"', false)
+                ->assertSee('name="party_size" type="number" value="3"', false)
+                ->assertSee('start_date='.$date.'&amp;party_size=3', false);
+            $this->get($contact.$params.'&start_date[]=invalid&party_size=21')
+                ->assertOk()
+                ->assertSee('name="start_date" type="date" value=""', false)
+                ->assertSee('name="party_size" type="number" value=""', false);
+        }
+
+        $tour->forceFill(['status' => PublishStatus::Archived])->save();
+        $this->get('/en/contact/'.$params.'&start_date='.$date.'&party_size=3')
+            ->assertOk()->assertDontSee('value="'.$date.'"', false);
     }
 
     private function ride(string $english, string $vietnamese, array $attributes = []): Tour

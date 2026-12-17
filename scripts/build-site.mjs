@@ -729,6 +729,42 @@ body:has(.tour-filter-sheet[open]) { overflow: hidden }
 .booking-price { font-family: var(--display); font-size: 1.65rem; font-weight: 600; color: var(--forest); margin: 0 0 .3rem }
 .booking-meta { color: var(--muted); font-size: .9rem; margin: 0 0 1.15rem }
 .booking-cta { width: 100% }
+.tour-detail-page .detail-header { margin-bottom: clamp(1rem, 2vw, 1.5rem) }
+.tour-detail-page .detail-header h1 { font-size: clamp(2rem, 4.9vw, 3.55rem) }
+.tour-detail-grid > .detail-main { grid-column: 1; grid-row: 1 }
+.tour-detail-grid > .detail-sidebar { grid-column: 2; grid-row: 1; min-width: 0 }
+.tour-detail-cover { aspect-ratio: 16 / 10; border-radius: var(--radius-lg); border: 1px solid var(--sand) }
+.tour-booking-sidebar .booking-card { padding: clamp(1rem, 2.6vw, 1.55rem) }
+.tour-booking-sidebar h2 { font-size: clamp(1.25rem, 2.25vw, 1.55rem); margin-bottom: .55rem }
+.tour-booking-sidebar .booking-price { color: var(--terracotta); font-size: clamp(1.4rem, 2.6vw, 1.85rem); line-height: 1.22 }
+.tour-booking-sidebar .booking-meta { margin: 0 0 .4rem }
+.booking-total { margin: 0 0 .85rem; font-size: .95rem; color: var(--muted) }
+.tour-booking-form { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: .6rem; align-items: end; margin-top: .85rem }
+.tour-booking-form label { display: grid; gap: .25rem; font-size: .85rem; font-weight: 600; min-width: 0 }
+.tour-booking-form label input { width: 100%; min-width: 0; min-height: 44px; padding: .35rem .5rem; font: inherit; font-size: 1rem; color: var(--ink); background: var(--white); border: 1px solid var(--stroke-input); border-radius: var(--radius-sm) }
+.tour-booking-form .booking-cta { grid-column: 1 / -1; justify-content: center }
+.booking-policy { color: var(--muted); font-size: .875rem; margin: .7rem 0 0 }
+.tour-booking-sidebar .direct-contact-cta { margin-top: .85rem; padding-top: .65rem }
+.tour-booking-sidebar .channel-chip { padding-inline: .65rem }
+.tour-detail-page .itinerary-timeline { margin-inline-start: .4rem; padding-inline-start: 1rem; border-inline-start: 1px solid var(--sand); gap: .7rem }
+.tour-detail-page .itinerary-day-card { padding: 0; position: relative }
+.tour-detail-page .itinerary-day-card::before { content: ''; position: absolute; top: 1.3rem; inset-inline-start: -1.27rem; width: .48rem; height: .48rem; border-radius: 50%; background: var(--terracotta) }
+.itinerary-day summary { display: grid; grid-template-columns: auto minmax(0, 1fr) 1rem; gap: .6rem; align-items: start; min-height: 44px; padding: .9rem 1rem; cursor: pointer; list-style: none; border-radius: inherit }
+.itinerary-day summary::-webkit-details-marker { display: none }
+.itinerary-day summary::after { content: '+'; color: var(--terracotta); text-align: center; font-weight: 700 }
+.itinerary-day[open] summary::after { content: '−' }
+.itinerary-day-label { display: grid; gap: .2rem; min-width: 0 }
+.itinerary-day-label strong { color: var(--forest); font: 600 1.08rem/1.35 var(--display) }
+.itinerary-day-optional { border-style: dashed }
+.itinerary-day-optional .day-badge { color: var(--forest); background: var(--ivory) }
+.itinerary-day-body { padding: 0 1rem .95rem }
+.itinerary-day-body > :last-child { margin-bottom: 0 }
+.itinerary-note { padding: .6rem .85rem; border-inline-start: 3px solid var(--brass); font-size: .95rem; color: var(--muted) }
+
+@media (max-width: 62rem) {
+  .tour-detail-grid > .detail-sidebar, .tour-detail-grid > .detail-main { grid-column: auto; grid-row: auto }
+}
+
 .direct-contact-cta { margin-top: 1.25rem; padding-top: 1.1rem; border-top: 1px solid var(--sand) }
 .channel-chip {
   display: inline-flex;
@@ -988,8 +1024,8 @@ body:has(.tour-filter-sheet[open]) { overflow: hidden }
 const localAssetUrls = html => html
   .replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + "@include('site.favicon')")
   .replaceAll('"/media/', '"/site-preview/media/')
-  .replaceAll('<link rel="stylesheet" href="/style.css">', '<link rel="stylesheet" href="/site-preview/style.css?v=20261217-128">')
-  .replaceAll('"/style.css"', '"/site-preview/style.css?v=20261217-128"')
+  .replaceAll('<link rel="stylesheet" href="/style.css">', '<link rel="stylesheet" href="/site-preview/style.css?v=20261217-129">')
+  .replaceAll('"/style.css"', '"/site-preview/style.css?v=20261217-129"')
   .replaceAll('"/preview.js"', '"/site-preview/preview.js"');
 
 const injectSeoHead = (html, alternate, alternatePath) => html

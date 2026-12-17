@@ -193,7 +193,9 @@ class InquiryEndToEndSmokeTest extends TestCase
         $tourContactLink = '/en/contact?service=tours&tour-id='.$tour->id;
         $this->get('/en/tours/central-highlands-ride')
             ->assertOk()
-            ->assertSee($tourContactLink);
+            ->assertSee('action="/en/contact#inquiry-start" method="get"', false)
+            ->assertSee('name="service" value="tours"', false)
+            ->assertSee('name="tour-id" value="'.$tour->id.'"', false);
         $this->get($tourContactLink)
             ->assertOk()
             ->assertSee('Central Highlands Ride');

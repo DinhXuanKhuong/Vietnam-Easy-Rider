@@ -141,7 +141,7 @@ class AccessibilityAndAssetAuditTest extends TestCase
 
         // 2. Tour detail: cover is eager + fetchpriority=high + srcset/sizes; gallery is lazy + srcset/sizes.
         $tourHtml = $this->get('/en/tours/highland-loop/')->assertOk()->getContent();
-        $this->assertMatchesRegularExpression('/<div class="photo wide-photo">[\s\S]*?<img[^>]+srcset="[^"]+"[^>]+sizes="[^"]+"[^>]+width="\d+"[^>]+height="\d+"[^>]+loading="eager"[^>]+fetchpriority="high"[^>]+decoding="async"/i', $tourHtml);
+        $this->assertMatchesRegularExpression('/<div class="photo tour-detail-cover">[\s\S]*?<img[^>]+srcset="[^"]+"[^>]+sizes="[^"]+"[^>]+width="\d+"[^>]+height="\d+"[^>]+loading="eager"[^>]+fetchpriority="high"[^>]+decoding="async"/i', $tourHtml);
         $this->assertMatchesRegularExpression('/loading="lazy"[^>]*decoding="async"/i', $tourHtml);
         $this->assertStringContainsString('<section class="direct-contact-cta" aria-label="', $tourHtml);
 
