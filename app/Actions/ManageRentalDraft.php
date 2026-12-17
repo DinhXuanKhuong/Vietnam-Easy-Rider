@@ -19,7 +19,7 @@ use Illuminate\Validation\ValidationException;
 class ManageRentalDraft
 {
     private const TRANSLATION_FIELDS = [
-        'title', 'slug', 'excerpt', 'body', 'specifications', 'meta_title', 'meta_description',
+        'title', 'slug', 'excerpt', 'body', 'specifications', 'experience', 'luggage', 'terrain', 'accessories', 'meta_title', 'meta_description',
     ];
 
     public const REQUIRED_TRANSLATION_FIELDS = [
@@ -63,7 +63,11 @@ class ManageRentalDraft
 
             Validator::make($data, $translationRules)->validate();
 
-            $rental->fill(Arr::only($data, $rental->getFillable()))->save();
+            $rental->fill(Arr::only($data, $rental->getFillable()));
+            if ($rental->price_usd === null) {
+                $rental->price_vnd_estimated = false;
+            }
+            $rental->save();
             $this->saveTranslations($rental, $data, self::TRANSLATION_FIELDS);
 
             $gallery = array_values(array_map(fn (array $entry) => $entry['media_id'] ?? null, $data['gallery'] ?? []));

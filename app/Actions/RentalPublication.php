@@ -65,8 +65,8 @@ class RentalPublication
         $rental->load(['translations', 'cover.translations', 'gallery.translations']);
 
         $errors = [];
-        if ($rental->price_vnd === null) {
-            $errors['price_vnd'] = 'Enter a daily rental price in VND.';
+        if ($rental->price_vnd === null && $rental->price_usd === null) {
+            $errors['price_vnd'] = 'Enter a listed daily rental price in VND or USD.';
         }
         if (! $rental->cover) {
             $errors['cover_media_id'] = 'Choose a cover image.';

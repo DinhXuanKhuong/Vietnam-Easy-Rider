@@ -31,6 +31,9 @@
     <h2>{{ __('inquiry.services.'.$service) }}</h2>
     @if ($selectedTitle)
         <p><strong>{{ $selectedTitle }}</strong></p>
+        @if ($rental && isset($selectedRental))
+            @include('site.rental-price', ['bike' => $selectedRental, 'language' => $locale])
+        @endif
     @elseif ($tour || $rental)
         <p><a class="text-link" href="{{ $tour ? \App\Services\PublicTours::indexUrl($locale) : \App\Services\PublicRentals::indexUrl($locale) }}">
             {{ $tour ? __('inquiry.choose_tour') : __('inquiry.choose_rental') }}

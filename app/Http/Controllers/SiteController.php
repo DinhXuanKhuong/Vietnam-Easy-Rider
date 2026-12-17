@@ -94,7 +94,7 @@ class SiteController
             }
         }
         if ($page === $rentalSection) {
-            $rentalCatalog = $this->rentalCatalog($language, $rentals);
+            $rentalCatalog = $this->rentalCatalog($request, $language, $rentals);
             if ($rentalCatalog) {
                 return $rentalCatalog;
             }
@@ -166,7 +166,7 @@ class SiteController
             $tour = $published->where('slug', $slug)->first(['tour_id', 'title', 'start_location', 'end_location']);
         }
 
-        $publishedRentals = RentalTranslation::query()->where('locale', $locale)->whereHas('rental', fn ($query) => $query->published());
+        $publishedRentals = RentalTranslation::query()->where('locale', $locale)->whereHas('rental', fn ($query) => $query->published())->with('rental');
         $rental = null;
         $rentalId = $request->query('rental-id');
         if (is_string($rentalId) && filter_var($rentalId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])) {
@@ -232,6 +232,7 @@ class SiteController
             'bookingDefaults' => $bookingDefaults,
             'catalogTourId' => $tour?->tour_id,
             'rentalTitle' => $rentalTitle,
+            'selectedRental' => $rental?->rental,
             'catalogRentalId' => $rental?->rental_id,
             'alternateContactUrl' => route('site.page', [
                 'locale' => $alternate->value,
@@ -241,10 +242,21 @@ class SiteController
         ];
     }
 
-    private function rentalCatalog(Locale $language, PublicRentals $rentals): ?Response
+    private function rentalCatalog(Request $request, Locale $language, PublicRentals $rentals): ?Response
     {
-        $results = $rentals->catalog($language);
-        if ($results->total() === 0) {
+        $filters = $rentals->filters($request->query());
+        $selected = [];
+        foreach (['bike_a', 'bike_b'] as $key) {
+            $value = $request->query($key);
+            $id = is_string($value) ? filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) : false;
+            if ($id !== false) {
+                $selected[$key] = $id;
+            }
+        }
+        $compared = $rentals->compare($language, array_values(array_unique($selected)));
+        $options = $rentals->comparisonOptions($language);
+        $results = $rentals->catalog($language, $filters);
+        if ($results->total() === 0 && $filters === []) {
             return null;
         }
         $alternate = $language->alternate();
@@ -260,7 +272,7 @@ class SiteController
                 Locale::English->value => PublicRentals::indexUrl(Locale::English),
                 Locale::Vietnamese->value => PublicRentals::indexUrl(Locale::Vietnamese),
             ],
-            'indexable' => true,
+            'indexable' => $filters === [] && $selected === [],
             'page' => $results->currentPage(),
             'schemas' => [
                 $seoHead->breadcrumbSchema([
@@ -276,8 +288,12 @@ class SiteController
             'pageTitle' => $title,
             'pageDescription' => $description,
             'seo' => $seo,
-            'alternateUrl' => PublicRentals::indexUrl($alternate),
-            'results' => $results->withPath(PublicRentals::indexUrl($language)),
+            'alternateUrl' => PublicRentals::indexUrl($alternate).(($filters || $selected) ? '?'.http_build_query($filters + $selected) : ''),
+            'results' => $results->withPath(PublicRentals::indexUrl($language))->appends($filters + $selected),
+            'filters' => $filters,
+            'selected' => $selected,
+            'compared' => $compared,
+            'comparisonOptions' => $options,
         ])->header('Cache-Control', 'public, no-cache');
 
         return SeoHead::applyRobotsHeader($response, $seo['indexable']);
