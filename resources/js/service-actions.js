@@ -25,7 +25,9 @@ function update() {
     || (viewport?.scale === 1 && viewport.height < window.innerHeight - 140)
   );
   const overlay = document.querySelector('dialog[open], details.mobile[open]');
-  const nearFooter = footer && footer.getBoundingClientRect().top < bottom - barHeight;
+  // Keep service actions available until the footer reaches the main reading area on short pages.
+  const footerThreshold = mobile.matches ? top + (bottom - top) * .4 : bottom - barHeight;
+  const nearFooter = footer && footer.getBoundingClientRect().top < footerThreshold;
   const focusNeedsSpace = !onBar && active?.matches(':focus-visible') && active !== document.body
     && active.getBoundingClientRect().bottom > bottom - barHeight;
   const hasInlineAction = fullyVisible(inlineWhatsApp, top, bottom)
