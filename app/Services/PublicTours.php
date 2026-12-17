@@ -10,6 +10,7 @@ use App\Models\TourCategoryTranslation;
 use App\Models\TourTranslation;
 use App\Support\PriceFormatter;
 use App\Support\PublicCache;
+use App\Support\SearchText;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -202,9 +203,7 @@ class PublicTours
             default => null,
         };
         if (isset($filters['q'])) {
-            $term = '%'.$filters['q'].'%';
-            $query->where(fn (Builder $text) => $text->whereLike('tour_translations.title', $term)
-                ->orWhereLike('tour_translations.excerpt', $term)->orWhereLike('tour_translations.body', $term));
+            SearchText::filter($query, SearchText::terms($filters['q']), rank: ! in_array($filters['sort'] ?? null, ['price', 'duration'], true));
         }
         match ($filters['sort'] ?? null) {
             'price' => $query

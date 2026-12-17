@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Locale;
+use App\Support\SearchText;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Validator;
 
@@ -30,6 +31,12 @@ abstract class ContentTranslation extends Model
                 ...$translation->urlRules(),
             ])->validate();
         });
+
+        $refreshSearchText = static function (ContentTranslation $translation): void {
+            $translation->forceFill(SearchText::document($translation->getTable(), $translation->getAttributes()));
+        };
+        static::creating($refreshSearchText);
+        static::updating($refreshSearchText);
     }
 
     abstract protected function textRules(): array;

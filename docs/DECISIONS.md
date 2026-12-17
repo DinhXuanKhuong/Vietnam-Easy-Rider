@@ -40,3 +40,9 @@ Owner xác nhận các nội dung dưới đây ngày 15/12/2026 trong [Issue #4
 | Chính sách và nội dung | Bản Anh–Việt của Điều khoản và Quyền riêng tư đã được duyệt và phát hành ở #100. Giữ mốc 365 ngày theo chính sách đã duyệt. Fixture chỉ dùng local/test. |
 
 Bố cục trang chủ, chi tiết tour, mobile và trang quản trị đã có mẫu [giao diện song ngữ](ui-preview/README.md), kiểm tra responsive ở #78 và nghiệm thu staging ở #37. Owner đã thử xuất bản tour Anh–Việt qua admin ở #17.
+
+## Tìm kiếm Anh–Việt sau phát hành (#120)
+
+Lưu văn bản đã chuẩn hóa khi lưu bản dịch và điền cho dữ liệu hiện có bằng migration. Tìm kiếm công khai dùng cùng quy tắc trên SQLite, MySQL và MariaDB. Tên và điểm đến khớp trực tiếp đứng trước tên thay thế, sau đó đến phần mô tả. Lựa chọn sắp xếp giá hoặc thời lượng của khách vẫn được ưu tiên trong danh mục tour.
+
+Chấp nhận lỗi gõ nhỏ ở địa danh và tên xe phổ biến. Kết quả khớp đúng vẫn đứng trước kết quả gần đúng. Không tự sửa chữ số trong mã xe.
