@@ -57,7 +57,7 @@
         @endif
         @if ($inquiry->party_size)
             <tr>
-                <td><strong>{{ __('mail.admin_new_inquiry.fields.party_size', [], $locale) }}</strong></td>
+                <td><strong>{{ $inquiry->partySizeLabel() }}</strong></td>
                 <td>{{ $inquiry->party_size }}</td>
             </tr>
         @endif
@@ -65,6 +65,12 @@
             <td><strong>{{ __('mail.admin_new_inquiry.fields.submitted_at', [], $locale) }}</strong></td>
             <td>{{ $inquiry->created_at?->toIso8601String() ?? '' }}</td>
         </tr>
+        @foreach ($inquiry->serviceDetails() as $label => $value)
+            <tr>
+                <td><strong>{{ $label }}</strong></td>
+                <td>{{ $value }}</td>
+            </tr>
+        @endforeach
     </table>
 
     <h2 style="font-size: 16px; margin-top: 16px; margin-bottom: 6px;">{{ __('mail.admin_new_inquiry.fields.message', [], $locale) }}</h2>

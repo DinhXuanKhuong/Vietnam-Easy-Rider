@@ -35,10 +35,16 @@
         @endif
         @if ($inquiry->party_size)
             <tr>
-                <td><strong>{{ __('mail.guest_acknowledgement.fields.party_size', [], $locale) }}</strong></td>
+                <td><strong>{{ $inquiry->partySizeLabel() }}</strong></td>
                 <td>{{ $inquiry->party_size }}</td>
             </tr>
         @endif
+        @foreach ($inquiry->serviceDetails() as $label => $value)
+            <tr>
+                <td><strong>{{ $label }}</strong></td>
+                <td>{{ $value }}</td>
+            </tr>
+        @endforeach
     </table>
 
     <p style="margin-top: 16px;">{{ __('mail.guest_acknowledgement.next_steps', [], $locale) }}</p>

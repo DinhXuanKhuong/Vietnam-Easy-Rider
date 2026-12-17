@@ -206,6 +206,7 @@ class InquiryEndToEndSmokeTest extends TestCase
             'start_date' => now()->addDays(10)->toDateString(),
             'party_size' => 2,
             'message' => 'Booking Central Highlands Ride for two riders.',
+            'pickup' => 'Hotel lobby test',
             'consent' => '1',
         ])->assertRedirect('/en/contact')->assertSessionHas('inquiry_received', true);
 
@@ -270,6 +271,7 @@ class InquiryEndToEndSmokeTest extends TestCase
             'start_date' => now()->addDays(3)->toDateString(),
             'end_date' => now()->addDays(6)->toDateString(),
             'message' => 'Thuê Honda XR150L trong 3 ngày.',
+            'pickup' => 'Văn phòng thử nghiệm',
             'consent' => '1',
         ])->assertRedirect('/vi/lien-he')->assertSessionHas('inquiry_received', true);
 
@@ -285,6 +287,7 @@ class InquiryEndToEndSmokeTest extends TestCase
             'name' => 'Lesson Guest',
             'email' => 'lesson-guest@example.test',
             'message' => 'Đăng ký khoá học xe côn tay cuối tuần.',
+            'experience' => 'beginner',
             'consent' => '1',
         ])->assertRedirect('/vi/lien-he')->assertSessionHas('inquiry_received', true);
 
@@ -339,6 +342,9 @@ class InquiryEndToEndSmokeTest extends TestCase
         ])->assertExitCode(0);
 
         $this->assertCount(8, $this->sentMessages);
+        foreach (['Hotel lobby test', 'Văn phòng thử nghiệm', 'Lần đầu hoặc mới học'] as $detail) {
+            $this->assertCount(2, array_filter($this->sentMessages, fn ($mail) => str_contains($mail->getTextBody(), $detail)));
+        }
         $this->assertSame(8, NotificationOutbox::query()->where('state', OutboxState::Sent->value)->count());
         foreach ($this->sentMessages as $message) {
             $this->assertSame('no-reply@vietnameasyrider.test', $message->getFrom()[0]->getAddress());

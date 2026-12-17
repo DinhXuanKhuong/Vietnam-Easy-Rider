@@ -5,6 +5,35 @@ return [
     'rental_message' => 'Tôi quan tâm đến việc thuê xe: :rental.',
     'heading' => 'Gửi yêu cầu',
     'intro' => 'Cho chúng tôi biết kế hoạch chuyến đi cùng email hoặc số điện thoại có mã quốc gia để đội ngũ phản hồi.',
+    'required' => 'bắt buộc',
+    'optional' => 'tùy chọn',
+    'no_preference' => 'Chưa xác định',
+    'choose_tour' => 'Chọn tour trong danh mục',
+    'choose_rental' => 'Chọn xe trong danh mục',
+    'route' => 'Đón tại :start. Trả khách tại :end.',
+    'manual_confirmation' => 'Đội ngũ sẽ liên hệ để xác nhận khả năng phục vụ và thống nhất các chi tiết.',
+    'dropoff' => 'Điểm trả khách của tour',
+    'form' => [
+        'tours' => [
+            'start_date' => 'Ngày dự kiến khởi hành',
+            'party_size' => 'Số khách',
+            'pickup' => 'Điểm đón mong muốn',
+        ],
+        'hire' => [
+            'start_date' => 'Ngày nhận xe',
+            'party_size' => 'Số lượng xe',
+            'pickup' => 'Địa điểm nhận xe mong muốn',
+        ],
+        'lessons' => [
+            'start_date' => 'Ngày dự kiến học lái',
+            'party_size' => 'Số học viên',
+        ],
+    ],
+    'experience' => [
+        'beginner' => 'Lần đầu hoặc mới học',
+        'some_experience' => 'Đã từng lái xe',
+        'confident' => 'Lái xe tự tin',
+    ],
     'services' => [
         'tours' => 'Tour có hướng dẫn',
         'hire' => 'Thuê xe máy',
@@ -12,6 +41,9 @@ return [
         'general' => 'Liên hệ chung',
     ],
     'attributes' => [
+        'riding_format' => 'Hình thức di chuyển',
+        'pickup' => 'Địa điểm nhận xe mong muốn',
+        'experience' => 'Kinh nghiệm lái xe',
         'name' => 'Họ và tên',
         'email' => 'Email',
         'phone' => 'Số điện thoại (kèm mã quốc gia)',
@@ -34,6 +66,7 @@ return [
     'reference_label' => 'Mã tham chiếu: :reference',
     'review_fields' => 'Hãy kiểm tra các mục được đánh dấu và thử lại.',
     'errors' => [
+        'format_unavailable' => 'Vui lòng chọn hình thức di chuyển có trên tuyến này.',
         'multiple_services' => 'Vui lòng chỉ chọn một tour hoặc một xe thuê trong mỗi yêu cầu.',
         'service_mismatch' => 'Mục đã chọn không khớp với loại dịch vụ.',
         'service_unavailable' => 'Dịch vụ bạn chọn hiện không khả dụng.',

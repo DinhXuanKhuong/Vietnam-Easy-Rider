@@ -741,6 +741,13 @@ select:focus, input:focus, textarea:focus {
   color: var(--terracotta);
   text-decoration: none;
 }
+.inquiry-switcher { margin: 0 0 1rem }
+.inquiry-switcher .browse-chip[aria-current="page"] {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: var(--white);
+}
+#inquiry-start { scroll-margin-top: 6rem; min-width: 0 }
 .search-groups { display: grid; gap: 2rem; margin-top: 1.75rem }
 .review-card blockquote { margin: .5rem 0; font-style: normal; color: var(--ink) }
 .review-source { color: var(--muted); font-weight: 500 }
@@ -800,8 +807,8 @@ select:focus, input:focus, textarea:focus {
 const localAssetUrls = html => html
   .replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + "@include('site.favicon')")
   .replaceAll('"/media/', '"/site-preview/media/')
-  .replaceAll('<link rel="stylesheet" href="/style.css">', '<link rel="stylesheet" href="/site-preview/style.css?v=20261215-29">')
-  .replaceAll('"/style.css"', '"/site-preview/style.css?v=20261215-29"')
+  .replaceAll('<link rel="stylesheet" href="/style.css">', '<link rel="stylesheet" href="/site-preview/style.css?v=20261217-121">')
+  .replaceAll('"/style.css"', '"/site-preview/style.css?v=20261217-121"')
   .replaceAll('"/preview.js"', '"/site-preview/preview.js"');
 
 const injectSeoHead = (html, alternate, alternatePath) => html

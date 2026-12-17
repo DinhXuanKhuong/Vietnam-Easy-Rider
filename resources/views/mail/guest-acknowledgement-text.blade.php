@@ -14,8 +14,11 @@
 - {{ __('mail.guest_acknowledgement.fields.dates', [], $locale) }}: {{ $inquiry->start_date?->toDateString() ?? '-' }}@if ($inquiry->end_date) -> {{ $inquiry->end_date->toDateString() }}@endif
 @endif
 @if ($inquiry->party_size)
-- {{ __('mail.guest_acknowledgement.fields.party_size', [], $locale) }}: {{ $inquiry->party_size }}
+- {{ $inquiry->partySizeLabel() }}: {{ $inquiry->party_size }}
 @endif
+@foreach ($inquiry->serviceDetails() as $label => $value)
+- {{ $label }}: {{ $value }}
+@endforeach
 
 {{ __('mail.guest_acknowledgement.next_steps', [], $locale) }}
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\InquiryService;
 use App\Enums\Locale;
 use App\Enums\PageKey;
 use App\Models\ArticleCategoryTranslation;
@@ -147,10 +148,11 @@ class SiteController
     {
         $locale = $language->value;
         $alternate = $language->alternate();
-        $contextQuery = [];
-        $service = $request->query('service');
-        if (is_string($service) && array_key_exists($service, __('inquiry.services'))) {
-            $contextQuery['service'] = $service;
+        $requested = $request->query('service');
+        $service = is_string($requested) ? InquiryService::tryFrom($requested) : null;
+        $lastService = $request->old('service');
+        if ($service === null && is_string($lastService)) {
+            $service = InquiryService::tryFrom($lastService);
         }
 
         $published = TourTranslation::query()->where('locale', $locale)
@@ -159,11 +161,11 @@ class SiteController
         $tour = null;
         $id = $request->query('tour-id');
         if (is_string($id) && filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])) {
-            $tour = (clone $published)->where('tour_id', (int) $id)->first(['tour_id', 'title']);
+            $tour = (clone $published)->where('tour_id', (int) $id)->first(['tour_id', 'title', 'start_location', 'end_location']);
         }
         $slug = $request->query('tour-slug');
         if (! $tour && is_string($slug) && strlen($slug) <= 160) {
-            $tour = $published->where('slug', $slug)->first(['tour_id', 'title']);
+            $tour = $published->where('slug', $slug)->first(['tour_id', 'title', 'start_location', 'end_location']);
         }
 
         $publishedRentals = RentalTranslation::query()->where('locale', $locale)->whereHas('rental', fn ($query) => $query->published());
@@ -177,9 +179,18 @@ class SiteController
             $rental = $publishedRentals->where('slug', $rentalSlug)->first(['rental_id', 'title']);
         }
 
+        $legacy = $request->query('tour');
+        $service ??= match (true) {
+            $tour !== null || is_string($legacy) => InquiryService::Tours,
+            $rental !== null => InquiryService::Hire,
+            default => InquiryService::General,
+        };
+        $contextQuery = $service === InquiryService::General && $requested !== 'general' ? [] : ['service' => $service->value];
+        $tour = $service === InquiryService::Tours ? $tour : null;
+        $rental = $service === InquiryService::Hire ? $rental : null;
+
         $title = $tour?->title;
         $rentalTitle = $rental?->title;
-        $legacy = $request->query('tour');
         $ridingFormat = null;
         if ($tour) {
             $contextQuery['tour-id'] = $tour->tour_id;
@@ -193,7 +204,7 @@ class SiteController
             }
         } elseif ($rental) {
             $contextQuery['rental-id'] = $rental->rental_id;
-        } elseif (is_string($legacy)) {
+        } elseif ($service === InquiryService::Tours && is_string($legacy)) {
             $titles = json_decode(file_get_contents(resource_path('views/site/generated/tour-titles.json')), true, flags: JSON_THROW_ON_ERROR);
             $title = $titles[$legacy][$locale] ?? null;
             if ($title && isset($titles[$legacy][$alternate->value])) {
@@ -202,7 +213,17 @@ class SiteController
         }
 
         return [
+            'inquiryService' => $service->value,
             'tourTitle' => $title,
+            'tourStart' => $tour?->start_location,
+            'tourEnd' => $tour?->end_location,
+            'tourFormats' => array_keys(array_filter([
+                'easy_rider' => $tour === null || $tour->tour?->easy_rider,
+                'self_riding' => $tour === null || $tour->tour?->self_riding,
+            ])),
+            'lessonTitle' => $service === InquiryService::Lessons
+                ? app(PublicLessons::class)->published()?->translation($language)?->title
+                : null,
             'ridingFormat' => $ridingFormat,
             'catalogTourId' => $tour?->tour_id,
             'rentalTitle' => $rentalTitle,

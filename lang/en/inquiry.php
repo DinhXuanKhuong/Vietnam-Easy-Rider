@@ -5,6 +5,35 @@ return [
     'rental_message' => 'I’m interested in renting this motorbike: :rental.',
     'heading' => 'Send an inquiry',
     'intro' => 'Share your plans and an email or international phone number so the team can reply.',
+    'required' => 'required',
+    'optional' => 'optional',
+    'no_preference' => 'Not sure yet',
+    'choose_tour' => 'Choose a tour from the catalogue',
+    'choose_rental' => 'Choose a motorbike from the catalogue',
+    'route' => 'Pickup in :start. Drop-off in :end.',
+    'manual_confirmation' => 'Our team will contact you to confirm availability and arrangements.',
+    'dropoff' => 'Tour drop-off',
+    'form' => [
+        'tours' => [
+            'start_date' => 'Preferred departure date',
+            'party_size' => 'Number of guests',
+            'pickup' => 'Preferred pickup point',
+        ],
+        'hire' => [
+            'start_date' => 'Pickup date',
+            'party_size' => 'Number of motorbikes',
+            'pickup' => 'Preferred pickup location',
+        ],
+        'lessons' => [
+            'start_date' => 'Preferred lesson date',
+            'party_size' => 'Number of learners',
+        ],
+    ],
+    'experience' => [
+        'beginner' => 'First time or beginner',
+        'some_experience' => 'Some riding experience',
+        'confident' => 'Confident rider',
+    ],
     'services' => [
         'tours' => 'Guided tours',
         'hire' => 'Motorbike rental',
@@ -12,6 +41,9 @@ return [
         'general' => 'General inquiry',
     ],
     'attributes' => [
+        'riding_format' => 'Riding format',
+        'pickup' => 'Preferred pickup location',
+        'experience' => 'Riding experience',
         'name' => 'Name',
         'email' => 'Email',
         'phone' => 'Phone (with country code)',
@@ -34,6 +66,7 @@ return [
     'reference_label' => 'Reference: :reference',
     'review_fields' => 'Check the highlighted fields and try again.',
     'errors' => [
+        'format_unavailable' => 'Choose a riding format offered on this route.',
         'multiple_services' => 'Choose either a tour or a motorbike rental per inquiry.',
         'service_mismatch' => 'The selected item does not match the chosen service type.',
         'service_unavailable' => 'The selected service is not currently available.',
