@@ -5,7 +5,10 @@ const sheet = document.querySelector('[data-tour-filter-sheet]');
 const applyLabel = form.querySelector('[data-tour-filter-apply]');
 const resultHeading = document.querySelector('#catalog-results');
 const narrowScreen = matchMedia('(width < 48rem)');
-const initialLabel = applyLabel.textContent.trim();
+const label = applyLabel.firstElementChild;
+const fallbackLabel = label.textContent.trim();
+const initialLabel = applyLabel.dataset.initialLabel;
+label.textContent = initialLabel;
 
 let timer;
 let pending;
@@ -27,7 +30,7 @@ function filterUrl() {
 function updateCount() {
   clearTimeout(timer);
   pending?.abort();
-  applyLabel.firstElementChild.textContent = applyLabel.dataset.fallbackLabel;
+  label.textContent = fallbackLabel;
 
   if (!form.checkValidity()) return;
 
@@ -43,7 +46,7 @@ function updateCount() {
       if (!response.ok) return;
       const result = await response.json();
       if (!request.signal.aborted && typeof result.label === 'string') {
-        applyLabel.firstElementChild.textContent = result.label;
+        label.textContent = result.label;
       }
     } catch {
       // Native form submission remains available if a preview cannot be loaded.
@@ -66,7 +69,7 @@ if (typeof sheet.showModal === 'function') {
     clearTimeout(timer);
     pending?.abort();
     form.reset();
-    applyLabel.firstElementChild.textContent = initialLabel;
+    label.textContent = initialLabel;
     panel.append(form);
     panel.open = false;
     trigger.focus();

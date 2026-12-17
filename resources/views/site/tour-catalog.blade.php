@@ -9,7 +9,7 @@
 @endphp
 
 @push('page-scripts')
-    <script src="/site-preview/tour-filters.js?v=20261217-128" defer></script>
+    <script type="module" src="/site-preview/tour-filters.js?v=20261217-128b"></script>
 @endpush
 
 @section('content')
@@ -111,7 +111,7 @@
                         <p class="tour-duration-note">{{ __('tours.duration_filter_note') }}</p>
                     </div>
                     <div class="catalog-actions">
-                        <button type="submit" class="button" data-tour-filter-apply data-fallback-label="{{ __('tours.apply') }}"><span aria-live="polite">{{ trans_choice('tours.apply_count', $results->total()) }}</span></button>
+                        <button type="submit" class="button" data-tour-filter-apply data-initial-label="{{ trans_choice('tours.apply_count', $results->total()) }}"><span aria-live="polite">{{ __('tours.apply') }}</span></button>
                         <a class="text-link" href="{{ $resultsUrl([]) }}">{{ __('tours.reset') }}</a>
                     </div>
                 </form>
