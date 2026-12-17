@@ -22,6 +22,8 @@ use Illuminate\Pagination\Paginator;
 
 class PublicPages
 {
+    public const HOME_HERO_IMAGE = 'site-preview/media/riders-at-overlook.webp';
+
     public static function slug(Locale $locale, PageKey $key): ?string
     {
         return match ($key) {

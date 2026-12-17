@@ -263,12 +263,12 @@ select:focus-visible, input:focus-visible, textarea:focus-visible {
 }
 .hero-actions {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
   max-width: 25rem;
   gap: .65rem;
   margin-top: .25rem;
 }
-.hero-actions .button { justify-content: center; padding-inline: .65rem; text-align: center }
+.hero-actions .button { justify-content: center; padding-inline: .55rem; font-size: .95rem; line-height: 1.35; text-align: center }
 .hero-live .hero-media {
   margin: 0;
   overflow: hidden;
@@ -918,8 +918,8 @@ select:focus-visible, input:focus-visible, textarea:focus-visible {
 const localAssetUrls = html => html
   .replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + "@include('site.favicon')")
   .replaceAll('"/media/', '"/site-preview/media/')
-  .replaceAll('<link rel="stylesheet" href="/style.css">', '<link rel="stylesheet" href="/site-preview/style.css?v=20261217-127b">')
-  .replaceAll('"/style.css"', '"/site-preview/style.css?v=20261217-127b"')
+  .replaceAll('<link rel="stylesheet" href="/style.css">', '<link rel="stylesheet" href="/site-preview/style.css?v=20261217-127c">')
+  .replaceAll('"/style.css"', '"/site-preview/style.css?v=20261217-127c"')
   .replaceAll('"/preview.js"', '"/site-preview/preview.js"');
 
 const injectSeoHead = (html, alternate, alternatePath) => html

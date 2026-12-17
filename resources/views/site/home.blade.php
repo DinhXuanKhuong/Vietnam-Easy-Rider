@@ -44,8 +44,8 @@
                         'sizes' => '(width < 48rem) 100vw, (width < 82rem) 48vw, 600px',
                     ])
                 @else
-                    <img src="/site-preview/media/riders-at-overlook.webp"
-                         srcset="/site-preview/media/riders-at-overlook-480.webp 480w, /site-preview/media/riders-at-overlook-768.webp 768w, /site-preview/media/riders-at-overlook.webp 960w"
+                    <img src="/{{ PublicPages::HOME_HERO_IMAGE }}"
+                         srcset="/site-preview/media/riders-at-overlook-480.webp 480w, /site-preview/media/riders-at-overlook-768.webp 768w, /{{ PublicPages::HOME_HERO_IMAGE }} 960w"
                          sizes="(width < 48rem) calc(100vw - 2rem), (width < 82rem) 48vw, 600px"
                          alt="{{ __('site.home.hero_alt') }}" width="960" height="720" loading="eager" fetchpriority="high" decoding="async">
                 @endif
