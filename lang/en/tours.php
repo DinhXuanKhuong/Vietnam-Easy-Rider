@@ -17,6 +17,7 @@ return [
     'max_price' => 'Maximum daily rate (:currency)',
     'view_details' => 'View details',
     'highlights' => 'Trip highlights',
+    'estimated_total_per_person' => 'Estimated tour total: $:total USD per person',
     'quote' => 'Price on request',
     'ask_quote' => 'Request a quote',
     'overview' => 'Tour overview',

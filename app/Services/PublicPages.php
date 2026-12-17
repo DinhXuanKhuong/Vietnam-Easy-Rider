@@ -224,7 +224,8 @@ class PublicPages
                 ->join('faqs', 'faqs.id', '=', 'faq_translations.faq_id')
                 ->where('faq_translations.locale', $locale->value)
                 ->where('faqs.is_visible', true)
-                ->with('faq')
+                ->withAvailableTour()
+                ->with('faq.tour.translations')
                 ->orderBy('faqs.sort_order')
                 ->orderBy('faqs.id')
                 ->limit(5)
@@ -288,7 +289,8 @@ class PublicPages
                     ->join('faqs', 'faqs.id', '=', 'faq_translations.faq_id')
                     ->where('faq_translations.locale', $locale->value)
                     ->where('faqs.is_visible', true)
-                    ->with('faq');
+                    ->withAvailableTour()
+                    ->with('faq.tour.translations');
 
                 if ($group) {
                     $query->where('faqs.group', $group->value);
