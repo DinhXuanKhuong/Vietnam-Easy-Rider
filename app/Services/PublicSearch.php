@@ -221,6 +221,7 @@ class PublicSearch
             ->join('faqs', 'faqs.id', '=', 'faq_translations.faq_id')
             ->where('faq_translations.locale', $locale->value)
             ->where('faqs.is_visible', true)
+            ->withAvailableTour()
             ->where(fn (Builder $q) => $q
                 ->whereLike('faq_translations.question', $term)
                 ->orWhereLike('faq_translations.answer', $term))

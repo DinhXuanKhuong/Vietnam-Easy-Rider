@@ -4,6 +4,7 @@
 @php
     $english = $language === \App\Enums\Locale::English;
     $formattedPrice = app(\App\Support\PriceFormatter::class)->formatTour($tour, $language);
+    $estimatedTotal = app(\App\Support\PriceFormatter::class)->formatTourTotalPerPerson($tour, $language);
     $duration = $tour->durationLabel($language);
     if ($tour->duration_nights > 0 && $tour->max_duration_days === null) {
         $duration .= ' / '.trans_choice('tours.nights', $tour->duration_nights);
@@ -62,6 +63,9 @@
                 <div>
                     <span class="fact-label">{{ $english ? 'Tour rate' : 'Giá tour' }}</span>
                     <strong class="tabular price-accent">{{ $formattedPrice ?? __('tours.quote') }}</strong>
+                    @if ($estimatedTotal !== null)
+                        <span>{{ $estimatedTotal }}</span>
+                    @endif
                 </div>
             @endif
         </div>

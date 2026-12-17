@@ -89,7 +89,7 @@ class ApprovedContentLoader
         $rentals = $this->syncRentals($owner, $media);
         $lesson = $this->syncLessonService($owner, $media);
         $pages = $this->syncPages();
-        $faqs = $this->syncFaqs();
+        $faqs = $this->syncFaqs($tours['da_lat']);
         $article = $this->syncArticle($owner, $media, $taxonomies['article_category'], $tours['da_lat']);
         $review = $this->syncReview($owner);
 
@@ -1369,7 +1369,7 @@ class ApprovedContentLoader
         return ['published' => $published, 'draft' => $draft];
     }
 
-    private function syncFaqs(): int
+    private function syncFaqs(Tour $daLatTour): int
     {
         $items = [
             [
@@ -1399,13 +1399,14 @@ class ApprovedContentLoader
             [
                 'group' => FaqGroup::Tours->value,
                 'sort_order' => 30,
+                'tour_id' => $daLatTour->id,
                 'en' => [
                     'question' => 'What is included in the Buon Ma Thuot to Da Lat 2-day tour?',
-                    'answer' => 'The $75 USD / person / day rate includes 1 night hotel accommodation at Lak Lake, admission fees for scheduled sightseeing stops, an experienced guide, motorbike, helmet, and luggage strapping.',
+                    'answer' => 'See the tour for the current rate and what is included.',
                 ],
                 'vi' => [
                     'question' => 'Tour Buôn Ma Thuột – Đà Lạt 2 ngày 1 đêm bao gồm những gì?',
-                    'answer' => 'Giá 2.000.000 ₫ / người / ngày đã bao gồm 1 đêm khách sạn tại Hồ Lắk, vé tham quan các điểm trong lịch trình, hướng dẫn viên bản địa, xe máy, mũ bảo hiểm và chằng hành lý.',
+                    'answer' => 'Xem trang tour để biết giá hiện tại và các dịch vụ bao gồm.',
                 ],
             ],
             [
@@ -1427,7 +1428,7 @@ class ApprovedContentLoader
                 'group' => $item['group'],
                 'sort_order' => $item['sort_order'],
             ]);
-            $faq->forceFill(['is_visible' => true])->save();
+            $faq->forceFill(['is_visible' => true, 'tour_id' => $item['tour_id'] ?? null])->save();
 
             foreach (Locale::cases() as $locale) {
                 $faq->translations()->updateOrCreate(

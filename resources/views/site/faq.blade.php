@@ -29,10 +29,7 @@
         @else
             <div class="faq-list" id="faq-results">
                 @foreach ($items as $item)
-                    <details class="faq-item">
-                        <summary>{{ $item->question }}</summary>
-                        <p>{{ $item->answer }}</p>
-                    </details>
+                    @include('site.faq-item')
                 @endforeach
             </div>
         @endif

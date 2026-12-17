@@ -173,10 +173,7 @@
             </header>
             <div class="faq-list">
                 @foreach ($featuredFaqs as $item)
-                    <details class="faq-item">
-                        <summary>{{ $item->question }}</summary>
-                        <p>{{ $item->answer }}</p>
-                    </details>
+                    @include('site.faq-item')
                 @endforeach
             </div>
         </section>

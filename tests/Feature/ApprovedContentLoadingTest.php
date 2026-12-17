@@ -214,6 +214,28 @@ class ApprovedContentLoadingTest extends TestCase
         $this->assertSame(PublishStatus::Draft, $privacy->status);
         $this->assertStringContainsString('Reply to the email we sent', $terms->translation(Locale::English)->body);
         $this->assertStringContainsString('365 ngày', $privacy->translation(Locale::Vietnamese)->body);
+
+        $this->get('/en/faq')->assertOk()->assertSee('$80 USD / person / day')
+            ->assertSee('Estimated tour total: $160 USD per person')
+            ->assertSee('Fuel for the tour')->assertDontSee('$75 USD');
+        $this->get('/vi/faq')->assertOk()->assertSee('2.000.000 ₫ / người / ngày')
+            ->assertSee('Tổng chi phí tour dự kiến: 4.000.000 ₫ / người')->assertSee('Xăng xe');
+        $this->get('/en')->assertOk()->assertSee('Estimated tour total: $160 USD per person');
+        $this->get('/vi')->assertOk()->assertSee('Tổng chi phí tour dự kiến: 4.000.000 ₫ / người');
+
+        $dalat = Tour::query()->whereRelation('translations', 'slug', 'buon-ma-thuot-to-da-lat-2-days')->sole();
+        $dalat->forceFill(['price_usd' => 90, 'price_vnd' => 2300000])->save();
+        $this->get('/en/faq')->assertOk()->assertSee('$90 USD / person / day')
+            ->assertSee('Estimated tour total: $180 USD per person')->assertDontSee('$80 USD');
+        $this->get('/vi')->assertOk()->assertSee('Tổng chi phí tour dự kiến: 4.600.000 ₫ / người');
+
+        $dalat->forceFill(['quote_only' => true, 'price_usd' => null, 'price_vnd' => null])->save();
+        $this->get('/en/faq')->assertOk()->assertSee('Price on request')->assertDontSee('Estimated tour total');
+
+        $dalat->forceFill(['status' => PublishStatus::Archived])->save();
+        $this->get('/en/faq')->assertOk()->assertDontSee('What is included in the Buon Ma Thuot to Da Lat 2-day tour?');
+        $this->get('/vi')->assertOk()->assertDontSee('Tour Buôn Ma Thuột – Đà Lạt 2 ngày 1 đêm bao gồm những gì?');
+
     }
 
     public function test_approved_price_migration_updates_existing_bilingual_pages_without_changing_quote_only_tours(): void

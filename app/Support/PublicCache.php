@@ -39,7 +39,7 @@ class PublicCache
 {
     /** @var array<string, list<string>> */
     private const CASCADES = [
-        'tours' => ['home', 'sitemap', 'articles'],
+        'tours' => ['home', 'sitemap', 'articles', 'faqs'],
         'rentals' => ['home', 'sitemap', 'articles'],
         'lessons' => ['home', 'sitemap'],
         'articles' => ['home', 'sitemap'],

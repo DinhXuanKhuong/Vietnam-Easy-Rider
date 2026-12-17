@@ -17,6 +17,7 @@ return [
     'max_price' => 'Giá/ngày đến (:currency)',
     'view_details' => 'Xem chi tiết',
     'highlights' => 'Điểm nổi bật',
+    'estimated_total_per_person' => 'Tổng chi phí tour dự kiến: :total ₫ / người',
     'quote' => 'Liên hệ báo giá',
     'ask_quote' => 'Yêu cầu báo giá',
     'overview' => 'Tổng quan tour',

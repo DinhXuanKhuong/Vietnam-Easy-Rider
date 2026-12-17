@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Enums\Locale;
+use App\Enums\PriceUnit;
 use App\Models\LessonService;
 use App\Models\Rental;
 use App\Models\Tour;
@@ -66,6 +67,22 @@ class PriceFormatter
         $formatted = Number::format($amount, locale: $this->numberLocale($locale));
 
         return $this->withReferenceLabel(__('tours.price_'.$tour->price_unit->value, ['amount' => $formatted], $locale->value), $locale, $tour->price_usd);
+    }
+
+    public function formatTourTotalPerPerson(Tour $tour, Locale $locale): ?string
+    {
+        if ($tour->quote_only || $tour->price_unit !== PriceUnit::Person || $tour->max_duration_days !== null || $tour->duration_days < 2) {
+            return null;
+        }
+
+        $dailyRate = $this->displayAmount($locale, $tour->price_usd, $tour->price_vnd);
+        if ($dailyRate === null) {
+            return null;
+        }
+
+        $total = Number::format($dailyRate * $tour->duration_days, locale: $this->numberLocale($locale));
+
+        return $this->withReferenceLabel(__('tours.estimated_total_per_person', ['total' => $total], $locale->value), $locale, $tour->price_usd);
     }
 
     public function formatRental(Rental $rental, Locale $locale): ?string
