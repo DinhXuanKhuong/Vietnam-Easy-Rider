@@ -7,6 +7,7 @@ use App\Models\Rental;
 use App\Models\RentalPublicSlug;
 use App\Services\PublicPages;
 use App\Services\PublicRentals;
+use App\Support\PriceFormatter;
 use App\Support\SeoHead;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
@@ -66,7 +67,11 @@ class RentalPageController
                 ['name' => __('site.nav.rentals', [], $locale->value), 'url' => PublicRentals::indexUrl($locale)],
                 ['name' => $translation->title, 'url' => $path],
             ]);
-            $schemas[] = $seoHead->serviceSchema($translation->title, $pageDescription, $path, $locale, $rental->price_vnd, $ogImage, $rental->price_usd);
+            $service = $seoHead->serviceSchema($translation->title, $pageDescription, $path, $locale, $rental->price_vnd, $ogImage, $rental->price_usd);
+            if (app(PriceFormatter::class)->rentalPriceIsEstimated($rental, $locale)) {
+                unset($service['offers']);
+            }
+            $schemas[] = $service;
         }
 
         $seo = $seoHead->build([

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Actions\ManageRentalDraft;
+use App\Actions\ManageSiteSettings;
 use App\Actions\RentalPublication;
 use App\Actions\StoreMedia;
 use App\Enums\AdminRole;
@@ -75,7 +76,7 @@ class RentalCatalogTest extends TestCase
             ->assertOk()
             ->assertSee('$4.50 USD / day')
             ->assertSee('"price":4.5', false);
-        $this->get('/vi/thue-xe/thue-xe-honda-lead/')->assertOk()->assertSee('117.000');
+        $this->get('/vi/thue-xe/thue-xe-honda-lead/')->assertOk()->assertSee('≈ 115.000 ₫ / ngày')->assertSee('Giá quy đổi tham khảo');
     }
 
     public function test_editor_can_create_edit_and_duplicate_draft_but_cannot_publish_or_delete(): void
@@ -294,16 +295,57 @@ class RentalCatalogTest extends TestCase
         $archived = Rental::factory()->create(['status' => PublishStatus::Archived, 'published_at' => now()->subDay()]);
         $archived->translations()->create(['locale' => 'en', 'slug' => 'archived-bike', 'title' => 'Hidden Archived Bike']);
 
-        $this->get('/en/motorbike-rental/')->assertOk()
-            ->assertSee('Bike 01')
-            ->assertSee('Bike 12')
-            ->assertDontSee('Bike 13')
+        $first = $this->get('/en/motorbike-rental/')->assertOk()
             ->assertDontSee('Hidden Draft Bike')
             ->assertDontSee('Hidden Archived Bike')
             ->assertSee('page=2');
-        $this->get('/en/motorbike-rental/?page=2')->assertOk()
-            ->assertSee('Bike 13')
-            ->assertDontSee('Bike 12');
+        $this->assertSame(
+            array_map(fn (int $i): string => sprintf('Bike %02d', $i), range(1, 12)),
+            $first->viewData('results')->pluck('title')->all(),
+        );
+
+        $second = $this->get('/en/motorbike-rental/?page=2')->assertOk();
+        $this->assertSame(['Bike 13'], $second->viewData('results')->pluck('title')->all());
+    }
+
+    public function test_filters_comparison_and_inquiry_share_published_rental_prices(): void
+    {
+        app(ManageSiteSettings::class)->save($this->owner, ['currency' => ['vnd_per_usd' => 26667]]);
+        config(['seo.allow_indexing' => true]);
+        $scooter = $this->publishedRental('Scooter One', 'Xe ga số một');
+        $scooter->update(['price_usd' => 5, 'price_vnd' => 133335, 'price_vnd_estimated' => true, 'transmission' => 'automatic', 'bike_type' => 'scooter', 'engine_cc' => 125]);
+        $street = $this->publishedRental('Street Two', 'Xe phố số hai');
+        $street->update(['price_usd' => 7, 'price_vnd' => 186669, 'price_vnd_estimated' => true, 'transmission' => 'manual', 'bike_type' => 'street']);
+        $third = $this->publishedRental('Street Three', 'Xe phố số ba');
+        $third->update(['price_usd' => 8, 'price_vnd' => 213336, 'price_vnd_estimated' => true, 'transmission' => 'manual', 'bike_type' => 'street']);
+        $crf = $this->publishedRental('Honda CRF300L', 'Honda CRF300L');
+        $crf->update(['price_usd' => 30, 'price_vnd' => 800000, 'transmission' => 'manual', 'bike_type' => 'dual_sport']);
+        $draft = Rental::factory()->create(['transmission' => 'manual', 'bike_type' => 'dual_sport']);
+        $draft->translations()->create(['locale' => 'en', 'slug' => 'private-fixture', 'title' => 'Private Fixture']);
+
+        $this->get('/vi/thue-xe/?sort=price')->assertOk()
+            ->assertSeeInOrder(['≈ 135.000 ₫ / ngày', '≈ 185.000 ₫ / ngày', '≈ 215.000 ₫ / ngày', '800.000 ₫ / ngày'])
+            ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+
+        $filtered = $this->get('/en/motorbike-rental/?transmission=manual&type=dual_sport')->assertOk();
+        $this->assertSame([$crf->id], $filtered->viewData('results')->pluck('rental_id')->all());
+        $filtered->assertDontSee('Private Fixture')->assertSee('Clear filters');
+
+        $empty = $this->get('/en/motorbike-rental/?transmission=semi_automatic&type=dual_sport')->assertOk();
+        $empty->assertSee('No motorbikes match these filters.');
+        $this->assertSame(4, $this->get('/en/motorbike-rental/')->viewData('results')->total());
+
+        $this->get('/en/motorbike-rental/?bike_a='.$crf->id.'&bike_b='.$draft->id)->assertOk()
+            ->assertSee('Choose two different motorbikes')->assertDontSee('Private Fixture');
+        $this->get('/en/motorbike-rental/?bike_a='.$crf->id.'&bike_b='.$scooter->id)->assertOk()
+            ->assertSee('rental-comparison-table', false)->assertSee('$30 USD / day')->assertSee('$5 USD / day');
+
+        $viSlug = $scooter->translation(Locale::Vietnamese)->slug;
+        $this->get('/vi/thue-xe/'.$viSlug)->assertOk()->assertSee('≈ 135.000 ₫ / ngày')
+            ->assertSee('Giá quy đổi tham khảo')->assertDontSee('"offers"', false);
+        $this->get('/vi/lien-he?service=hire&rental-id='.$scooter->id)->assertOk()
+            ->assertSee('≈ 135.000 ₫ / ngày')->assertSee('name="rental_id" value="'.$scooter->id.'"', false);
+        $this->assertSame(133335, $scooter->fresh()->price_vnd);
     }
 
     private function publishedRental(string $enTitle, string $viTitle): Rental

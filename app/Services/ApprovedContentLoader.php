@@ -227,14 +227,21 @@ class ApprovedContentLoader
         }
         $covers = $this->syncMediaCatalog($owner, database_path('content/rental-media'), $mediaCatalog);
 
-        foreach ($fleet as $slug => [$name, $engine, $usd]) {
+        foreach ($fleet as $slug => [$name, $engine, $usd, $transmission, $type]) {
             $rental = Rental::query()->whereHas('translations', fn ($query) => $query
                 ->where('locale', Locale::English->value)->where('slug', $slug))->first();
             $data = $rental ? $manage->formData($rental) : [];
-            $data['price_usd'] = $usd;
-            $data['price_vnd'] = (int) round($usd * $vndPerUsd);
+            $data['price_usd'] ??= $usd;
+            if (! $rental || $rental->price_vnd === null || $rental->price_vnd_estimated) {
+                $data['price_vnd'] = (int) round($data['price_usd'] * $vndPerUsd);
+                $data['price_vnd_estimated'] = true;
+            }
+            $data['engine_cc'] ??= $engine;
+            $data['transmission'] ??= $transmission;
+            $data['bike_type'] ??= $type;
             $data['cover_media_id'] = $covers[$slug]->id;
             $data['en'] = [
+                ...($data['en'] ?? []),
                 'title' => $name,
                 'slug' => $slug,
                 'excerpt' => "Rent the {$name} by the day in Buon Ma Thuot.",
@@ -244,6 +251,7 @@ class ApprovedContentLoader
                 'meta_description' => "View the daily rate for the {$name} and ask Buon Ma Thuot Easy Rider about rental availability.",
             ];
             $data['vi'] = [
+                ...($data['vi'] ?? []),
                 'title' => $name,
                 'slug' => $data['vi']['slug'] ?? 'thue-xe-'.$slug,
                 'excerpt' => "Thuê xe {$name} theo ngày tại Buôn Ma Thuột.",

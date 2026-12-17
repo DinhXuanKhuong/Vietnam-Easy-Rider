@@ -128,7 +128,7 @@ class PublicPagesAndSearchTest extends TestCase
         SiteSetting::query()->create(['key' => 'currency', 'value' => ['vnd_per_usd' => 26667]]);
         app(SiteSettings::class)->invalidate();
 
-        $this->get('/en/motorbike-rental/example-bike')->assertOk()->assertSee('$30 USD / day (estimated conversion)');
+        $this->get('/en/motorbike-rental/example-bike')->assertOk()->assertSee('≈ $30 USD / day')->assertSee('Estimated conversion');
         $this->get('/vi/thue-xe/xe-mau')->assertOk()->assertSee('800.000 ₫ / ngày')->assertDontSee('estimated conversion');
     }
 

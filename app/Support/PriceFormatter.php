@@ -85,17 +85,29 @@ class PriceFormatter
         return $this->withReferenceLabel(__('tours.estimated_total_per_person', ['total' => $total], $locale->value), $locale, $tour->price_usd);
     }
 
+    public function rentalPriceIsEstimated(Rental $rental, Locale $locale): bool
+    {
+        return $locale === Locale::English
+            ? $rental->price_usd === null && $rental->price_vnd !== null
+            : $rental->price_usd !== null && ($rental->price_vnd === null || $rental->price_vnd_estimated);
+    }
+
     public function formatRental(Rental $rental, Locale $locale): ?string
     {
+        $estimated = $this->rentalPriceIsEstimated($rental, $locale);
         $amount = $this->displayAmount($locale, $rental->price_usd, $rental->price_vnd);
+        if ($locale === Locale::Vietnamese && $estimated) {
+            $amount = (int) (round($rental->price_usd * $this->vndPerUsd() / 5000) * 5000);
+        }
         if ($amount === null) {
             return null;
         }
 
         $precision = fmod($amount, 1.0) !== 0.0 ? 2 : 0;
         $formatted = Number::format($amount, precision: $precision, locale: $this->numberLocale($locale));
+        $price = __('rentals.price_day', ['amount' => $formatted], $locale->value);
 
-        return $this->withReferenceLabel(__('rentals.price_day', ['amount' => $formatted], $locale->value), $locale, $rental->price_usd);
+        return $estimated ? '≈ '.$price : $price;
     }
 
     public function formatLesson(LessonService $lesson, Locale $locale, ?string $customUnitLabel = null): ?string
