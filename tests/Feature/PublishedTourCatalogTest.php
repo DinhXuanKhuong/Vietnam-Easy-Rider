@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\AdminRole;
 use App\Enums\Locale;
 use App\Enums\PublishStatus;
 use App\Models\Region;
@@ -10,12 +11,60 @@ use App\Models\TourCategory;
 use App\Models\TourDay;
 use App\Models\TourPublicSlug;
 use App\Models\TourStop;
+use App\Models\User;
+use App\Services\FeaturedTours;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class PublishedTourCatalogTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_default_and_owner_featured_order_apply_to_both_locales_with_safe_fallbacks(): void
+    {
+        $this->ride('Flexible tour', 'Tour linh hoạt', ['quote_only' => true, 'is_featured' => true]);
+        $this->ride('Draft ride', 'Tour nháp', ['status' => PublishStatus::Draft, 'is_featured' => true]);
+        $coast = $this->ride('Coast trip', 'Đi biển', ['price_vnd' => 2500000, 'price_usd' => 95]);
+        $country = $this->ride('Countryside trip', 'Đi vùng quê', ['duration_days' => 1, 'price_vnd' => 1875000, 'price_usd' => 75]);
+        $dalat = $this->ride('Da Lat trip', 'Đi Đà Lạt', ['price_vnd' => 2000000, 'price_usd' => 80, 'distance_km' => 150, 'self_riding' => true]);
+
+        foreach ([
+            'buon-ma-thuot-to-da-lat-2-days' => $dalat,
+            'buon-ma-thuot-countryside-tour' => $country,
+            'buon-ma-thuot-to-nha-trang-2-days' => $coast,
+        ] as $slug => $tour) {
+            TourPublicSlug::query()->create(['tour_id' => $tour->id, 'locale' => 'en', 'slug' => $slug]);
+        }
+        $dalat->translations()->where('locale', 'en')->sole()->update(['highlights' => ['Lak Lake', 'Ta Nung Pass']]);
+        $stop = TourStop::factory()->for($coast)->create(['position' => 2]);
+        $stop->translations()->create(['locale' => Locale::Vietnamese, 'name' => 'Đèo Phượng Hoàng']);
+        $stop->translations()->create(['locale' => Locale::English, 'name' => 'Phoenix Pass']);
+
+        foreach ([
+            ['/en', '/en/tours', ['Da Lat trip', 'Countryside trip', 'Coast trip'], 'Draft ride'],
+            ['/vi', '/vi/tour', ['Đi Đà Lạt', 'Đi vùng quê', 'Đi biển'], 'Tour nháp'],
+        ] as [$home, $catalog, $order, $draftTitle]) {
+            $this->get($home)->assertOk()->assertSeeTextInOrder($order)->assertDontSeeText($draftTitle);
+            $this->get($catalog)->assertOk()->assertSeeTextInOrder($order)->assertDontSeeText($draftTitle);
+        }
+        $this->get('/en')->assertSeeText('Approx. 150 km')->assertSeeText('Self-riding')->assertSeeText('Lak Lake')->assertSeeText('Phoenix Pass');
+        $this->get('/vi')->assertSeeText('Đèo Phượng Hoàng')->assertDontSeeText('Phoenix Pass');
+        $this->get('/en/tours?sort=price')
+            ->assertSeeTextInOrder(['Countryside trip', 'Da Lat trip', 'Coast trip', 'Flexible tour']);
+        $this->get('/vi/tour?sort=duration&duration=1')->assertSeeText('Đi vùng quê')->assertDontSeeText('Đi biển');
+        $this->get('/en/tours')->assertSeeText('Price on request');
+
+        $owner = User::factory()->create(['admin_role' => AdminRole::Owner]);
+        app(FeaturedTours::class)->save($owner, [$coast->id, $dalat->id, $country->id]);
+
+        $this->get('/en')->assertSeeTextInOrder(['Coast trip', 'Da Lat trip', 'Countryside trip']);
+        $this->get('/vi/tour')->assertSeeTextInOrder(['Đi biển', 'Đi Đà Lạt', 'Đi vùng quê']);
+
+        $coast->forceFill(['status' => PublishStatus::Archived])->save();
+        $this->get('/en')->assertSeeTextInOrder(['Da Lat trip', 'Countryside trip', 'Flexible tour'])->assertDontSeeText('Coast trip');
+        $this->get('/vi/tour')->assertSeeTextInOrder(['Đi Đà Lạt', 'Đi vùng quê', 'Tour linh hoạt'])->assertDontSeeText('Đi biển');
+        $this->assertDatabaseCount('tours', 5);
+    }
 
     public function test_catalog_filters_by_localized_region_category_duration_and_search(): void
     {

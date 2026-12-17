@@ -424,6 +424,35 @@ select:focus-visible, input:focus-visible, textarea:focus-visible {
 }
 .catalog-card .catalog-facts + .text-link { margin-top: .25rem }
 .text-link { min-width: 44px; font-size: 1rem }
+.tour-card-photo { position: relative }
+.tour-card-photo > a { display: block; height: 100% }
+.tour-card-duration {
+  position: absolute;
+  inset: .75rem auto auto .75rem;
+  border-radius: var(--radius-sm);
+  background: var(--forest);
+  color: var(--white);
+  padding: .3rem .65rem;
+  font-size: var(--text-small);
+  font-weight: 650;
+  pointer-events: none;
+}
+.tour-card-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem .55rem;
+  list-style: none;
+  margin: .65rem 0 0;
+  padding: 0;
+  color: var(--forest);
+  font-size: var(--text-small);
+}
+.tour-card-specs li {
+  padding: .15rem .45rem;
+  background: var(--ivory);
+  border-radius: var(--radius-sm);
+}
+.tour-card .tour-card-highlights { margin-block: .65rem 1rem }
 .meta { font-size: var(--text-small) }
 .cards-two { grid-template-columns: repeat(2, minmax(0, 1fr)) }
 
@@ -844,8 +873,8 @@ select:focus-visible, input:focus-visible, textarea:focus-visible {
 const localAssetUrls = html => html
   .replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + "@include('site.favicon')")
   .replaceAll('"/media/', '"/site-preview/media/')
-  .replaceAll('<link rel="stylesheet" href="/style.css">', '<link rel="stylesheet" href="/site-preview/style.css?v=20261217-125">')
-  .replaceAll('"/style.css"', '"/site-preview/style.css?v=20261217-125"')
+  .replaceAll('<link rel="stylesheet" href="/style.css">', '<link rel="stylesheet" href="/site-preview/style.css?v=20261217-126">')
+  .replaceAll('"/style.css"', '"/site-preview/style.css?v=20261217-126"')
   .replaceAll('"/preview.js"', '"/site-preview/preview.js"');
 
 const injectSeoHead = (html, alternate, alternatePath) => html

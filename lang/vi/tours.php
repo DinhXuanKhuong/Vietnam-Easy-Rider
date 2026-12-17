@@ -4,6 +4,7 @@ return [
     'ask_format' => 'Hỏi về hình thức :format',
     'preferred_format' => 'Hình thức đi tour bạn chọn là :format.',
     'filters' => 'Lọc tour',
+    'card_distance' => 'Khoảng :distance km',
     'duration_range' => ':min–:max ngày',
     'format' => 'Hình thức đi tour',
     'any_format' => 'Mọi hình thức',

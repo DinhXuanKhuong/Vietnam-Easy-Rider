@@ -4,6 +4,7 @@ return [
     'ask_format' => 'Ask about :format',
     'preferred_format' => 'Preferred riding format: :format.',
     'filters' => 'Filter tours',
+    'card_distance' => 'Approx. :distance km',
     'duration_range' => ':min–:max days',
     'format' => 'Riding format',
     'any_format' => 'Any riding format',
