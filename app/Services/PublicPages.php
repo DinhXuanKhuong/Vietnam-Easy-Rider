@@ -6,21 +6,14 @@ use App\Enums\FaqGroup;
 use App\Enums\Locale;
 use App\Enums\PageKey;
 use App\Enums\PublishStatus;
-use App\Models\Article;
 use App\Models\ArticleTranslation;
 use App\Models\Faq;
 use App\Models\FaqTranslation;
-use App\Models\LessonService;
 use App\Models\Media;
-use App\Models\Page;
 use App\Models\PageTranslation;
-use App\Models\Rental;
 use App\Models\RentalPublicSlug;
 use App\Models\RentalTranslation;
-use App\Models\Review;
 use App\Models\ReviewTranslation;
-use App\Models\SiteSetting;
-use App\Models\Tour;
 use App\Support\PublicCache;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -29,6 +22,8 @@ use Illuminate\Pagination\Paginator;
 
 class PublicPages
 {
+    public const HOME_HERO_IMAGE = 'site-preview/media/riders-at-overlook.webp';
+
     public static function slug(Locale $locale, PageKey $key): ?string
     {
         return match ($key) {
@@ -111,30 +106,14 @@ class PublicPages
         return $cached instanceof PageTranslation ? $cached : null;
     }
 
-    public function hasLiveHomeContent(): bool
-    {
-        return (bool) app(PublicCache::class)->remember(
-            'home',
-            'has_live_content',
-            fn (): bool => Page::query()->where('page_key', PageKey::Home->value)->published()->exists()
-                || SiteSetting::query()->exists()
-                || Tour::query()->published()->exists()
-                || Rental::query()->published()->exists()
-                || LessonService::query()->published()->exists()
-                || Article::query()->published()->exists()
-                || Review::query()->visible()->exists()
-                || Faq::query()->visible()->exists(),
-        );
-    }
-
     /** @return array<string, mixed> */
     public function homeData(Locale $locale): array
     {
-        return app(PublicCache::class)->remember('home', "data:v2:{$locale->value}", function () use ($locale): array {
+        return app(PublicCache::class)->remember('home', "data:v3:{$locale->value}", function () use ($locale): array {
             $settings = app(SiteSettings::class)->all();
             $now = now();
 
-            $featuredTours = app(PublicTours::class)->featured($locale);
+            $tours = app(PublicTours::class);
 
             $featuredRentalSlugs = ['honda-crf300l', 'suzuki-en', 'honda-air-blade'];
             $featuredRentalRanks = RentalPublicSlug::query()->select('rental_id')
@@ -213,7 +192,8 @@ class PublicPages
             return [
                 'homePage' => $this->page($locale, PageKey::Home),
                 'heroMedia' => $this->siteMedia($settings['hero']['image_media_id'] ?? null),
-                'featuredTours' => $featuredTours,
+                'featuredTours' => $tours->featured($locale),
+                'tourDestinations' => $tours->choices($locale)['destinations'],
                 'featuredRentals' => $featuredRentals,
                 'lessonService' => $lessonTranslation ? $lessonService : null,
                 'lessonTranslation' => $lessonTranslation,

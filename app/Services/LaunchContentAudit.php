@@ -144,8 +144,8 @@ class LaunchContentAudit
         if (blank($settings['brand']['logo_media_id'] ?? null)) {
             $pendingOwner[] = 'Site logo media is not assigned in site_settings.brand.';
         }
-        if (blank($settings['hero']['image_media_id'] ?? null)) {
-            $pendingOwner[] = 'Hero image media is not assigned in site_settings.hero.';
+        if (blank($settings['hero']['image_media_id'] ?? null) && ! is_file(public_path(PublicPages::HOME_HERO_IMAGE))) {
+            $blocking[] = 'The homepage has neither an assigned hero image nor its bundled hero image.';
         }
         if (blank($settings['contact']['email'] ?? null)) {
             $pendingOwner[] = 'Official contact email is not configured in site_settings.contact (Owner input required).';
