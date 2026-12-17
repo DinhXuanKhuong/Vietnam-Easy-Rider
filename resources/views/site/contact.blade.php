@@ -39,8 +39,8 @@
                     <h2>{{ __('site.contact.channels_heading') }}</h2>
                     <p class="aside-intro">
                         {{ $english
-                            ? 'Reach our local Buon Ma Thuot guides directly for route ideas, dates, and pickup coordination.'
-                            : 'Liên hệ trực tiếp với hướng dẫn viên tại Buôn Ma Thuột để trao đổi lộ trình, ngày đi và điểm đón.' }}
+                            ? 'Contact our local team in Buon Ma Thuot to discuss your request.'
+                            : 'Liên hệ trực tiếp với đội ngũ tại Buôn Ma Thuột để trao đổi về yêu cầu của bạn.' }}
                     </p>
                     <ul class="contact-channels contact-channels-light">
                         <li>
@@ -106,7 +106,7 @@
                     </div>
                 </div>
 
-                @if ($bookingNote)
+                @if ($inquiryService === 'tours' && $bookingNote)
                     <div class="aside-card aside-policy">
                         <h3>{{ $english ? 'Flexible booking policy' : 'Chính sách đặt lịch linh hoạt' }}</h3>
                         <p>{{ $bookingNote }}</p>
