@@ -64,7 +64,7 @@ class PublicSearch
         ];
 
         $terms = SearchText::terms($query);
-        if ($terms === []) {
+        if ($terms['exact'] === []) {
             return ['groups' => $groups, 'total' => 0];
         }
 

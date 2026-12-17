@@ -44,3 +44,5 @@ Bố cục trang chủ, chi tiết tour, mobile và trang quản trị đã có 
 ## Tìm kiếm Anh–Việt sau phát hành (#120)
 
 Lưu văn bản đã chuẩn hóa khi lưu bản dịch và điền cho dữ liệu hiện có bằng migration. Tìm kiếm công khai dùng cùng quy tắc trên SQLite, MySQL và MariaDB. Tên và điểm đến khớp trực tiếp đứng trước tên thay thế, sau đó đến phần mô tả. Lựa chọn sắp xếp giá hoặc thời lượng của khách vẫn được ưu tiên trong danh mục tour.
+
+Chấp nhận lỗi gõ nhỏ ở địa danh và tên xe phổ biến. Kết quả khớp đúng vẫn đứng trước kết quả gần đúng. Không tự sửa chữ số trong mã xe.

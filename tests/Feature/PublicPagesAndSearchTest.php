@@ -471,22 +471,27 @@ class PublicPagesAndSearchTest extends TestCase
             ['/en/search/', '/en/tours/', '/en/motorbike-rental/honda-crf300l/'],
             ['/vi/tim-kiem/', '/vi/tour/', '/vi/thue-xe/thue-xe-honda-crf300l/'],
         ] as [$search, $catalog, $bikeUrl]) {
-            foreach (['Dalat', 'Da Lat', 'Đà-Lạt', 'DA   LAT'] as $query) {
+            foreach (['Dalat', 'Da Lat', 'Đà-Lạt', 'DA   LAT', 'Daalt', 'Dallat'] as $query) {
                 $this->get($search.'?q='.urlencode($query).'&type=tours')
                     ->assertOk()->assertSee($catalog.($search === '/en/search/' ? 'da-lat/' : 'da-lat-vi/'))
                     ->assertDontSee('draft-route');
             }
 
-            foreach (['Saigon' => 'ho-chi-minh', 'Sài Gòn' => 'ho-chi-minh', 'HCMC' => 'ho-chi-minh', 'Hoian' => 'hoi-an'] as $query => $slug) {
+            foreach (['Saigon' => 'ho-chi-minh', 'Sài Gòn' => 'ho-chi-minh', 'Saigom' => 'ho-chi-minh', 'HCMC' => 'ho-chi-minh', 'Hoian' => 'hoi-an', 'Hio An' => 'hoi-an'] as $query => $slug) {
                 $suffix = $search === '/en/search/' ? '' : '-vi';
                 $this->get($catalog.'?q='.urlencode($query))->assertOk()->assertSee($catalog.$slug.$suffix.'/');
             }
 
-            foreach (['CRF 300', 'CRF300', 'CRF-300L'] as $query) {
+            foreach (['CRF 300', 'CRF300', 'CRF-300L', 'CFR 300'] as $query) {
                 $this->get($search.'?q='.urlencode($query).'&type=rentals')->assertOk()->assertSee($bikeUrl);
             }
 
-            $this->get($search.'?q=Ban+Me+Thuot&type=tours')->assertOk()->assertSee($catalog);
+            foreach (['Ban Me Thuot', 'Buon Ma Thuat', 'Buon Ma Thuoot'] as $query) {
+                $this->get($search.'?q='.urlencode($query).'&type=tours')->assertOk()->assertSee($catalog)
+                    ->assertSee('id="search-results"', false)->assertDontSee('draft-route');
+                $this->get($catalog.'?q='.urlencode($query))->assertOk()->assertDontSee('draft-route');
+            }
+            $this->get($search.'?q=CRF+350&type=rentals')->assertOk()->assertDontSee('id="search-results"', false);
             $this->get($search.'?q=zzzzzzzzz')->assertOk()->assertSee('CRF300L')->assertDontSee('id="search-results"', false);
         }
 
