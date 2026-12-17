@@ -807,8 +807,8 @@ select:focus, input:focus, textarea:focus {
 const localAssetUrls = html => html
   .replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + "@include('site.favicon')")
   .replaceAll('"/media/', '"/site-preview/media/')
-  .replaceAll('<link rel="stylesheet" href="/style.css">', '<link rel="stylesheet" href="/site-preview/style.css?v=20261215-29">')
-  .replaceAll('"/style.css"', '"/site-preview/style.css?v=20261215-29"')
+  .replaceAll('<link rel="stylesheet" href="/style.css">', '<link rel="stylesheet" href="/site-preview/style.css?v=20261217-121">')
+  .replaceAll('"/style.css"', '"/site-preview/style.css?v=20261217-121"')
   .replaceAll('"/preview.js"', '"/site-preview/preview.js"');
 
 const injectSeoHead = (html, alternate, alternatePath) => html

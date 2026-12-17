@@ -88,7 +88,7 @@
                     @endphp
                     <div class="form-field">
                         <label>
-                            {{ __('inquiry.attributes.'.$field) }} <span class="meta">({{ __('inquiry.optional') }})</span>
+                            <span>{{ __('inquiry.attributes.'.$field) }} <span class="meta">({{ __('inquiry.optional') }})</span></span>
                             <select name="{{ $field }}" @error($field) aria-invalid="true" aria-describedby="error-{{ $field }}" @enderror>
                                 <option value="">{{ __('inquiry.no_preference') }}</option>
                                 @foreach ($formats as $format)
@@ -104,7 +104,7 @@
 
         <div class="form-field">
             <label>
-                {{ __('inquiry.attributes.name') }} <span class="meta">({{ __('inquiry.required') }})</span>
+                <span>{{ __('inquiry.attributes.name') }} <span class="meta">({{ __('inquiry.required') }})</span></span>
                 <input name="name" value="{{ $oldValue('name') }}" autocomplete="name" maxlength="120" required @error('name') aria-invalid="true" aria-describedby="error-name" @enderror>
             </label>
             @error('name') <p id="error-name" class="field-error">{{ $message }}</p> @enderror
@@ -131,7 +131,7 @@
 
         <div class="form-field">
             <label>
-                {{ __('inquiry.attributes.message') }} <span class="meta">({{ __('inquiry.required') }})</span>
+                <span>{{ __('inquiry.attributes.message') }} <span class="meta">({{ __('inquiry.required') }})</span></span>
                 @php($defaultMessage = ($tourTitle ?? null)
                     ? __('inquiry.tour_message', ['tour' => $tourTitle])
                     : (($rentalTitle ?? null) ? __('inquiry.rental_message', ['rental' => $rentalTitle]) : ''))

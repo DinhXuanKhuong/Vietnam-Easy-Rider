@@ -1,6 +1,6 @@
 <div class="form-field">
     <label>
-        {{ $label }} <span class="meta">({{ __('inquiry.optional') }})</span>
+        <span>{{ $label }} <span class="meta">({{ __('inquiry.optional') }})</span></span>
         <input name="{{ $field }}" type="{{ $type ?? 'text' }}" value="{{ $oldValue($field) }}"
             @if (($type ?? '') === 'number') min="1" max="20" @endif
             @if (($type ?? '') === 'date') min="{{ now()->toDateString() }}" @endif
