@@ -153,7 +153,7 @@ class SeoHead
     }
 
     /** @return array<string, mixed> */
-    public function organizationSchema(): array
+    public function organizationSchema(Locale $locale): array
     {
         $settings = $this->siteSettings->all();
         $brandName = ($settings['brand']['site_name'] ?? null) ?: 'Vietnam Easy Rider';
@@ -175,6 +175,11 @@ class SeoHead
         $email = NotificationRecipients::sanitizeEmail(is_string($contact['email'] ?? null) ? $contact['email'] : null);
         if ($email !== null) {
             $schema['email'] = $email;
+        }
+
+        $address = app(DirectContactLinks::class)->forContext($locale)['address'];
+        if ($address !== null) {
+            $schema['address'] = $address;
         }
 
         $sameAs = array_values(array_filter([
