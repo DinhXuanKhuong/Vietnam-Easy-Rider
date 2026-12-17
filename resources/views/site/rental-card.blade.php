@@ -1,7 +1,6 @@
 @php
     $bike = $item->rental;
     $detail = \App\Services\PublicRentals::url($language, $item->slug);
-    $formattedPrice = app(\App\Support\PriceFormatter::class)->formatRental($bike, $language);
 @endphp
 <article class="card rental-card catalog-card">
     @if ($bike->cover)
@@ -11,13 +10,18 @@
     @endif
     <div class="card-body">
         <{{ $headingTag ?? 'h2' }}><a href="{{ $detail }}">{{ $item->title }}</a></{{ $headingTag ?? 'h2' }}>
-        @if ($item->excerpt)
+        @if ($bike->engine_cc || $bike->transmission || $bike->bike_type)
+            <ul class="rental-card-specs">
+                @if ($bike->engine_cc)<li>{{ $bike->engine_cc }} cc</li>@endif
+                @if ($bike->transmission)<li>{{ __('rentals.transmissions.'.$bike->transmission) }}</li>@endif
+                @if ($bike->bike_type)<li>{{ __('rentals.types.'.$bike->bike_type) }}</li>@endif
+            </ul>
+        @elseif ($item->excerpt)
             <p>{{ $item->excerpt }}</p>
         @endif
-        @if ($formattedPrice !== null)
-            <p class="catalog-facts">
-                <strong class="tabular price-accent">{{ $formattedPrice }}</strong>
-            </p>
+        @include('site.rental-price', ['bike' => $bike])
+        @if ($showAvailability ?? false)
+            <a class="button rental-availability" href="{{ \App\Services\PublicRentals::inquiryUrl($language, $bike->id) }}">{{ __('rentals.availability') }}</a>
         @endif
         <a class="text-link" href="{{ $detail }}">{{ __('rentals.details') }}</a>
     </div>

@@ -3,9 +3,10 @@
 @section('content')
 @php
     $english = $language === \App\Enums\Locale::English;
-    $formattedPrice = app(\App\Support\PriceFormatter::class)->formatRental($rental, $language);
+    $prices = app(\App\Support\PriceFormatter::class);
+    $formattedPrice = $prices->formatRental($rental, $language);
     if (! $preview && $translation) {
-        $bookingUrl = route('site.page', ['locale' => $language->value, 'page' => $language->contactPage(), 'service' => 'hire', 'rental-id' => $rental->id], absolute: false);
+        $bookingUrl = \App\Services\PublicRentals::inquiryUrl($language, $rental->id);
         $contactChannels = app(\App\Support\DirectContactLinks::class)->forContext(
             $language, $translation->title, url(\App\Services\PublicRentals::url($language, $translation->slug)),
         );
@@ -21,9 +22,12 @@
     @if ($translation?->excerpt)
         <p>{{ $translation->excerpt }}</p>
     @endif
-    @if ($formattedPrice !== null)
-        <p class="booking-price price-accent"><strong class="tabular">{{ $formattedPrice }}</strong></p>
-    @endif
+    <div class="rental-booking-lead">
+        @include('site.rental-price', ['bike' => $rental])
+        @if (! $preview && $translation)
+            <a class="button rental-availability" data-inline-service-booking href="{{ $bookingUrl }}">{{ __('rentals.availability') }}</a>
+        @endif
+    </div>
     @if ($rental->cover)
         <div class="photo feature-photo bike-photo">
             @include('site.tour-image', ['image' => $rental->cover, 'eager' => true, 'publicRoute' => 'media.rentals.show'])
@@ -34,10 +38,27 @@
             <p>{!! nl2br(e($translation->body)) !!}</p>
         </section>
     @endif
-    @if ($translation?->specifications)
+    @php
+        $facts = array_filter([
+            'transmission' => $rental->transmission ? __('rentals.transmissions.'.$rental->transmission) : null,
+            'type' => $rental->bike_type ? __('rentals.types.'.$rental->bike_type) : null,
+            'engine' => $rental->engine_cc ? $rental->engine_cc.' cc' : null,
+            ...($translation?->only(['experience', 'luggage', 'terrain', 'accessories']) ?? []),
+        ], fn ($value) => filled($value));
+    @endphp
+    @if ($facts || $translation?->specifications)
         <section>
             <h2>{{ __('rentals.specifications') }}</h2>
-            <p>{!! nl2br(e($translation->specifications)) !!}</p>
+            @if ($facts)
+                <dl class="rental-specs">
+                    @foreach ($facts as $key => $value)
+                        <div><dt>{{ __('rentals.'.$key) }}</dt><dd>{{ $value }}</dd></div>
+                    @endforeach
+                </dl>
+            @endif
+            @if ($translation?->specifications)
+                <p>{!! nl2br(e($translation->specifications)) !!}</p>
+            @endif
         </section>
     @endif
     @if ($rental->gallery->isNotEmpty())
@@ -57,7 +78,7 @@
         <p>{{ __('rentals.before_body') }}</p>
         <div class="trip-actions">
             @if (! $preview && $translation)
-                <a class="button" data-inline-service-booking href="{{ $bookingUrl }}">{{ __('rentals.request') }}</a>
+                <a class="button" href="{{ $bookingUrl }}">{{ __('rentals.request') }}</a>
             @endif
             <a class="text-link" href="{{ \App\Services\PublicRentals::lessonsUrl($language) }}">{{ __('rentals.explore_lessons') }}</a>
             <a class="text-link" href="{{ \App\Services\PublicTours::indexUrl($language) }}">{{ __('rentals.explore_tours') }}</a>
@@ -72,7 +93,7 @@
 </article>
 @if (! $preview && $translation)
     @include('site.service-actions', [
-        'actionRate' => $formattedPrice ?? __('site.service_actions.on_request'),
+        'actionRate' => $formattedPrice === null ? __('site.service_actions.on_request') : ($prices->rentalPriceIsEstimated($rental, $language) ? $formattedPrice.' · '.__('rentals.estimate') : $formattedPrice),
         'actionLabel' => __('site.service_actions.request_rental'),
         'bookingUrl' => $bookingUrl,
         'contactChannels' => $contactChannels,
