@@ -43,10 +43,7 @@ class SiteController
         $language = Locale::from($locale);
 
         if ($page === null) {
-            $home = $publicPages->home($language, $pages, $siteSettings);
-            if ($home) {
-                return $home;
-            }
+            return $publicPages->home($language, $pages, $siteSettings);
         }
         if ($page === PublicPages::slug($language, PageKey::About)) {
             $about = $publicPages->about($language, $pages, $siteSettings);

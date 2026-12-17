@@ -16,12 +16,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 class PublicPagesController
 {
-    public function home(Locale $language, PublicPages $pages, SiteSettings $siteSettings): ?Response
+    public function home(Locale $language, PublicPages $pages, SiteSettings $siteSettings): Response
     {
-        if (! $pages->hasLiveHomeContent()) {
-            return null;
-        }
-
         $settings = $siteSettings->all();
         $data = $pages->homeData($language);
         $homePage = $data['homePage'];
