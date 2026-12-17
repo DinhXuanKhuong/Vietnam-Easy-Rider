@@ -11,7 +11,17 @@
     }
     $bookingLabel = __($tour->quote_only ? 'tours.ask_quote' : 'tours.request');
     $days = $tour->days->map(fn ($day) => $day->translations->firstWhere('locale', '===', $language));
-    $routePoints = $days->pluck('destination')->prepend($translation?->start_location)->filter()->unique()->values();
+    $locations = $days->pluck('destination')->prepend($translation?->start_location)->push($translation?->end_location)->filter()->values();
+    $routePoints = $locations->filter(fn ($place, $index) => $index === 0 || $locations[$index - 1] !== $place)->values();
+    $pendingOvernight = $english ? 'Overnight here, property to be confirmed' : 'Nghỉ đêm tại đây, chỗ ở sẽ xác nhận';
+    $dayValue = fn (?string $value): ?string => filled($value) && trim($value) !== __('tours.to_confirm') ? trim($value) : null;
+    $hasPendingDetails = $tour->quote_only || $tour->days->contains(function ($day, $index) use ($days, $dayValue, $pendingOvernight, $tour) {
+        $text = $days[$index];
+        return $day->distance_km === null || $day->riding_minutes === null || $dayValue($text?->meals) === null
+            || ($day->day_number <= $tour->duration_nights && in_array($dayValue($text?->accommodation), [null, $pendingOvernight], true));
+    });
+    $settings = app(\App\Services\SiteSettings::class)->all();
+    $bookingNote = ($settings['cta']['booking_note_'.$language->value] ?? null) ?: __('tours.deposit_note');
     $routeUrl = $routePoints->count() > 1 ? 'https://www.google.com/maps/dir/?'.http_build_query([
         'api' => 1,
         'origin' => $routePoints->first().', Vietnam',
@@ -25,7 +35,7 @@
         'tour-id' => $tour->id,
     ], absolute: false);
 @endphp
-<article class="wrap section">
+<article class="wrap section tour-detail-page">
     <header class="detail-header">
         @if ($preview)
             <p class="meta">{{ $english ? 'Private preview' : 'Bản xem trước riêng tư' }} · {{ $tour->status->value }}</p>
@@ -44,48 +54,57 @@
 
         <h1>{{ $pageTitle }}</h1>
 
-        @if ($translation?->excerpt)
-            <p class="detail-excerpt">{{ $translation->excerpt }}</p>
-        @endif
-
-        <div class="route-facts">
-            <div>
-                <span class="fact-label">{{ $english ? 'Duration' : 'Thời lượng' }}</span>
-                <strong class="tabular">{{ $duration }}</strong>
-            </div>
-            @if ($tour->distance_km)
-                <div>
-                    <span class="fact-label">{{ $english ? 'Distance' : 'Quãng đường' }}</span>
-                    <strong class="tabular">~{{ $tour->distance_km }} km</strong>
-                </div>
-            @endif
-            @if ($formattedPrice || $tour->quote_only)
-                <div>
-                    <span class="fact-label">{{ $english ? 'Tour rate' : 'Giá tour' }}</span>
-                    <strong class="tabular price-accent">{{ $formattedPrice ?? __('tours.quote') }}</strong>
-                    @if ($estimatedTotal !== null)
-                        <span>{{ $estimatedTotal }}</span>
-                    @endif
-                </div>
-            @endif
-        </div>
-        @if (! $preview && $translation)
-            <a class="button booking-shortcut" href="{{ $bookingUrl }}">{{ $bookingLabel }}</a>
-        @endif
     </header>
 
-    @if ($tour->cover)
-        <div class="photo wide-photo">
-            @include('site.tour-image', ['image' => $tour->cover, 'eager' => true])
-        </div>
-    @endif
+    <div class="detail-grid tour-detail-grid">
+        <aside class="detail-sidebar tour-booking-sidebar">
+            <div class="booking-card" id="tour-booking">
+                <h2>{{ __('tours.booking_heading') }}</h2>
+                <p class="booking-meta"><strong class="tabular">{{ $duration }}</strong>@if ($tour->distance_km) · {{ __('tours.card_distance', ['distance' => $tour->distance_km]) }} @endif</p>
+                <p class="booking-price tabular">{{ $formattedPrice ?? __('tours.quote') }}</p>
+                @if ($estimatedTotal !== null)
+                    <p class="booking-total">{{ $estimatedTotal }}</p>
+                @endif
+                @if (! $preview && $translation)
+                    <form class="tour-booking-form" action="{{ route('site.page', ['locale' => $language->value, 'page' => $language->contactPage()], absolute: false) }}#inquiry-start" method="get">
+                        <input type="hidden" name="service" value="tours">
+                        <input type="hidden" name="tour-id" value="{{ $tour->id }}">
+                        <label>
+                            <span>{{ __('inquiry.form.tours.start_date') }}</span>
+                            <input name="start_date" type="date" min="{{ now()->toDateString() }}">
+                        </label>
+                        <label>
+                            <span>{{ __('inquiry.form.tours.party_size') }}</span>
+                            <input name="party_size" type="number" min="1" max="20" inputmode="numeric">
+                        </label>
+                        <button class="button booking-cta booking-shortcut" type="submit">{{ $bookingLabel }}</button>
+                    </form>
+                    <p class="booking-policy">{{ $bookingNote }}</p>
+                    @include('site.direct-contact-cta', [
+                        'language' => $language,
+                        'serviceTitle' => $translation->title,
+                        'publicUrl' => url(\App\Services\PublicTours::url($language, $translation->slug)),
+                    ])
+                @endif
+            </div>
+        </aside>
 
-    <div class="detail-grid">
         <div class="detail-main">
-            @if ($translation?->body)
+            @if ($tour->cover)
+                <div class="photo tour-detail-cover">
+                    @include('site.tour-image', ['image' => $tour->cover, 'eager' => true, 'sizes' => '(width < 62rem) 100vw, 65vw'])
+                </div>
+            @endif
+
+            @if ($translation?->excerpt || $translation?->body)
                 <section class="detail-section prose-content">
                     <h2>{{ __('tours.overview') }}</h2>
-                    <p>{!! nl2br(e($translation->body)) !!}</p>
+                    @if ($translation?->excerpt)
+                        <p class="detail-excerpt">{{ $translation->excerpt }}</p>
+                    @endif
+                    @if ($translation?->body !== $translation?->excerpt && filled($translation?->body))
+                        <p>{!! nl2br(e($translation->body)) !!}</p>
+                    @endif
                 </section>
             @endif
 
@@ -114,80 +133,75 @@
             @endif
 
             @if ($tour->days->isNotEmpty())
-                <section class="detail-section">
-                    <h2>{{ $english ? 'Itinerary' : 'Lịch trình' }}</h2>
-                    @if ($tour->quote_only || $tour->days->contains(fn ($day) => $day->distance_km !== null || $day->riding_minutes !== null))
+                <section class="detail-section" id="tour-itinerary">
+                    <h2>{{ __('tours.itinerary_heading') }}</h2>
+                    @if ($tour->days->contains(fn ($day) => $day->distance_km !== null || $day->riding_minutes !== null))
                         <p>{{ __('tours.itinerary_estimates') }}</p>
+                    @endif
+                    @if ($hasPendingDetails && ! $tour->quote_only)
+                        <p class="itinerary-note">{{ __('tours.pending_itinerary_details') }}</p>
                     @endif
                     <ol class="itinerary-timeline">
                         @foreach ($tour->days as $day)
-                            @php($dayText = $day->translations->firstWhere('locale', '===', $language))
+                            @php
+                                $dayText = $days[$loop->index];
+                                $origin = $dayText?->origin ?: ($loop->first ? $translation?->start_location : $days[$loop->index - 1]?->destination);
+                                $destination = $dayText?->destination;
+                                $meals = $dayValue($dayText?->meals);
+                                $accommodation = $dayValue($dayText?->accommodation);
+                                $accommodation = $accommodation === $pendingOvernight ? __('tours.overnight_planned') : $accommodation;
+                            @endphp
                             <li class="itinerary-day-card">
-                                <div class="itinerary-day-head">
-                                    <span class="day-badge">{{ $english ? 'Day '.$day->day_number : 'Ngày '.$day->day_number }}</span>
-                                    @if ($dayText?->destination)
-                                        <span class="day-destination">@if ($dayText->origin){{ $dayText->origin }} <span aria-hidden="true">→</span> @endif{{ $dayText->destination }}</span>
-                                    @endif
-                                </div>
-                                <h3>{{ $dayText?->title }}</h3>
-                                @if ($dayText?->description)
-                                    <p>{{ $dayText->description }}</p>
-                                @endif
-                                @if ($tour->quote_only || $day->distance_km !== null || $day->riding_minutes !== null || $dayText?->meals || $dayText?->accommodation)
-                                    <dl class="day-facts">
-                                        <div><dt>{{ __('tours.estimated_distance') }}</dt><dd>{{ $day->distance_km === null ? __('tours.to_confirm') : $day->distance_km.' km' }}</dd></div>
-                                        <div><dt>{{ __('tours.estimated_riding_time') }}</dt><dd>
-                                            @if ($day->riding_minutes === null)
-                                                {{ __('tours.to_confirm') }}
-                                            @elseif ($day->riding_minutes >= 60)
-                                                {{ __('tours.hours_minutes', ['hours' => intdiv($day->riding_minutes, 60), 'minutes' => $day->riding_minutes % 60]) }}
-                                            @else
-                                                {{ __('tours.minutes', ['minutes' => $day->riding_minutes]) }}
+                                <details class="itinerary-day" @if ($loop->first) open @endif>
+                                    <summary>
+                                        <span class="day-badge">{{ __('tours.day_number', ['day' => $day->day_number]) }}</span>
+                                        <span class="itinerary-day-label">
+                                            @if ($dayText?->title)<strong>{{ $dayText->title }}</strong>@endif
+                                            @if ($destination || $origin)
+                                                <span class="day-destination">{{ $origin }}@if ($origin && $destination) <span aria-hidden="true">→</span> @endif{{ $destination }}</span>
                                             @endif
-                                        </dd></div>
-                                        <div><dt>{{ __('tours.meals') }}</dt><dd>{{ $dayText?->meals ?? __('tours.to_confirm') }}</dd></div>
-                                        <div><dt>{{ __('tours.accommodation') }}</dt><dd>{{ $dayText?->accommodation ?? __('tours.to_confirm') }}</dd></div>
-                                    </dl>
-                                @endif
-                                @if ($day->media)
-                                    <figure class="itinerary-figure">
-                                        <div class="photo itinerary-photo">
-                                            @include('site.tour-image', ['image' => $day->media])
-                                        </div>
-                                        <figcaption>{{ $day->media->altText($language) }}</figcaption>
-                                    </figure>
-                                @endif
+                                        </span>
+                                    </summary>
+                                    <div class="itinerary-day-body">
+                                        @if ($dayText?->description)<p>{{ $dayText->description }}</p>@endif
+                                        @if ($day->distance_km !== null || $day->riding_minutes !== null || $meals || $accommodation)
+                                            <dl class="day-facts">
+                                                @if ($day->distance_km !== null)
+                                                    <div><dt>{{ __('tours.estimated_distance') }}</dt><dd>{{ $day->distance_km }} km</dd></div>
+                                                @endif
+                                                @if ($day->riding_minutes !== null)
+                                                    <div><dt>{{ __('tours.estimated_riding_time') }}</dt><dd>{{ $day->riding_minutes < 60
+                                                        ? __('tours.minutes', ['minutes' => $day->riding_minutes])
+                                                        : __('tours.hours_minutes', ['hours' => intdiv($day->riding_minutes, 60), 'minutes' => $day->riding_minutes % 60]) }}</dd></div>
+                                                @endif
+                                                @if ($meals)<div><dt>{{ __('tours.meals') }}</dt><dd>{{ $meals }}</dd></div>@endif
+                                                @if ($accommodation)<div><dt>{{ __('tours.accommodation') }}</dt><dd>{{ $accommodation }}</dd></div>@endif
+                                            </dl>
+                                        @endif
+                                        @if ($day->media)
+                                            <figure class="itinerary-figure">
+                                                <div class="photo itinerary-photo">
+                                                    @include('site.tour-image', ['image' => $day->media])
+                                                </div>
+                                                @if ($caption = $day->media->altText($language))<figcaption>{{ $caption }}</figcaption>@endif
+                                            </figure>
+                                        @endif
+                                    </div>
+                                </details>
                             </li>
                         @endforeach
                         @if ($tour->max_duration_days && $translation?->extension)
-                            <li class="itinerary-day-card">
-                                <span class="day-badge">{{ __('tours.optional_day', ['day' => $tour->max_duration_days]) }}</span>
-                                <h3>{{ __('tours.longer_option') }}</h3>
-                                <p>{{ $translation->extension }}</p>
-                                @if ($tour->cover)
-                                    <figure class="itinerary-figure">
-                                        <div class="photo itinerary-photo">
-                                            @include('site.tour-image', ['image' => $tour->cover])
-                                        </div>
-                                        <figcaption>{{ $tour->cover->altText($language) }}</figcaption>
-                                    </figure>
-                                @endif
+                            <li class="itinerary-day-card itinerary-day-optional">
+                                <details class="itinerary-day">
+                                    <summary>
+                                        <span class="day-badge">{{ __('tours.optional_day', ['day' => $tour->max_duration_days]) }}</span>
+                                        <span class="itinerary-day-label"><strong>{{ __('tours.longer_option') }}</strong></span>
+                                    </summary>
+                                    <div class="itinerary-day-body"><p>{{ $translation->extension }}</p></div>
+                                </details>
                             </li>
                         @endif
                     </ol>
-                </section>
-            @endif
-
-            @if ($tour->quote_only || $days->pluck('accommodation')->filter()->isNotEmpty())
-                <section class="detail-section">
-                    <h2>{{ __('tours.overnights') }}</h2>
-                    <ul class="inclusion-list">
-                        @foreach ($days->take($tour->duration_nights) as $dayText)
-                            @if ($dayText)
-                                <li>{{ $dayText->destination }} · {{ $dayText->accommodation ?? __('tours.to_confirm') }}</li>
-                            @endif
-                        @endforeach
-                    </ul>
                 </section>
             @endif
 
@@ -211,43 +225,51 @@
             @endif
 
             @if ($tour->quote_only || $translation?->included || $translation?->excluded)
-                <section class="detail-section inclusions-grid">
-                    @foreach (['included' => $english ? 'Included' : 'Bao gồm', 'excluded' => $english ? 'Excluded' : 'Không bao gồm'] as $field => $heading)
-                        @if ($tour->quote_only || $translation?->{$field})
-                            <div class="inclusion-card inclusion-{{ $field }}">
-                                <h2>{{ $heading }}</h2>
-                                <ul class="inclusion-list">
-                                    @forelse (($translation?->{$field} ?? []) as $item)
-                                        <li>{{ $item }}</li>
-                                    @empty
-                                        <li>{{ __('tours.to_confirm') }}</li>
-                                    @endforelse
-                                </ul>
-                            </div>
-                        @endif
-                    @endforeach
+                <section class="detail-section">
+                    <div class="inclusions-grid">
+                        @foreach (['included' => $english ? 'Included' : 'Bao gồm', 'excluded' => $english ? 'Excluded' : 'Không bao gồm'] as $field => $heading)
+                            @if ($translation?->{$field})
+                                <div class="inclusion-card inclusion-{{ $field }}">
+                                    <h2>{{ $heading }}</h2>
+                                    <ul class="inclusion-list">
+                                        @foreach ($translation->{$field} as $item)<li>{{ $item }}</li>@endforeach
+                                    </ul>
+                                </div>
+                            @endif
+                        @endforeach
+                    </div>
+                    @if ($tour->quote_only)<p class="itinerary-note">{{ __('tours.pending_quote_details') }}</p>@endif
                 </section>
             @endif
 
-            <section class="detail-section">
-                <h2>{{ __('tours.pricing_groups') }}</h2>
-                @if ($tour->easy_rider)
-                    <p><strong>{{ __('tours.easy_rider') }}.</strong> {{ __('tours.easy_rider_description') }}</p>
-                @endif
-                @if ($tour->self_riding)
-                    <p><strong>{{ __('tours.self_riding') }}.</strong> {{ __('tours.self_riding_description') }}</p>
-                @endif
-                @if (! $preview && $tour->easy_rider && $tour->self_riding)
-                    <ul class="tour-format-links">
-                        <li><a class="text-link" href="{{ $bookingUrl.'&ride=easy-rider' }}">{{ __('tours.ask_format', ['format' => __('tours.easy_rider')]) }}</a></li>
-                        <li><a class="text-link" href="{{ $bookingUrl.'&ride=self-riding' }}">{{ __('tours.ask_format', ['format' => __('tours.self_riding')]) }}</a></li>
-                    </ul>
-                @endif
-                @if ($tour->quote_only)
-                    <p>{{ __('tours.service_quote') }}</p>
-                    <p>{{ __('tours.group_quote') }}</p>
-                @endif
-            </section>
+            @if ($tour->easy_rider || $tour->self_riding)
+                <section class="detail-section">
+                    <h2>{{ __('tours.format') }}</h2>
+                    @if ($tour->easy_rider)
+                        <p><strong>{{ __('tours.easy_rider') }}.</strong> {{ __('tours.easy_rider_description') }}</p>
+                    @endif
+                    @if ($tour->self_riding)
+                        <p><strong>{{ __('tours.self_riding') }}.</strong> {{ __('tours.self_riding_description') }}</p>
+                    @endif
+                    @if (! $preview && $tour->easy_rider && $tour->self_riding)
+                        <ul class="tour-format-links">
+                            <li><a class="text-link" href="{{ $bookingUrl.'&ride=easy-rider' }}">{{ __('tours.ask_format', ['format' => __('tours.easy_rider')]) }}</a></li>
+                            <li><a class="text-link" href="{{ $bookingUrl.'&ride=self-riding' }}">{{ __('tours.ask_format', ['format' => __('tours.self_riding')]) }}</a></li>
+                        </ul>
+                    @endif
+                </section>
+            @endif
+
+            @if ($relatedFaqs->isNotEmpty())
+                <section class="detail-section">
+                    <h2>{{ __('site.faq.title') }}</h2>
+                    <div class="faq-list">
+                        @foreach ($relatedFaqs as $item)
+                            @include('site.faq-item', ['faqLinkBack' => false])
+                        @endforeach
+                    </div>
+                </section>
+            @endif
 
             @if ($tour->gallery->isNotEmpty())
                 <section class="detail-section">
@@ -263,28 +285,6 @@
             @endif
         </div>
 
-        @if (! $preview && $translation)
-            <aside class="detail-sidebar">
-                <div class="booking-card">
-                    <p class="meta">{{ __('tours.pricing_groups') }}</p>
-                    @if ($formattedPrice || $tour->quote_only)
-                        <p class="booking-price tabular">{{ $formattedPrice ?? __('tours.quote') }}</p>
-                    @endif
-                    <p class="booking-meta">
-                        {{ $duration }}
-                        @if ($tour->distance_km)
-                            · ~{{ $tour->distance_km }} km
-                        @endif
-                    </p>
-                    <a class="button booking-cta" href="{{ $bookingUrl }}">{{ $bookingLabel }}</a>
-                    @include('site.direct-contact-cta', [
-                        'language' => $language,
-                        'serviceTitle' => $translation->title,
-                        'publicUrl' => url(\App\Services\PublicTours::url($language, $translation->slug)),
-                    ])
-                </div>
-            </aside>
-        @endif
     </div>
 </article>
 @if ($related->isNotEmpty())

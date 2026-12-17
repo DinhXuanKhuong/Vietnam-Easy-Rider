@@ -41,6 +41,10 @@ class MultiDayToursTest extends TestCase
                 ->assertSee($english->title)->assertSee('Price on request')
                 ->assertSee('Route map')->assertSee('www.google.com/maps/dir/')
                 ->assertSee('Estimated riding time')->assertSee('Optional day '.$tour->max_duration_days)
+                ->assertSee('<details class="itinerary-day"', false)
+                ->assertSeeInOrder(['id="tour-booking"', 'class="photo tour-detail-cover"'], false)
+                ->assertDontSee('To be confirmed')
+                ->assertDontSee('Estimated tour total')
                 ->assertSee('tour-id='.$tour->id)->assertSee('ride=self-riding')->assertSee($alternate)
                 ->assertDontSee('"@type":"Offer"', false);
             $this->get($alternate)->assertOk()->assertSee($vietnamese->title)->assertSee($url);
