@@ -1,0 +1,37 @@
+<?php
+
+return [
+    'title' => 'Thiết kế hành trình riêng',
+    'intro' => 'Chọn hành trình khởi hành từ Buôn Ma Thuột. Đội ngũ sẽ gợi ý lịch trình và gửi báo giá riêng cho bạn.',
+    'entry' => 'Thiết kế hành trình riêng',
+    'empty_prompt' => 'Bạn có cung đường khác trong đầu? Hãy cho chúng tôi biết nơi bạn muốn đến.',
+    'steps' => 'Các bước thiết kế hành trình',
+    'choose_format' => 'Chọn kiểu đi',
+    'progress' => 'Bước :step trên 4',
+    'destination' => 'Điểm đến',
+    'duration' => 'Số ngày đi',
+    'interests_label' => 'Sở thích',
+    'contact' => 'Thông tin chuyến đi và liên hệ',
+    'choose_destination' => 'Bạn muốn đi đâu?',
+    'choose_duration' => 'Bạn muốn đi trong bao lâu?',
+    'choose_interests' => 'Bạn muốn khám phá điều gì?',
+    'interest_hint' => 'Bạn có thể chọn nhiều sở thích.',
+    'other_destination' => 'Điểm đến bạn muốn',
+    'review' => 'Xem lại hành trình',
+    'next' => 'Tiếp tục',
+    'back' => 'Quay lại',
+    'send' => 'Gửi yêu cầu thiết kế tour',
+    'submitting' => 'Đang gửi yêu cầu…',
+    'contact_hint' => 'Nhập email hoặc số điện thoại có mã quốc gia.',
+    'note' => 'Ghi chú cho đội ngũ (không bắt buộc)',
+    'success' => 'Chúng tôi đã nhận được yêu cầu thiết kế hành trình của bạn.',
+    'destinations' => [
+        'da_lat' => 'Đà Lạt', 'nha_trang' => 'Nha Trang', 'hoi_an' => 'Hội An',
+        'mui_ne' => 'Mũi Né', 'mang_den' => 'Măng Đen', 'other' => 'Điểm khác',
+    ],
+    'durations' => ['1' => '1 ngày', '2-3' => '2–3 ngày', '4-5' => '4–5 ngày', '6+' => 'Từ 6 ngày'],
+    'interests' => [
+        'waterfalls' => 'Thác nước', 'coffee' => 'Cà phê', 'food' => 'Ẩm thực địa phương',
+        'mountains' => 'Cung đường đèo', 'culture' => 'Văn hóa bản địa', 'photography' => 'Chụp ảnh',
+    ],
+];

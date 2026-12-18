@@ -47,6 +47,9 @@ class SiteController
         if ($page === null) {
             return $publicPages->home($language, $pages, $siteSettings);
         }
+        if ($page === PublicTours::plannerSlug($language)) {
+            return $publicPages->planner($language, $pages, $siteSettings);
+        }
         if ($page === PublicPages::slug($language, PageKey::About)) {
             $about = $publicPages->about($language, $pages, $siteSettings);
             if ($about) {
