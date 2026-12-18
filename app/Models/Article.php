@@ -25,7 +25,7 @@ class Article extends Model
     ];
 
     protected $fillable = [
-        'article_category_id', 'author_display_name', 'is_featured',
+        'article_category_id', 'author_display_name', 'is_featured', 'destination_key',
     ];
 
     protected function casts(): array

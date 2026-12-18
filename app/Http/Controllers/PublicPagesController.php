@@ -6,6 +6,7 @@ use App\Enums\FaqGroup;
 use App\Enums\Locale;
 use App\Enums\PageKey;
 use App\Models\SiteSetting;
+use App\Services\PublicArticles;
 use App\Services\PublicPages;
 use App\Services\PublicSearch;
 use App\Services\PublicTours;
@@ -54,6 +55,8 @@ class PublicPagesController
             'seo' => $seo,
             'alternateUrl' => PublicPages::homeUrl($alternate),
             'alternateHreflangUrl' => PublicPages::homeUrl($alternate),
+            'destinationGuides' => app(PublicArticles::class)->destinationGuides($language),
+            'destinationLinks' => app(PublicArticles::class)->destinationLinksByTour($language),
             ...$data,
         ]);
     }

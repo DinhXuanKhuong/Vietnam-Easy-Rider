@@ -441,6 +441,7 @@ class SiteController
             'category' => $category,
             'filters' => $filters,
             'results' => $results->withPath($catalogUrl),
+            'destinationLinks' => app(PublicArticles::class)->destinationLinksByTour($language),
             ...$tours->choices($language),
         ])->header('Cache-Control', $filters === [] ? 'public, no-cache' : 'private, no-store');
 

@@ -280,7 +280,7 @@ class ApprovedContentLoader
      * @param  list<string>|null  $only
      * @return array<string, Media>
      */
-    private function syncMedia(User $owner, string $mediaDir, ?array $only = null): array
+    public function syncMedia(User $owner, string $mediaDir, ?array $only = null): array
     {
         $catalog = [
             'logo' => [

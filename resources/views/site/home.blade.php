@@ -105,12 +105,21 @@
         </div>
     </section>
 
-    @if ($tourDestinations->isNotEmpty())
+    @if ($destinationGuides->isNotEmpty() || $tourDestinations->isNotEmpty())
         <section class="wrap section section-compact-top">
             <header class="section-heading"><h2>{{ __('site.home.destinations_heading') }}</h2></header>
-            <ul class="destination-links home-destinations">
+            @php
+                $guideNames = $destinationGuides->map(fn ($guide) => __('destinations.names.'.$guide->article->destination_key));
+                $guideLocations = $guideNames->map(\App\Support\SearchText::normalize(...));
+            @endphp
+            <ul class="destination-links home-destinations" data-destination-guides>
+                @foreach ($destinationGuides as $index => $guide)
+                    <li><a class="browse-chip" href="{{ \App\Services\PublicArticles::url($language, $guide->slug) }}">{{ $guideNames[$index] }}</a></li>
+                @endforeach
                 @foreach ($tourDestinations as $destination)
-                    <li><a class="browse-chip" href="{{ $catalogUrl.'?'.http_build_query(['destination' => $destination]) }}">{{ $destination }}</a></li>
+                    @unless ($guideLocations->contains(\App\Support\SearchText::normalize($destination)))
+                        <li><a class="browse-chip" href="{{ $catalogUrl.'?'.http_build_query(['destination' => $destination]) }}">{{ $destination }}</a></li>
+                    @endunless
                 @endforeach
             </ul>
         </section>

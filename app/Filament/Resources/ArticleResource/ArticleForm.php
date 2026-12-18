@@ -34,6 +34,9 @@ class ArticleForm
             Tabs::make('Article')->columnSpanFull()->tabs([
                 Tab::make('General')->schema([
                     self::category(),
+                    Select::make('destination_key')->label('Destination guide')
+                        ->options(__('destinations.names', locale: 'en'))
+                        ->helperText('Optional. Published guides appear under Explore by Destination.'),
                     TextInput::make('author_display_name')->label('Author display name')->maxLength(120)
                         ->helperText('Optional. Defaults to the author account name.'),
                     Toggle::make('is_featured')->label('Feature this article'),
