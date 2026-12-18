@@ -148,7 +148,8 @@
         @endif
         <h2 class="catalog-count" id="catalog-results" tabindex="-1">{{ trans_choice('tours.count', $results->total()) }}</h2>
         @if ($results->isEmpty())
-            <p>{{ __('tours.empty') }}</p>
+            <p>{{ __('tours.empty') }} {{ __('planner.empty_prompt') }}</p>
+            <a class="button" href="{{ \App\Services\PublicTours::plannerUrl($language) }}">{{ __('planner.entry') }}</a>
         @else
             <div class="cards">
                 @foreach ($results as $item)

@@ -47,6 +47,15 @@ class SubmitInquiry
                     'pickup' => trim(strip_tags((string) ($validated['pickup'] ?? ''))),
                     'experience' => $validated['experience'] ?? null,
                 ], fn ($value) => filled($value));
+                if (($validated['planner'] ?? null) === '1') {
+                    $snapshot['title'] = __('planner.title', [], $locale->value);
+                    $details['custom_plan'] = [
+                        'destination' => $validated['planner_destination'],
+                        'other' => trim(strip_tags((string) ($validated['planner_other'] ?? ''))),
+                        'duration' => $validated['planner_duration'],
+                        'interests' => $validated['planner_interests'] ?? [],
+                    ];
+                }
                 if ($details !== []) {
                     $snapshot['details'] = $details;
                 }
@@ -65,7 +74,7 @@ class SubmitInquiry
                     'start_date' => $validated['start_date'] ?? null,
                     'end_date' => $validated['end_date'] ?? null,
                     'party_size' => $partySize,
-                    'message' => trim(strip_tags((string) $validated['message'])),
+                    'message' => trim(strip_tags((string) ($validated['message'] ?? ''))),
                     'snapshot' => $snapshot,
                     'consented_at' => $now,
                     'status' => InquiryStatus::New->value,

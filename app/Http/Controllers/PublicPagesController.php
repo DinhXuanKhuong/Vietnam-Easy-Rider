@@ -8,6 +8,7 @@ use App\Enums\PageKey;
 use App\Models\SiteSetting;
 use App\Services\PublicPages;
 use App\Services\PublicSearch;
+use App\Services\PublicTours;
 use App\Services\SiteSettings;
 use App\Support\SearchText;
 use App\Support\SeoHead;
@@ -55,6 +56,27 @@ class PublicPagesController
             'alternateHreflangUrl' => PublicPages::homeUrl($alternate),
             ...$data,
         ]);
+    }
+
+    public function planner(Locale $language, PublicPages $pages, SiteSettings $siteSettings): Response
+    {
+        $title = __('planner.title');
+        $description = __('planner.intro');
+        $alternate = $language->alternate();
+
+        return $this->render('site.tour-planner', $language, $siteSettings->all(), $pages, [
+            'currentSection' => 'tours',
+            'pageTitle' => $title,
+            'pageDescription' => $description,
+            'alternateUrl' => PublicTours::plannerUrl($alternate),
+            'seo' => app(SeoHead::class)->build([
+                'locale' => $language,
+                'title' => $title,
+                'description' => $description,
+                'canonicalPath' => PublicTours::plannerUrl($language),
+                'indexable' => false,
+            ]),
+        ], 'private, no-store');
     }
 
     public function about(Locale $language, PublicPages $pages, SiteSettings $siteSettings): ?Response
