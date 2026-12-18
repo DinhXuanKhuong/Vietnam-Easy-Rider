@@ -85,6 +85,69 @@ class PriceFormatter
         return $this->withReferenceLabel(__('tours.estimated_total_per_person', ['total' => $total], $locale->value), $locale, $tour->price_usd);
     }
 
+    public function tourGroupEstimate(Tour $tour, Locale $locale): ?array
+    {
+        $basis = $this->tourEstimateBasis($tour, $locale);
+        if ($basis === null) {
+            return null;
+        }
+
+        $money = function (int|float $amount) use ($locale): string {
+            $number = Number::format($amount, locale: $this->numberLocale($locale));
+
+            return __('tours.estimate_amount', ['amount' => $number], $locale->value);
+        };
+        $days = trans_choice('tours.days', $tour->duration_days, [], $locale->value);
+        $dailyPrice = $money($basis['daily_rate']);
+        $groups = [];
+        for ($guests = 1; $guests <= 20; $guests++) {
+            $groups[$guests] = [
+                'total' => $money($basis['daily_rate'] * $basis['days'] * $guests),
+                'formula' => __('tours.estimate_formula', [
+                    'guests' => trans_choice('tours.estimate_guests', $guests, [], $locale->value),
+                    'days' => $days,
+                    'rate' => $dailyPrice,
+                ], $locale->value),
+            ];
+        }
+
+        return ['groups' => $groups, 'converted' => $basis['converted']];
+    }
+
+    public function tourEstimateFor(Tour $tour, Locale $locale, ?int $guests): ?array
+    {
+        if ($guests === null || $guests < 1 || $guests > 20) {
+            return null;
+        }
+
+        $basis = $this->tourEstimateBasis($tour, $locale);
+
+        return $basis === null ? null : [
+            ...$basis,
+            'guests' => $guests,
+            'total' => $basis['daily_rate'] * $basis['days'] * $guests,
+        ];
+    }
+
+    private function tourEstimateBasis(Tour $tour, Locale $locale): ?array
+    {
+        if ($tour->quote_only || $tour->price_unit !== PriceUnit::Person || $tour->max_duration_days !== null || $tour->duration_days < 1) {
+            return null;
+        }
+
+        $daily = $this->displayAmount($locale, $tour->price_usd, $tour->price_vnd);
+        if ($daily === null || $daily > intdiv(PHP_INT_MAX, $tour->duration_days * 20)) {
+            return null;
+        }
+
+        return [
+            'daily_rate' => $daily,
+            'days' => $tour->duration_days,
+            'currency' => $this->currencyCode($locale),
+            'converted' => $locale === Locale::English && $tour->price_usd === null,
+        ];
+    }
+
     public function rentalPriceIsEstimated(Rental $rental, Locale $locale): bool
     {
         return $locale === Locale::English

@@ -16,6 +16,7 @@ use App\Services\PublicRentals;
 use App\Services\PublicSearch;
 use App\Services\PublicTours;
 use App\Services\SiteSettings;
+use App\Support\PriceFormatter;
 use App\Support\SeoHead;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -88,7 +89,7 @@ class SiteController
             return $this->catalog($request, $language, $tours, $tours->category($language, $segments[2]));
         }
         if (count($segments) === 2 && $segments[0] === $section) {
-            $managed = $tourPage->show($language, $segments[1]);
+            $managed = $tourPage->show($language, $segments[1], $this->tourBookingDefaults($request));
             if ($managed) {
                 return $managed;
             }
@@ -155,7 +156,7 @@ class SiteController
 
         $published = TourTranslation::query()->where('locale', $locale)
             ->whereHas('tour', fn ($query) => $query->published())
-            ->with('tour:id,easy_rider,self_riding');
+            ->with('tour:id,easy_rider,self_riding,price_unit,price_usd,price_vnd,quote_only,duration_days,max_duration_days');
         $tour = null;
         $id = $request->query('tour-id');
         if (is_string($id) && filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])) {
@@ -193,10 +194,7 @@ class SiteController
         $bookingDefaults = [];
         if ($tour) {
             $contextQuery['tour-id'] = $tour->tour_id;
-            $bookingDefaults = array_filter(Validator::make($request->only(['start_date', 'party_size']), [
-                'start_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:today'],
-                'party_size' => ['nullable', 'integer', 'min:1', 'max:20'],
-            ])->valid());
+            $bookingDefaults = $this->tourBookingDefaults($request);
             $contextQuery += $bookingDefaults;
             $ridingFormat = match ($request->query('ride')) {
                 'easy-rider' => $tour->tour?->easy_rider ? 'easy_rider' : null,
@@ -219,6 +217,9 @@ class SiteController
         return [
             'inquiryService' => $service->value,
             'tourTitle' => $title,
+            'tourEstimate' => $tour?->tour
+                ? app(PriceFormatter::class)->tourGroupEstimate($tour->tour, $language)
+                : null,
             'tourStart' => $tour?->start_location,
             'tourEnd' => $tour?->end_location,
             'tourFormats' => array_keys(array_filter([
@@ -240,6 +241,19 @@ class SiteController
                 ...$contextQuery,
             ], absolute: false),
         ];
+    }
+
+    private function tourBookingDefaults(Request $request): array
+    {
+        $valid = array_filter(Validator::make($request->only(['start_date', 'party_size']), [
+            'start_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:today'],
+            'party_size' => ['nullable', 'integer', 'min:1', 'max:20'],
+        ])->valid());
+        if (isset($valid['party_size'])) {
+            $valid['party_size'] = (int) $valid['party_size'];
+        }
+
+        return $valid;
     }
 
     private function rentalCatalog(Request $request, Locale $language, PublicRentals $rentals): ?Response

@@ -8,6 +8,7 @@ use App\Models\Tour;
 use App\Models\TourPublicSlug;
 use App\Services\PublicPages;
 use App\Services\PublicTours;
+use App\Support\PriceFormatter;
 use App\Support\SeoHead;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
@@ -22,7 +23,7 @@ class TourPageController
         return $this->render($tour, $locale, preview: true);
     }
 
-    public function show(Locale $locale, string $slug): ?Response
+    public function show(Locale $locale, string $slug, array $bookingDefaults = []): ?Response
     {
         $match = TourPublicSlug::query()->where('locale', $locale->value)->where('slug', $slug)->first();
         if (! $match) {
@@ -34,14 +35,14 @@ class TourPageController
         abort_unless($canonical, 404);
 
         if ($canonical->slug !== $slug) {
-            return redirect(PublicTours::url($locale, $canonical->slug), 301)
+            return redirect(PublicTours::url($locale, $canonical->slug).($bookingDefaults ? '?'.http_build_query($bookingDefaults) : ''), 301)
                 ->header('Cache-Control', 'no-store');
         }
 
-        return $this->render($tour, $locale, preview: false);
+        return $this->render($tour, $locale, preview: false, bookingDefaults: $bookingDefaults);
     }
 
-    private function render(Tour $tour, Locale $locale, bool $preview): Response
+    private function render(Tour $tour, Locale $locale, bool $preview, array $bookingDefaults = []): Response
     {
         $tour->loadMissing(['translations', 'cover.translations', 'gallery.translations', 'days.translations', 'days.media.translations', 'stops.translations']);
         $translation = $tour->translation($locale);
@@ -86,13 +87,17 @@ class TourPageController
             'tour' => $tour,
             'language' => $locale,
             'translation' => $translation,
+            'bookingDefaults' => $bookingDefaults,
+            'tourEstimate' => $preview ? null : app(PriceFormatter::class)->tourGroupEstimate($tour, $locale),
             'preview' => $preview,
             'pageTitle' => $translation?->title ?? __('tours.untitled', locale: $locale->value),
             'pageDescription' => $pageDescription,
             'seo' => $seo,
             'alternateUrl' => $preview
                 ? URL::temporarySignedRoute('filament.admin.tours.preview', now()->addMinutes(30), ['tour' => $tour, 'locale' => $alternate->value])
-                : ($alternateTranslation ? PublicTours::url($alternate, $alternateTranslation->slug) : PublicTours::indexUrl($alternate)),
+                : ($alternateTranslation
+                    ? PublicTours::url($alternate, $alternateTranslation->slug).($bookingDefaults ? '?'.http_build_query($bookingDefaults) : '')
+                    : PublicTours::indexUrl($alternate)),
             'tourReviews' => $preview ? collect() : app(PublicPages::class)->tourReviews($locale, $tour->id),
             'relatedFaqs' => $preview ? collect() : app(PublicPages::class)->faqs($locale)
                 ->filter(fn ($item) => $item->faq->tour_id === $tour->id

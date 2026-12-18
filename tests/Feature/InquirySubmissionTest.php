@@ -34,6 +34,7 @@ class InquirySubmissionTest extends TestCase
             'tour_category_id' => $category->id,
             'duration_days' => 2,
             'price_vnd' => 2000000,
+            'price_usd' => 80,
         ]);
         $tour->forceFill(['status' => PublishStatus::Published, 'published_at' => now()->subHour()])->save();
         $tour->translations()->create([
@@ -61,6 +62,8 @@ class InquirySubmissionTest extends TestCase
             'consent' => '1',
             // Attempted client tampering must be ignored:
             'price_vnd' => 1,
+            'total' => 1,
+            'cost_estimate' => ['total' => 1],
             'status' => 'confirmed',
             'snapshot' => ['title' => 'Forged Title'],
         ];
@@ -77,6 +80,11 @@ class InquirySubmissionTest extends TestCase
         $this->get($tourUrl)->assertOk()
             ->assertSee('name="pickup" type="text" value="Hotel lobby"', false)
             ->assertSee('name="tour_id" value="'.$tour->id.'"', false);
+
+        foreach ([-1, 1.5, 21] as $invalid) {
+            $this->from($tourUrl)->post('/en/inquiries', [...$payload, 'party_size' => $invalid])
+                ->assertRedirect($tourUrl)->assertSessionHasErrors('party_size');
+        }
 
         $response = $this->post('/en/inquiries', $payload);
         $response->assertRedirect('/en/contact')
@@ -110,6 +118,11 @@ class InquirySubmissionTest extends TestCase
         $this->assertSame($tour->id, $inquiry->snapshot['entity_id'] ?? null);
         $this->assertSame('Buon Ma Thuot to Da Lat', $inquiry->snapshot['title'] ?? null);
         $this->assertSame(2000000, $inquiry->snapshot['price_vnd'] ?? null);
+        $estimate = $inquiry->snapshot['cost_estimate'];
+        ksort($estimate);
+        $this->assertSame([
+            'converted' => false, 'currency' => 'USD', 'daily_rate' => 80, 'days' => 2, 'guests' => 2, 'total' => 320,
+        ], $estimate);
 
         // Mutating tour price/title later does not affect saved inquiry snapshot.
         $tour->update(['price_vnd' => 3500000]);
