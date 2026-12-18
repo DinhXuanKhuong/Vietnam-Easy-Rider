@@ -4,12 +4,11 @@
 @php
     $english = $language === \App\Enums\Locale::English;
     $formattedPrice = app(\App\Support\PriceFormatter::class)->formatTour($tour, $language);
-    $estimatedTotal = app(\App\Support\PriceFormatter::class)->formatTourTotalPerPerson($tour, $language);
     $duration = $tour->durationLabel($language);
     if ($tour->duration_nights > 0 && $tour->max_duration_days === null) {
         $duration .= ' / '.trans_choice('tours.nights', $tour->duration_nights);
     }
-    $bookingLabel = __($tour->quote_only ? 'tours.ask_quote' : 'tours.request');
+    $bookingLabel = __($formattedPrice === null ? 'tours.ask_quote' : 'tours.request');
     $days = $tour->days->map(fn ($day) => $day->translations->firstWhere('locale', '===', $language));
     $locations = $days->pluck('destination')->prepend($translation?->start_location)->push($translation?->end_location)->filter()->values();
     $routePoints = $locations->filter(fn ($place, $index) => $index === 0 || $locations[$index - 1] !== $place)->values();
@@ -67,21 +66,21 @@
                 <h2>{{ __('tours.booking_heading') }}</h2>
                 <p class="booking-meta"><strong class="tabular">{{ $duration }}</strong>@if ($tour->distance_km) · {{ __('tours.card_distance', ['distance' => $tour->distance_km]) }} @endif</p>
                 <p class="booking-price tabular">{{ $formattedPrice ?? __('tours.quote') }}</p>
-                @if ($estimatedTotal !== null)
-                    <p class="booking-total">{{ $estimatedTotal }}</p>
-                @endif
                 @if (! $preview && $translation)
                     <form class="tour-booking-form" id="tour-booking-form" action="{{ route('site.page', ['locale' => $language->value, 'page' => $language->contactPage()], absolute: false) }}#inquiry-start" method="get">
                         <input type="hidden" name="service" value="tours">
                         <input type="hidden" name="tour-id" value="{{ $tour->id }}">
                         <label>
                             <span>{{ __('inquiry.form.tours.start_date') }}</span>
-                            <input name="start_date" type="date" min="{{ now()->toDateString() }}">
+                            <input name="start_date" type="date" min="{{ now()->toDateString() }}" value="{{ $bookingDefaults['start_date'] ?? '' }}">
                         </label>
                         <label>
                             <span>{{ __('inquiry.form.tours.party_size') }}</span>
-                            <input name="party_size" type="number" min="1" max="20" inputmode="numeric">
+                            <input name="party_size" type="number" min="1" max="20" step="1" inputmode="numeric" value="{{ $bookingDefaults['party_size'] ?? ($tourEstimate ? 1 : '') }}">
                         </label>
+                        @if ($tourEstimate)
+                            @include('site.tour-estimate', ['estimateGuests' => $bookingDefaults['party_size'] ?? 1])
+                        @endif
                         <button class="button booking-cta booking-shortcut" data-inline-service-booking type="submit">{{ $bookingLabel }}</button>
                     </form>
                     <p class="booking-policy">{{ $bookingNote }}</p>

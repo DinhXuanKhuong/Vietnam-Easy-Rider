@@ -12,6 +12,7 @@ use App\Models\LessonService;
 use App\Models\NotificationOutbox;
 use App\Models\Rental;
 use App\Models\Tour;
+use App\Support\PriceFormatter;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -39,7 +40,8 @@ class SubmitInquiry
                 $email = filled($validated['email'] ?? null) ? strtolower(trim((string) $validated['email'])) : null;
                 $phone = filled($validated['phone'] ?? null) ? trim(strip_tags((string) $validated['phone'])) : null;
 
-                $snapshot = $this->buildSnapshot($locale, $service, $tourId, $rentalId);
+                $partySize = filled($validated['party_size'] ?? null) ? (int) $validated['party_size'] : null;
+                $snapshot = $this->buildSnapshot($locale, $service, $tourId, $rentalId, $partySize);
                 $details = array_filter([
                     'riding_format' => $validated['riding_format'] ?? null,
                     'pickup' => trim(strip_tags((string) ($validated['pickup'] ?? ''))),
@@ -62,7 +64,7 @@ class SubmitInquiry
                     'phone' => $phone,
                     'start_date' => $validated['start_date'] ?? null,
                     'end_date' => $validated['end_date'] ?? null,
-                    'party_size' => filled($validated['party_size'] ?? null) ? (int) $validated['party_size'] : null,
+                    'party_size' => $partySize,
                     'message' => trim(strip_tags((string) $validated['message'])),
                     'snapshot' => $snapshot,
                     'consented_at' => $now,
@@ -95,7 +97,7 @@ class SubmitInquiry
     }
 
     /** @return array<string, mixed> */
-    private function buildSnapshot(Locale $locale, InquiryService $service, ?int $tourId, ?int $rentalId): array
+    private function buildSnapshot(Locale $locale, InquiryService $service, ?int $tourId, ?int $rentalId, ?int $partySize): array
     {
         $base = [
             'service' => $service->value,
@@ -106,6 +108,7 @@ class SubmitInquiry
         if ($tourId !== null) {
             $tour = Tour::query()->published()->with('translations')->findOrFail($tourId);
             $translation = $tour->translation($locale) ?? $tour->translations->first();
+            $estimate = app(PriceFormatter::class)->tourEstimateFor($tour, $locale, $partySize);
 
             return [
                 ...$base,
@@ -119,6 +122,7 @@ class SubmitInquiry
                 'price_vnd' => $tour->quote_only ? null : $tour->price_vnd,
                 'price_usd' => $tour->quote_only ? null : $tour->price_usd,
                 'price_unit' => $tour->price_unit?->value,
+                ...($estimate === null ? [] : ['cost_estimate' => $estimate]),
             ];
         }
 
