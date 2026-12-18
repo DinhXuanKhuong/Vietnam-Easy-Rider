@@ -291,6 +291,17 @@
 
     </div>
 </article>
+@if ($tourReviews->isNotEmpty())
+    <section class="wrap section section-compact-top" id="tour-guest-reviews">
+        <header class="section-heading"><h2>{{ __('site.reviews.this_tour') }}</h2></header>
+        <div class="guest-quotes">
+            @foreach ($tourReviews as $item)
+                @include('site.review-card')
+            @endforeach
+        </div>
+    </section>
+@endif
+
 @if ($related->isNotEmpty())
     <section class="wrap section related">
         <header class="section-heading">

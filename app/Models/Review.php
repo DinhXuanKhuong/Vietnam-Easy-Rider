@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Validator;
 
@@ -15,6 +16,10 @@ class Review extends Model
 {
     /** @use HasFactory<ReviewFactory> */
     use HasFactory;
+
+    public const BRANCHES = ['buon_ma_thuot', 'da_lat'];
+
+    public const DA_LAT_MAP = 'https://maps.app.goo.gl/vRnAvnJg5rNQ6oYc7';
 
     protected $attributes = [
         'sort_order' => 0,
@@ -24,7 +29,7 @@ class Review extends Model
 
     protected $fillable = [
         'display_name', 'rating', 'source_label', 'source_url',
-        'consent_reference', 'reviewed_on', 'sort_order', 'is_featured',
+        'consent_reference', 'reviewed_on', 'sort_order', 'is_featured', 'branch', 'tour_id',
     ];
 
     protected function casts(): array
@@ -64,6 +69,11 @@ class Review extends Model
                 'sort_order' => ['required', 'integer', 'min:0', 'max:65535'],
             ])->validate();
         });
+    }
+
+    public function tour(): BelongsTo
+    {
+        return $this->belongsTo(Tour::class);
     }
 
     public function translations(): HasMany

@@ -61,6 +61,7 @@
                 @endif
             </div>
             @if ($isAbout)
+                <div class="guide-team-about">@include('site.guide-team')</div>
                 <div class="about-cta-bar">
                     <a class="button" href="{{ PublicTours::indexUrl($language) }}">{{ __('site.home.primary_cta') }}</a>
                     <a class="button button-secondary" href="{{ PublicPages::pageUrl($language, PageKey::Contact) }}">{{ __('site.home.secondary_cta') }}</a>

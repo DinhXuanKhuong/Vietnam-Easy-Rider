@@ -39,6 +39,23 @@ class ApprovedContentLoadingTest extends TestCase
         Storage::fake('media');
     }
 
+    public function test_da_lat_review_import_is_source_labelled_and_idempotent(): void
+    {
+        $owner = User::factory()->create(['admin_role' => AdminRole::Owner]);
+        $arguments = ['--owner' => $owner->email, '--da-lat-reviews' => true];
+
+        $this->artisan('content:load-approved', $arguments)->expectsOutput('Published 3 new Da Lat review excerpts.')->assertSuccessful();
+        $this->artisan('content:load-approved', $arguments)->expectsOutput('Published 0 new Da Lat review excerpts.')->assertSuccessful();
+
+        $this->assertDatabaseCount('reviews', 3);
+        $this->assertDatabaseHas('reviews', [
+            'display_name' => 'Rachel', 'branch' => 'da_lat', 'rating' => null, 'tour_id' => null,
+        ]);
+        $this->assertSame('2025-02-23', Review::query()->where('display_name', 'Rachel')->firstOrFail()->reviewed_on->toDateString());
+        $this->get('/en/reviews')->assertOk()->assertSee('Rachel')->assertSee('#comment-13');
+        $this->get('/vi/danh-gia')->assertOk()->assertSee('Đội ngũ gốc Đà Lạt')->assertSee('23 tháng 2');
+    }
+
     public function test_purge_fixtures_removes_local_fixture_markers_without_touching_real_data(): void
     {
         $this->seed(LocalFixtureSeeder::class);

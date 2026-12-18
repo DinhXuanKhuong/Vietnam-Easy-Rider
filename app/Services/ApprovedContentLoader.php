@@ -1504,9 +1504,36 @@ class ApprovedContentLoader
         return $article->fresh();
     }
 
+    public function loadDaLatReviews(User $owner): int
+    {
+        if (! $owner->isOwner()) {
+            throw new RuntimeException('Loading guest reviews requires an active Owner.');
+        }
+
+        return DB::transaction(function () use ($owner): int {
+            $count = 0;
+            foreach (require database_path('content/da-lat-guest-reviews.php') as $data) {
+                if (Review::query()->where('source_url', $data['source_url'])->exists()) {
+                    continue;
+                }
+
+                $this->manageReview->save($owner, [
+                    ...$data,
+                    'branch' => 'da_lat',
+                    'source_label' => 'Vietnam Original Dalat Easy Rider',
+                    'sort_order' => 20,
+                    'is_visible' => true,
+                ]);
+                $count++;
+            }
+
+            return $count;
+        });
+    }
+
     private function syncReview(User $owner): Review
     {
-        $source = 'https://maps.app.goo.gl/vRnAvnJg5rNQ6oYc7';
+        $source = Review::DA_LAT_MAP;
         $name = 'Tim Kusche';
         $existing = Review::query()->where('source_url', $source)->where('display_name', $name)->first();
 

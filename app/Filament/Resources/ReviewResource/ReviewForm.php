@@ -2,6 +2,9 @@
 
 namespace App\Filament\Resources\ReviewResource;
 
+use App\Enums\Locale;
+use App\Models\Review;
+use App\Models\Tour;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
@@ -37,6 +40,13 @@ class ReviewForm
                         ->label('Source label')
                         ->maxLength(80)
                         ->placeholder('Google Maps, TripAdvisor, WhatsApp...'),
+                    Select::make('branch')->label('Reviewed branch')->options(
+                        array_combine(Review::BRANCHES, ['Buon Ma Thuot', 'Da Lat']),
+                    )->helperText('Use the branch where the guest rode or booked.'),
+                    Select::make('tour_id')->label('Exact Buon Ma Thuot tour')->options(fn (): array => Tour::query()->published()
+                        ->with('translations')->get()->mapWithKeys(fn (Tour $tour): array => [
+                            $tour->id => $tour->translations->firstWhere('locale', Locale::English)?->title ?? '#'.$tour->id,
+                        ])->all())->searchable()->helperText('Leave blank for Da Lat or general branch reviews.'),
                     DatePicker::make('reviewed_on')->label('Reviewed on'),
                     TextInput::make('source_url')
                         ->label('Verified source URL')
@@ -64,9 +74,11 @@ class ReviewForm
                         ->visible(fn (): bool => (bool) Filament::auth()->user()?->isOwner()),
                 ])->columns(2),
                 Tab::make('English')->schema([
+                    TextInput::make('en.route_context')->label('Public route or experience')->maxLength(160)->columnSpanFull(),
                     Textarea::make('en.quote')->label('Review quote (EN)')->rows(5)->columnSpanFull(),
                 ]),
                 Tab::make('Tiếng Việt')->schema([
+                    TextInput::make('vi.route_context')->label('Public route or experience')->maxLength(160)->columnSpanFull(),
                     Textarea::make('vi.quote')->label('Nội dung đánh giá (VI)')->rows(5)->columnSpanFull(),
                 ]),
             ]),
