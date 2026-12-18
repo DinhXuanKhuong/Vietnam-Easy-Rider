@@ -273,6 +273,59 @@ class ArticleEditorialTest extends TestCase
         $this->assertDatabaseCount('audit_logs', 4);
     }
 
+    public function test_destination_guide_uses_editorial_workflow_and_localized_links(): void
+    {
+        $category = $this->category('Destination guides', 'Cẩm nang điểm đến', 'destinations', 'diem-den');
+        $tour = $this->tour('Highland Loop', 'Vòng Tây Nguyên', PublishStatus::Published);
+        $tour->forceFill(['quote_only' => true])->save();
+        $draftTour = $this->tour('Secret Draft Tour', 'Tour nháp bí mật', PublishStatus::Draft);
+        $data = $this->readyData($category);
+        $data['destination_key'] = 'lak-lake';
+        $data['related_tour_ids'] = [$tour->id, $draftTour->id];
+        $article = app(ManageArticleDraft::class)->save($this->owner, $data);
+        $duplicate = app(ManageArticleDraft::class)->duplicate($this->owner, $article);
+        $this->assertNull($duplicate->destination_key);
+
+        $en = '/en/blog/rainy-season-guide/';
+        $vi = '/vi/blog/mua-mua-tay-nguyen/';
+        $changed = '/en/blog/lak-lake-guide/';
+        $preview = URL::temporarySignedRoute('filament.admin.articles.preview', now()->addMinutes(30), ['article' => $article, 'locale' => 'vi']);
+
+        $this->get($en)->assertNotFound();
+        $this->get('/sitemap.xml')->assertDontSee(rtrim($en, '/'));
+        $this->get('/en/')->assertDontSee($en);
+        $this->get($preview)->assertRedirect('/admin/login');
+        $this->actingAs($this->editor)->get($preview)->assertOk()
+            ->assertHeader('X-Robots-Tag', 'noindex, nofollow')
+            ->assertSee('Bản xem trước riêng tư')
+            ->assertSee('Mùa mưa Tây Nguyên')
+            ->assertDontSee('Tour nháp bí mật');
+
+        $publication = app(ArticlePublication::class);
+        $publication->publish($this->owner, $article);
+        $this->get($en)->assertOk()->assertSee('Price on request')
+            ->assertSee($vi)->assertDontSee('Secret Draft Tour');
+        $this->get($vi)->assertOk()->assertSee('Vòng Tây Nguyên')
+            ->assertSee($en)->assertDontSee('Tour nháp bí mật');
+        $this->get('/en/')->assertSee($en)->assertSee('Lak Lake');
+        $this->get('/vi/tour/')->assertSee($vi);
+        $this->get('/sitemap.xml')->assertSee(rtrim($en, '/'))->assertSee(rtrim($vi, '/'));
+
+        $data['en']['slug'] = 'lak-lake-guide';
+        $data['related_tour_ids'] = [$draftTour->id];
+        app(ManageArticleDraft::class)->updatePublished($this->owner, $article, $data);
+        $this->get($en)->assertStatus(301)->assertRedirect($changed);
+        $this->get($changed)->assertOk()->assertSee('/en/plan-your-tour')->assertDontSee('Secret Draft Tour');
+        $this->get($vi)->assertOk()->assertSee($changed)->assertSee('/vi/thiet-ke-hanh-trinh');
+
+        $publication->archive($this->owner, $article);
+        $this->get($en)->assertNotFound();
+        $this->get($changed)->assertNotFound();
+        $this->get($vi)->assertNotFound();
+        $this->get('/en/')->assertDontSee($changed);
+        $this->get('/sitemap.xml')->assertDontSee(rtrim($changed, '/'))->assertDontSee(rtrim($vi, '/'));
+    }
+
     public function test_blog_paginates_twelve_with_featured_first(): void
     {
         $this->freezeSecond();

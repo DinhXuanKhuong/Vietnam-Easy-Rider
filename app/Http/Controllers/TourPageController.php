@@ -6,6 +6,7 @@ use App\Enums\FaqGroup;
 use App\Enums\Locale;
 use App\Models\Tour;
 use App\Models\TourPublicSlug;
+use App\Services\PublicArticles;
 use App\Services\PublicPages;
 use App\Services\PublicTours;
 use App\Support\PriceFormatter;
@@ -104,6 +105,7 @@ class TourPageController
                     || ($item->faq->tour_id === null && $item->faq->group === FaqGroup::Booking))
                 ->sortByDesc(fn ($item) => $item->faq->tour_id === $tour->id)->take(4),
             'related' => $preview ? collect() : app(PublicTours::class)->related($tour, $locale),
+            'destinationLinks' => $preview ? collect() : app(PublicArticles::class)->destinationLinksByTour($locale),
         ])->header('Cache-Control', $preview ? 'private, no-store' : 'public, no-cache');
 
         return SeoHead::applyRobotsHeader($response, ! $preview);

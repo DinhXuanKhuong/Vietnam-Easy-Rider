@@ -62,7 +62,13 @@ class ManageArticleDraft
                 }
             }
 
+            $destinationRule = Rule::unique('articles', 'destination_key');
+            if ($article->exists) {
+                $destinationRule->ignore($article);
+            }
+
             Validator::make($data, [
+                'destination_key' => ['nullable', Rule::in(array_keys(__('destinations.names', locale: 'en'))), $destinationRule],
                 'article_category_id' => ['required', 'integer', Rule::exists('article_categories', 'id')],
                 'author_display_name' => ['nullable', 'string', 'max:120'],
                 'cover_media_id' => ['nullable', 'integer', Rule::exists('media', 'id')],
@@ -101,6 +107,7 @@ class ManageArticleDraft
         Gate::forUser($actor)->authorize('replicate', $original);
 
         $data = $this->formData($original);
+        unset($data['destination_key']);
         $suffix = '-copy-'.Str::lower(Str::random(8));
         foreach (Locale::cases() as $locale) {
             $key = $locale->value;
