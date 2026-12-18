@@ -126,28 +126,19 @@
         </div>
     </section>
 
+    <div class="wrap section section-compact-top">
+        @include('site.guide-team', ['showTeamPhoto' => true])
+    </div>
+
     @if ($featuredReviews->isNotEmpty())
-        <section class="wrap section section-compact-top">
+        <section class="wrap section section-compact-top" id="featured-guest-reviews">
             <header class="section-heading">
-                <h2>{{ __('site.home.reviews_heading') }}</h2>
+                <h2>{{ __('site.reviews.featured_'.$featuredReviews->first()->review->branch) }}</h2>
                 <a class="text-link" href="{{ PublicPages::reviewsUrl($language) }}">{{ __('site.home.reviews_all') }}</a>
             </header>
-            <div class="cards">
+            <div class="guest-quotes">
                 @foreach ($featuredReviews as $item)
-                    <article class="card review-card">
-                        <div class="card-body">
-                            <p class="meta">
-                                {{ $item->review->display_name }}
-                                @if ($item->review->rating)
-                                    · {{ __('site.reviews.rating', ['rating' => $item->review->rating]) }}
-                                @endif
-                            </p>
-                            <blockquote>“{{ $item->quote }}”</blockquote>
-                            @if ($item->review->source_label)
-                                <p class="meta review-source">{{ $item->review->source_label }}</p>
-                            @endif
-                        </div>
-                    </article>
+                    @include('site.review-card')
                 @endforeach
             </div>
         </section>

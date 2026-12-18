@@ -326,6 +326,39 @@ html { scroll-padding-block-end: var(--service-actions-clearance, 0px) }
   .service-actions-booking { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center }
 }
 
+/* Guides and guest reviews */
+.guide-team {
+  display: grid;
+  gap: clamp(1.1rem, 3vw, 2.5rem);
+  align-items: center;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--sand);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  scroll-margin-top: 6rem;
+}
+.guide-team:has(.guide-team-photo) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) }
+.guide-team-copy h2 { margin: 0 }
+.guide-team-copy p { max-width: 44rem }
+.guide-team-photo { margin: 0; min-width: 0 }
+.guide-team-photo img { display: block; width: 100%; height: auto; max-height: 20rem; object-fit: cover; border-radius: var(--radius-sm) }
+.guide-team-photo figcaption { font-size: .875rem; margin-top: .5rem; color: var(--muted) }
+.guide-profiles { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem }
+.guide-profiles article { min-width: 0; padding: .75rem; border-inline-start: 1px solid var(--sand) }
+.guide-profiles img { width: min(100%, 14rem); height: auto; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-sm) }
+.guide-profiles dt { font-weight: 600 }
+.guide-profiles dd { margin-inline-start: 0 }
+.guest-quotes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; align-items: stretch }
+.guest-quote { margin: 0; padding: clamp(1rem, 2vw, 1.4rem); border-block-start: 2px solid var(--forest); border-radius: 0 0 var(--radius-sm) var(--radius-sm); background: var(--paper) }
+.guest-quote blockquote { margin: .75rem 0 1rem; font-family: var(--display); font-size: 1.1rem; line-height: 1.5; overflow-wrap: anywhere }
+.guest-quote figcaption { display: grid; gap: .2rem }
+.guest-quote figcaption a { justify-self: start; display: inline-flex; align-items: center; min-height: 44px }
+.guest-quote-branch { margin: 0; font-weight: 700; color: var(--forest) }
+.guide-team-about { margin-block: 1.5rem }
+@media (max-width: 40rem) {
+  .guide-team:has(.guide-team-photo) { grid-template-columns: minmax(0, 1fr) }
+}
+
 /* Rental catalog and comparison */
 .rental-catalog-tools {
   display: grid;
@@ -1128,8 +1161,8 @@ html { scroll-padding-block-end: var(--service-actions-clearance, 0px) }
 const localAssetUrls = html => html
   .replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + "@include('site.favicon')")
   .replaceAll('"/media/', '"/site-preview/media/')
-  .replaceAll('<link rel="stylesheet" href="/style.css">', '<link rel="stylesheet" href="/site-preview/style.css?v=20261217-131">')
-  .replaceAll('"/style.css"', '"/site-preview/style.css?v=20261217-131"')
+  .replaceAll('<link rel="stylesheet" href="/style.css">', '<link rel="stylesheet" href="/site-preview/style.css?v=20261218-132">')
+  .replaceAll('"/style.css"', '"/site-preview/style.css?v=20261218-132"')
   .replaceAll('"/preview.js"', '"/site-preview/preview.js"');
 
 const injectSeoHead = (html, alternate, alternatePath) => html
