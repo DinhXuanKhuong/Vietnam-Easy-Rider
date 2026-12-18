@@ -106,6 +106,10 @@
             </div>
         @endif
 
+        @if ($tour && isset($tourEstimate))
+            @include('site.tour-estimate', ['estimateGuests' => $oldValue('party_size', $bookingDefaults['party_size'] ?? '')])
+        @endif
+
         <div class="form-field">
             <label>
                 <span>{{ __('inquiry.attributes.name') }} <span class="meta">({{ __('inquiry.required') }})</span></span>

@@ -17,6 +17,7 @@ await Promise.all([
   cp(join(preview, 'preview.js'), join(assets, 'preview.js')),
   cp(join(root, 'resources/js/tour-filters.js'), join(assets, 'tour-filters.js')),
   cp(join(root, 'resources/js/service-actions.js'), join(assets, 'service-actions.js')),
+  cp(join(root, 'resources/js/tour-estimate.js'), join(assets, 'tour-estimate.js')),
   cp(join(preview, 'fonts'), join(assets, 'fonts'), { recursive: true }),
 ]);
 
@@ -875,7 +876,13 @@ html { scroll-padding-block-end: var(--service-actions-clearance, 0px) }
 .tour-booking-sidebar h2 { font-size: clamp(1.25rem, 2.25vw, 1.55rem); margin-bottom: .55rem }
 .tour-booking-sidebar .booking-price { color: var(--terracotta); font-size: clamp(1.4rem, 2.6vw, 1.85rem); line-height: 1.22 }
 .tour-booking-sidebar .booking-meta { margin: 0 0 .4rem }
-.booking-total { margin: 0 0 .85rem; font-size: .95rem; color: var(--muted) }
+.tour-estimate { grid-column: 1 / -1; padding: .8rem .9rem; border-inline-start: 2px solid var(--forest); background: var(--ivory); border-radius: 0 var(--radius-sm) var(--radius-sm) 0 }
+.tour-estimate p { margin: 0 }
+.tour-estimate-label { font-size: .88rem; font-weight: 700; color: var(--forest) }
+.tour-estimate-total { display: block; color: var(--forest); font-size: 1.25rem }
+.tour-estimate-formula { display: block; font-size: .875rem; color: var(--ink) }
+.tour-estimate .meta { margin-top: .35rem; font-size: .8rem }
+
 .tour-booking-form { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: .6rem; align-items: end; margin-top: .85rem }
 .tour-booking-form label { display: grid; gap: .25rem; font-size: .85rem; font-weight: 600; min-width: 0 }
 .tour-booking-form label input { width: 100%; min-width: 0; min-height: 44px; padding: .35rem .5rem; font: inherit; font-size: 1rem; color: var(--ink); background: var(--white); border: 1px solid var(--stroke-input); border-radius: var(--radius-sm) }
@@ -1161,8 +1168,8 @@ html { scroll-padding-block-end: var(--service-actions-clearance, 0px) }
 const localAssetUrls = html => html
   .replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + "@include('site.favicon')")
   .replaceAll('"/media/', '"/site-preview/media/')
-  .replaceAll('<link rel="stylesheet" href="/style.css">', '<link rel="stylesheet" href="/site-preview/style.css?v=20261218-132">')
-  .replaceAll('"/style.css"', '"/site-preview/style.css?v=20261218-132"')
+  .replaceAll('<link rel="stylesheet" href="/style.css">', '<link rel="stylesheet" href="/site-preview/style.css?v=20261218-133">')
+  .replaceAll('"/style.css"', '"/site-preview/style.css?v=20261218-133"')
   .replaceAll('"/preview.js"', '"/site-preview/preview.js"');
 
 const injectSeoHead = (html, alternate, alternatePath) => html

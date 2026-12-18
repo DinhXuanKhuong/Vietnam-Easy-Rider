@@ -242,10 +242,28 @@ class ApprovedContentLoadingTest extends TestCase
         $this->get('/vi')->assertOk()->assertSee('Tổng chi phí tour dự kiến: 4.000.000 ₫ / người');
 
         $dalat = Tour::query()->whereRelation('translations', 'slug', 'buon-ma-thuot-to-da-lat-2-days')->sole();
+        $tourEn = '/en/tours/buon-ma-thuot-to-da-lat-2-days';
+        $tourVi = '/vi/tour/buon-ma-thuot-di-da-lat-2-ngay';
+        $this->get($tourEn)->assertOk()->assertSee('>$160 USD</strong>', false);
+        $this->get($tourEn.'?party_size=2')->assertOk()
+            ->assertSee('>$320 USD</strong>', false)->assertSee('2 guests × 2 days × $80 USD')
+            ->assertSee('href="'.$tourVi.'/?party_size=2"', false);
+        $this->get($tourVi.'?party_size=2')->assertOk()->assertSee('>8.000.000 ₫</strong>', false);
+        foreach (['-2', '1.5', '21'] as $invalid) {
+            $this->get($tourEn.'?party_size='.$invalid)->assertOk()->assertSee('>$160 USD</strong>', false);
+        }
+        $inquiryUrl = '/en/contact?service=tours&tour-id='.$dalat->id.'&party_size=2';
+        $this->get($inquiryUrl.'&total=1&days=90')->assertOk()->assertSee('>$320 USD</strong>', false);
+
         $dalat->forceFill(['price_usd' => 90, 'price_vnd' => 2300000])->save();
         $this->get('/en/faq')->assertOk()->assertSee('$90 USD / person / day')
             ->assertSee('Estimated tour total: $180 USD per person')->assertDontSee('$80 USD');
         $this->get('/vi')->assertOk()->assertSee('Tổng chi phí tour dự kiến: 4.600.000 ₫ / người');
+        $this->get($inquiryUrl)->assertOk()->assertSee('>$360 USD</strong>', false);
+        $dalat->forceFill(['duration_days' => 1, 'duration_nights' => 0])->save();
+        $this->get($tourEn.'?party_size=2')->assertOk()->assertSee('>$180 USD</strong>', false);
+        $dalat->forceFill(['max_duration_days' => 2])->save();
+        $this->get($tourEn)->assertOk()->assertDontSee('data-tour-estimate', false);
 
         $dalat->forceFill(['quote_only' => true, 'price_usd' => null, 'price_vnd' => null])->save();
         $this->get('/en/faq')->assertOk()->assertSee('Price on request')->assertDontSee('Estimated tour total');
