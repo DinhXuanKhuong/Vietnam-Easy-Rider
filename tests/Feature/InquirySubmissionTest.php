@@ -118,9 +118,11 @@ class InquirySubmissionTest extends TestCase
         $this->assertSame($tour->id, $inquiry->snapshot['entity_id'] ?? null);
         $this->assertSame('Buon Ma Thuot to Da Lat', $inquiry->snapshot['title'] ?? null);
         $this->assertSame(2000000, $inquiry->snapshot['price_vnd'] ?? null);
+        $estimate = $inquiry->snapshot['cost_estimate'];
+        ksort($estimate);
         $this->assertSame([
-            'daily_rate' => 80, 'days' => 2, 'currency' => 'USD', 'converted' => false, 'guests' => 2, 'total' => 320,
-        ], $inquiry->snapshot['cost_estimate']);
+            'converted' => false, 'currency' => 'USD', 'daily_rate' => 80, 'days' => 2, 'guests' => 2, 'total' => 320,
+        ], $estimate);
 
         // Mutating tour price/title later does not affect saved inquiry snapshot.
         $tour->update(['price_vnd' => 3500000]);
