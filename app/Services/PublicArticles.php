@@ -210,6 +210,35 @@ class PublicArticles
                     ->whereHas('translations', fn (Builder $translation) => $translation->where('locale', $locale->value))));
     }
 
+    /** @return Collection<int, ArticleTranslation> */
+    public function destinationGuides(Locale $locale): Collection
+    {
+        return app(PublicCache::class)->remember('articles', "destinations:{$locale->value}", fn (): Collection => ArticleTranslation::query()
+            ->where('locale', $locale->value)
+            ->whereHas('article', fn (Builder $article) => $article->published()->whereNotNull('destination_key'))
+            ->with('article.cover.translations')
+            ->get()
+            ->sortBy(fn (ArticleTranslation $translation): int => array_search(
+                $translation->article->destination_key,
+                array_keys(__('destinations.names', locale: 'en')),
+                true,
+            ) ?: 0)
+            ->values());
+    }
+
+    /** @return \Illuminate\Support\Collection<int, \Illuminate\Support\Collection<int, ArticleTranslation>> */
+    public function destinationLinksByTour(Locale $locale): \Illuminate\Support\Collection
+    {
+        return app(PublicCache::class)->remember('articles', "destination_links:{$locale->value}", fn () => ArticleTranslation::query()
+            ->select(['article_translations.article_id', 'article_translations.title', 'article_translations.slug', 'article_tour.tour_id'])
+            ->join('article_tour', 'article_tour.article_id', '=', 'article_translations.article_id')
+            ->where('article_translations.locale', $locale->value)
+            ->whereHas('article', fn (Builder $article) => $article->published()->whereNotNull('destination_key'))
+            ->orderBy('article_translations.article_id')
+            ->get()
+            ->groupBy('tour_id'));
+    }
+
     public function invalidate(): void
     {
         app(PublicCache::class)->bump('articles');

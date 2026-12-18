@@ -82,7 +82,8 @@ class ArticlePageController
             'schemas' => $schemas,
         ]);
 
-        $response = response()->view('site.article-detail', [
+        $view = $article->destination_key === null ? 'site.article-detail' : 'site.destination-guide';
+        $response = response()->view($view, [
             'currentSection' => 'blog',
             'article' => $article,
             'language' => $locale,
@@ -96,6 +97,7 @@ class ArticlePageController
                 ? URL::temporarySignedRoute('filament.admin.articles.preview', now()->addMinutes(30), ['article' => $article, 'locale' => $alternate->value])
                 : ($alternateTranslation ? PublicArticles::url($alternate, $alternateTranslation->slug) : PublicArticles::indexUrl($alternate)),
             'relatedTours' => $preview ? collect() : $articles->relatedTours($article, $locale),
+            'destinationLinks' => $preview || $article->destination_key !== null ? collect() : $articles->destinationLinksByTour($locale),
             'relatedRentals' => $preview ? collect() : $articles->relatedRentals($article, $locale),
         ])->header('Cache-Control', $preview ? 'private, no-store' : 'public, no-cache');
 

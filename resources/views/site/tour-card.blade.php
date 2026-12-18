@@ -3,6 +3,7 @@
     $detail = \App\Services\PublicTours::url($language, $item->slug);
     $formattedPrice = app(\App\Support\PriceFormatter::class)->formatTour($ride, $language);
     $duration = $ride->durationLabel($language);
+    $guides = ($destinationLinks ?? null)?->get($ride->id) ?? collect();
     $highlights = $item->highlights
         ? array_slice($item->highlights, 0, 2)
         : $ride->stops->map(fn ($stop) => $stop->translations->first()?->name)->filter()->unique()->all();
@@ -46,5 +47,12 @@
             <strong class="tabular price-accent">{{ $formattedPrice ?? __('tours.quote') }}</strong>
         </p>
         <a class="text-link tour-details-link" href="{{ $detail }}" aria-label="{{ __('tours.view_details') }} · {{ $item->title }}">{{ __('tours.view_details') }} <span aria-hidden="true">→</span></a>
+        @if ($guides->isNotEmpty())
+            <ul class="tour-card-highlights" aria-label="{{ __('destinations.heading') }}">
+                @foreach ($guides as $guide)
+                    <li><a class="text-link" href="{{ \App\Services\PublicArticles::url($language, $guide->slug) }}">{{ $guide->title }}</a></li>
+                @endforeach
+            </ul>
+        @endif
     </div>
 </article>
