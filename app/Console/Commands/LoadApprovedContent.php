@@ -14,7 +14,8 @@ class LoadApprovedContent extends Command
         {--media-dir= : Optional override path to Owner-approved media assets}
         {--bmt-routes-only : Load only the countryside and Da Lat tour routes}
         {--multi-day-collection : Publish only the seven multi-day itineraries with pricing by request}
-        {--rental-fleet : Publish only the seven motorbikes from the original rental catalogue}';
+        {--rental-fleet : Publish only the seven motorbikes from the original rental catalogue}
+        {--da-lat-reviews : Import only the approved review excerpts from the original Da Lat website}';
 
     protected $description = 'Idempotently load Owner-approved bilingual content and structured drafts for launch review';
 
@@ -41,10 +42,17 @@ class LoadApprovedContent extends Command
         $routesOnly = (bool) $this->option('bmt-routes-only');
         $multiDay = (bool) $this->option('multi-day-collection');
         $rentalFleet = (bool) $this->option('rental-fleet');
-        if (count(array_filter([$routesOnly, $multiDay, $rentalFleet])) > 1) {
+        $daLatReviews = (bool) $this->option('da-lat-reviews');
+        if (count(array_filter([$routesOnly, $multiDay, $rentalFleet, $daLatReviews])) > 1) {
             $this->error('Choose one content import option.');
 
             return self::INVALID;
+        }
+
+        if ($daLatReviews) {
+            $this->info('Published '.$loader->loadDaLatReviews($owner).' new Da Lat review excerpts.');
+
+            return self::SUCCESS;
         }
 
         if ($rentalFleet) {

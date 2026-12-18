@@ -93,6 +93,7 @@ class TourPageController
             'alternateUrl' => $preview
                 ? URL::temporarySignedRoute('filament.admin.tours.preview', now()->addMinutes(30), ['tour' => $tour, 'locale' => $alternate->value])
                 : ($alternateTranslation ? PublicTours::url($alternate, $alternateTranslation->slug) : PublicTours::indexUrl($alternate)),
+            'tourReviews' => $preview ? collect() : app(PublicPages::class)->tourReviews($locale, $tour->id),
             'relatedFaqs' => $preview ? collect() : app(PublicPages::class)->faqs($locale)
                 ->filter(fn ($item) => $item->faq->tour_id === $tour->id
                     || ($item->faq->tour_id === null && $item->faq->group === FaqGroup::Booking))

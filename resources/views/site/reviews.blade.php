@@ -22,28 +22,9 @@
                 </div>
             </div>
         @else
-            <div class="cards" id="review-results">
+            <div class="guest-quotes" id="review-results">
                 @foreach ($results as $item)
-                    <article class="card review-card">
-                        <div class="card-body">
-                            <p class="meta">
-                                {{ $item->review->display_name }}
-                                @if ($item->review->rating)
-                                    · {{ __('site.reviews.rating', ['rating' => $item->review->rating]) }}
-                                @endif
-                                @if ($item->review->reviewed_on)
-                                    · {{ $item->review->reviewed_on->format('M j, Y') }}
-                                @endif
-                            </p>
-                            <blockquote>“{{ $item->quote }}”</blockquote>
-                            @if ($item->review->source_label)
-                                <p class="meta">{{ $item->review->source_label }}</p>
-                            @endif
-                            @if ($item->review->source_url)
-                                <a class="text-link" href="{{ $item->review->source_url }}" rel="noopener noreferrer">{{ __('site.reviews.source_link') }}</a>
-                            @endif
-                        </div>
-                    </article>
+                    @include('site.review-card')
                 @endforeach
             </div>
 

@@ -10,13 +10,14 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class ManageReview
 {
     public const CACHE_KEY = 'site.reviews';
 
-    private const TRANSLATION_FIELDS = ['quote'];
+    private const TRANSLATION_FIELDS = ['quote', 'route_context'];
 
     public function save(User $actor, array $data, ?Review $existing = null): Review
     {
@@ -42,11 +43,19 @@ class ManageReview
                 'sort_order' => ['required', 'integer', 'min:0', 'max:65535'],
                 'is_featured' => ['boolean'],
                 'is_visible' => ['boolean'],
+                'branch' => ['nullable', Rule::in(Review::BRANCHES)],
+                'tour_id' => ['nullable', 'integer', 'exists:tours,id'],
             ])->validate();
 
             $wasVisible = (bool) $review->is_visible;
 
             $review->fill(Arr::only($data, $review->getFillable()));
+            if ($review->source_url === Review::DA_LAT_MAP) {
+                $review->branch = 'da_lat';
+            }
+            if ($review->branch !== 'buon_ma_thuot' && $review->tour_id !== null) {
+                throw ValidationException::withMessages(['tour_id' => 'Only assign a tour when the guest reviewed that exact Buon Ma Thuot departure.']);
+            }
             $review->forceFill(['is_visible' => $wantsVisible])->save();
 
             $this->saveTranslations($review, $data);
@@ -54,6 +63,10 @@ class ManageReview
             if ($wantsVisible) {
                 $review->load('translations');
                 $errors = [];
+
+                if ($review->tour_id !== null && ! $review->tour()->published()->exists()) {
+                    $errors['tour_id'] = 'Choose a published tour.';
+                }
 
                 if (! $review->hasEvidence()) {
                     $errors['source_url'] = 'Add a verified source URL or a guest consent reference before publishing.';
@@ -76,6 +89,8 @@ class ManageReview
                 'from_visible' => $wasVisible,
                 'to_visible' => $wantsVisible,
                 'is_featured' => (bool) $review->is_featured,
+                'branch' => $review->branch,
+                'tour_id' => $review->tour_id,
                 'has_evidence' => $review->hasEvidence(),
             ]);
 

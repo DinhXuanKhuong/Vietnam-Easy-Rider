@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Actions\ManageReview;
 use App\Actions\ManageSiteSettings;
 use App\Actions\StoreMedia;
 use App\Enums\AdminRole;
@@ -20,6 +21,7 @@ use App\Models\Review;
 use App\Models\SiteSetting;
 use App\Models\Tour;
 use App\Models\TourCategory;
+use App\Models\TourPublicSlug;
 use App\Models\User;
 use App\Services\SiteSettings;
 use App\Support\SeoHead;
@@ -291,6 +293,7 @@ class PublicPagesAndSearchTest extends TestCase
         // Visible vs hidden review.
         $visibleReview = Review::factory()->visible()->create([
             'display_name' => 'Public Rider',
+            'branch' => 'buon_ma_thuot',
             'source_url' => 'https://maps.google.com/?cid=555',
             'consent_reference' => 'INTERNAL-CONSENT-TOKEN-999',
         ]);
@@ -329,6 +332,57 @@ class PublicPagesAndSearchTest extends TestCase
             ->assertSee('action="/vi/tour/"', false)
             ->assertSee('Tour Tây Nguyên Công Khai')
             ->assertSee('Đánh giá hiển thị công khai.');
+    }
+
+    public function test_branch_reviews_and_guide_sections_show_only_relevant_content(): void
+    {
+        $owner = User::factory()->create(['admin_role' => AdminRole::Owner]);
+        $manager = app(ManageReview::class);
+        $tour = Tour::query()->create([
+            'region_id' => Region::query()->create()->id,
+            'tour_category_id' => TourCategory::query()->create()->id,
+            'duration_days' => 2,
+        ]);
+        $tour->forceFill(['status' => PublishStatus::Published, 'published_at' => now()->subHour()])->save();
+        foreach (['en' => 'test-review-route', 'vi' => 'tuyen-kiem-thu'] as $locale => $slug) {
+            $tour->translations()->create(['locale' => $locale, 'slug' => $slug, 'title' => 'Test ride']);
+            TourPublicSlug::query()->create(['tour_id' => $tour->id, 'locale' => $locale, 'slug' => $slug]);
+        }
+
+        $this->get('/en')->assertOk()->assertSee('Meet your riders')
+            ->assertDontSee('featured-guest-reviews', false);
+        $this->get('/en/tours/test-review-route')->assertOk()->assertDontSee('tour-guest-reviews', false);
+
+        $manager->save($owner, [
+            'display_name' => 'Da Lat fixture',
+            'source_url' => Review::DA_LAT_MAP,
+            'branch' => 'buon_ma_thuot',
+            'is_visible' => true,
+            'sort_order' => 10,
+            'en' => ['quote' => 'Da Lat-only review fixture.'],
+            'vi' => ['quote' => 'Đánh giá thử từ Đà Lạt.'],
+        ]);
+        $this->get('/en')->assertOk()->assertSee('Reviews from our Da Lat team')->assertSee('Da Lat-only review fixture.');
+        $this->get('/vi/tour/tuyen-kiem-thu')->assertOk()->assertDontSee('Đánh giá thử từ Đà Lạt.');
+
+        foreach ([1, 2] as $index) {
+            $manager->save($owner, [
+                'display_name' => 'Tour test guest '.$index,
+                'source_url' => 'https://example.test/verified/'.$index,
+                'branch' => 'buon_ma_thuot',
+                'tour_id' => $tour->id,
+                'is_visible' => true,
+                'sort_order' => 10,
+                'en' => ['quote' => 'Specific route review '.$index],
+                'vi' => ['quote' => 'Đánh giá đúng tuyến '.$index],
+            ]);
+        }
+        $this->get('/en')->assertOk()->assertSee('Reviews from Buon Ma Thuot')
+            ->assertSee('Specific route review 1')->assertDontSee('Da Lat-only review fixture.');
+        $this->get('/vi/tour/tuyen-kiem-thu')->assertOk()->assertSee('Đánh giá đúng tuyến 1')
+            ->assertSee('Đánh giá đúng tuyến 2')->assertDontSee('Đánh giá thử từ Đà Lạt.');
+        $this->get('/en/reviews')->assertOk()->assertSee('Da Lat-only review fixture.')
+            ->assertSee('Specific route review 1');
     }
 
     public function test_brand_pages_reviews_and_faq_enforce_visibility_privacy_and_sanitization(): void

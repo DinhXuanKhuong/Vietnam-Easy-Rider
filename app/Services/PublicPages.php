@@ -109,7 +109,7 @@ class PublicPages
     /** @return array<string, mixed> */
     public function homeData(Locale $locale): array
     {
-        return app(PublicCache::class)->remember('home', "data:v3:{$locale->value}", function () use ($locale): array {
+        return app(PublicCache::class)->remember('home', "data:v4:{$locale->value}", function () use ($locale): array {
             $settings = app(SiteSettings::class)->all();
             $now = now();
 
@@ -166,17 +166,10 @@ class PublicPages
                 ->limit(3)
                 ->get();
 
-            $featuredReviews = ReviewTranslation::query()->select('review_translations.*')
-                ->join('reviews', 'reviews.id', '=', 'review_translations.review_id')
-                ->where('review_translations.locale', $locale->value)
-                ->where('reviews.is_visible', true)
-                ->with('review')
-                ->orderByDesc('reviews.is_featured')
-                ->orderBy('reviews.sort_order')
-                ->orderByDesc('reviews.reviewed_on')
-                ->orderByDesc('reviews.id')
-                ->limit(3)
-                ->get();
+            $featuredReviews = $this->reviewQuery($locale)->where('reviews.branch', 'buon_ma_thuot')->limit(3)->get();
+            if ($featuredReviews->isEmpty()) {
+                $featuredReviews = $this->reviewQuery($locale)->where('reviews.branch', 'da_lat')->limit(3)->get();
+            }
 
             $featuredFaqs = FaqTranslation::query()->select('faq_translations.*')
                 ->join('faqs', 'faqs.id', '=', 'faq_translations.faq_id')
@@ -210,7 +203,7 @@ class PublicPages
         if ($page <= 10) {
             $payload = app(PublicCache::class)->remember(
                 'reviews',
-                "list:{$locale->value}:p{$page}",
+                "list:v2:{$locale->value}:p{$page}",
                 function () use ($locale, $page): array {
                     $paginator = $this->runReviewsQuery($locale, $page);
 
@@ -299,17 +292,32 @@ class PublicPages
         return $cached instanceof Media ? $cached : null;
     }
 
+    public function tourReviews(Locale $locale, int $tourId): Collection
+    {
+        return $this->reviewQuery($locale)
+            ->where('reviews.branch', 'buon_ma_thuot')
+            ->where('reviews.tour_id', $tourId)
+            ->limit(3)->get();
+    }
+
     private function runReviewsQuery(Locale $locale, int $page): LengthAwarePaginator
+    {
+        return $this->reviewQuery($locale)->paginate(12, ['*'], 'page', $page);
+    }
+
+    private function reviewQuery(Locale $locale): Builder
     {
         return ReviewTranslation::query()->select('review_translations.*')
             ->join('reviews', 'reviews.id', '=', 'review_translations.review_id')
             ->where('review_translations.locale', $locale->value)
             ->where('reviews.is_visible', true)
+            ->where(fn (Builder $query) => $query->whereNotNull('reviews.source_url')->orWhereNotNull('reviews.consent_reference'))
+            ->where(fn (Builder $query) => $query->whereNull('reviews.tour_id')
+                ->orWhereHas('review.tour', fn (Builder $tour) => $tour->published()))
             ->with('review')
             ->orderByDesc('reviews.is_featured')
             ->orderBy('reviews.sort_order')
             ->orderByDesc('reviews.reviewed_on')
-            ->orderByDesc('reviews.id')
-            ->paginate(12, ['*'], 'page', $page);
+            ->orderByDesc('reviews.id');
     }
 }
