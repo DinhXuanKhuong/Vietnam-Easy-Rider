@@ -6,6 +6,7 @@ use App\Enums\InquiryService;
 use App\Enums\InquiryStatus;
 use App\Enums\Locale;
 use App\Enums\OutboxState;
+use App\Services\PublicTours;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -55,7 +56,9 @@ class Inquiry extends Model
     {
         $locale = $this->locale->value;
         $details = $this->snapshot['details'] ?? [];
-        $rows = [];
+        $rows = isset($details['custom_plan'])
+            ? PublicTours::plannerRows($details['custom_plan'], $this->locale)
+            : [];
         $pickup = $details['pickup'] ?? null;
         $dropoff = $this->snapshot['end_location'] ?? null;
         if (filled($pickup)) {

@@ -20,6 +20,42 @@ use Illuminate\Support\Str;
 
 class PublicTours
 {
+    public const PLANNER_DESTINATIONS = ['da_lat', 'nha_trang', 'hoi_an', 'mui_ne', 'mang_den', 'other'];
+
+    public const PLANNER_DURATIONS = ['1', '2-3', '4-5', '6+'];
+
+    public const PLANNER_INTERESTS = ['waterfalls', 'coffee', 'food', 'mountains', 'culture', 'photography'];
+
+    public static function plannerSlug(Locale $locale): string
+    {
+        return $locale === Locale::English ? 'plan-your-tour' : 'thiet-ke-hanh-trinh';
+    }
+
+    public static function plannerUrl(Locale $locale): string
+    {
+        return route('site.page', ['locale' => $locale->value, 'page' => self::plannerSlug($locale)], absolute: false);
+    }
+
+    public static function plannerRows(array $plan, Locale $locale): array
+    {
+        $key = $locale->value;
+        $destination = $plan['destination'] === 'other'
+            ? $plan['other']
+            : __('planner.destinations.'.$plan['destination'], [], $key);
+        $rows = [
+            __('planner.destination', [], $key) => $destination,
+            __('planner.duration', [], $key) => __('planner.durations.'.$plan['duration'], [], $key),
+        ];
+        if ($plan['interests'] !== []) {
+            $rows[__('planner.interests_label', [], $key)] = implode(', ', array_map(
+                fn (string $interest): string => __('planner.interests.'.$interest, [], $key),
+                $plan['interests'],
+            ));
+        }
+
+        return $rows;
+    }
+
     /** @var list<string> */
     private const CARD_COLUMNS = [
         'tour_translations.id',

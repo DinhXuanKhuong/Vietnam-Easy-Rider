@@ -1,0 +1,37 @@
+<?php
+
+return [
+    'title' => 'Plan a custom tour',
+    'intro' => 'Build a ride starting in Buon Ma Thuot. Our team will suggest an itinerary and send you a personal quote.',
+    'entry' => 'Plan a custom tour',
+    'empty_prompt' => 'Have another route in mind? Tell us where you would like to ride.',
+    'steps' => 'Planner steps',
+    'choose_format' => 'Choose a riding format',
+    'progress' => 'Step :step of 4',
+    'destination' => 'Destination',
+    'duration' => 'Days on the road',
+    'interests_label' => 'Interests',
+    'contact' => 'Trip details and contact',
+    'choose_destination' => 'Where would you like to go?',
+    'choose_duration' => 'How long would you like to ride?',
+    'choose_interests' => 'What would you like to explore?',
+    'interest_hint' => 'Choose any that interest you.',
+    'other_destination' => 'Your preferred destination',
+    'review' => 'Your trip at a glance',
+    'next' => 'Continue',
+    'back' => 'Back',
+    'send' => 'Send custom tour request',
+    'submitting' => 'Sending your request…',
+    'contact_hint' => 'Enter an email address or an international phone number.',
+    'note' => 'Notes for our team (optional)',
+    'success' => 'Your custom tour request has been received.',
+    'destinations' => [
+        'da_lat' => 'Da Lat', 'nha_trang' => 'Nha Trang', 'hoi_an' => 'Hoi An',
+        'mui_ne' => 'Mui Ne', 'mang_den' => 'Mang Den', 'other' => 'Somewhere else',
+    ],
+    'durations' => ['1' => '1 day', '2-3' => '2–3 days', '4-5' => '4–5 days', '6+' => '6 days or more'],
+    'interests' => [
+        'waterfalls' => 'Waterfalls', 'coffee' => 'Coffee', 'food' => 'Local food',
+        'mountains' => 'Mountain passes', 'culture' => 'Local culture', 'photography' => 'Photography',
+    ],
+];

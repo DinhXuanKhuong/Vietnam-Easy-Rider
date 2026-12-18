@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Actions\SubmitInquiry;
 use App\Enums\Locale;
 use App\Http\Requests\StoreInquiryRequest;
+use App\Services\PublicTours;
 use Illuminate\Http\RedirectResponse;
 
 class InquiryController
@@ -17,9 +18,10 @@ class InquiryController
             'page' => $language->contactPage(),
         ], absolute: false);
 
-        $inquiry = $submitInquiry->handle($language, $request->validated());
+        $data = $request->validated();
+        $inquiry = $submitInquiry->handle($language, $data);
 
-        return redirect($contact)
+        return redirect(($data['planner'] ?? null) === '1' ? PublicTours::plannerUrl($language) : $contact)
             ->with('inquiry_received', true)
             ->with('inquiry_reference', $inquiry->public_reference)
             ->header('Cache-Control', 'private, no-store');

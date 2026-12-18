@@ -143,6 +143,53 @@ class InquirySubmissionTest extends TestCase
             ->assertSee($inquiry->public_reference);
     }
 
+    public function test_custom_itinerary_validates_retries_and_preserves_localized_choices(): void
+    {
+        Mail::fake();
+        foreach (['en' => 'plan-your-tour', 'vi' => 'thiet-ke-hanh-trinh'] as $locale => $slug) {
+            $page = '/'.$locale.'/'.$slug;
+            $url = '/'.$locale.'/inquiries';
+            $this->get($page)->assertOk()->assertHeader('X-Robots-Tag', 'noindex, nofollow')
+                ->assertSee('data-tour-planner', false);
+            $this->get('/'.$locale)->assertOk()->assertSee($page);
+
+            $fixture = [
+                'request_id' => (string) Str::uuid(),
+                'service' => 'tours',
+                'planner' => '1',
+                'planner_destination' => 'other',
+                'planner_other' => 'Dak Nong test destination',
+                'planner_duration' => '4-5',
+                'planner_interests' => ['coffee', 'mountains', 'photography'],
+                'name' => 'Planner test guest',
+                'email' => 'planner@example.test',
+                'riding_format' => 'easy_rider',
+                'party_size' => 3,
+                'start_date' => now()->addWeek()->toDateString(),
+                'consent' => '1',
+            ];
+            $this->post($url, [...$fixture, 'start_date' => now()->subDay()->toDateString(), 'name' => '', 'planner_other' => '<b></b>', 'planner_interests' => ['not-a-choice']])
+                ->assertRedirect($page)->assertSessionHasErrors(['start_date', 'name', 'planner_other', 'planner_interests.0']);
+            $this->get($page)->assertOk()->assertSee('value="4-5" required checked', false)->assertDontSee('http://planner@example.test');
+
+            $this->post($url, $fixture)->assertRedirect($page)->assertSessionHas('inquiry_received', true);
+            $this->post($url, $fixture)->assertRedirect($page)->assertSessionHas('inquiry_received', true);
+            $this->get($page)->assertOk()->assertSee('VER-')->assertDontSee('data-tour-planner', false);
+
+            $inquiry = Inquiry::query()->where('request_id', $fixture['request_id'])->sole();
+            $this->assertNull($inquiry->tour_id);
+            $this->assertSame(3, $inquiry->party_size);
+            $this->assertSame('4-5', $inquiry->snapshot['details']['custom_plan']['duration']);
+            $this->assertCount(2, $inquiry->outboxEntries);
+            $this->assertContains('Dak Nong test destination', $inquiry->serviceDetails());
+            $this->assertContains($locale === 'en' ? 'Coffee, Mountain passes, Photography' : 'Cà phê, Cung đường đèo, Chụp ảnh', $inquiry->serviceDetails());
+        }
+
+        $this->assertDatabaseCount('inquiries', 2);
+        $this->assertDatabaseCount('notification_outbox', 4);
+        Mail::assertNothingSent();
+    }
+
     public function test_rental_lessons_and_phone_only_general_inquiries_work_with_proper_snapshots_and_outbox(): void
     {
         // 1. Rental inquiry with start_date and end_date.

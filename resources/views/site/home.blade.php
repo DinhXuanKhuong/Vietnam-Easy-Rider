@@ -76,6 +76,7 @@
             </label>
             <button class="button" type="submit">{{ __('site.home.picker_cta') }}</button>
         </form>
+        <a class="text-link planner-entry" href="{{ \App\Services\PublicTours::plannerUrl($language) }}">{{ __('planner.entry') }}</a>
     </section>
 
     @if ($featuredTours->isNotEmpty())

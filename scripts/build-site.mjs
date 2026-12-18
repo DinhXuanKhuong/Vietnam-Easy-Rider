@@ -18,6 +18,7 @@ await Promise.all([
   cp(join(root, 'resources/js/tour-filters.js'), join(assets, 'tour-filters.js')),
   cp(join(root, 'resources/js/service-actions.js'), join(assets, 'service-actions.js')),
   cp(join(root, 'resources/js/tour-estimate.js'), join(assets, 'tour-estimate.js')),
+  cp(join(root, 'resources/js/tour-planner.js'), join(assets, 'tour-planner.js')),
   cp(join(preview, 'fonts'), join(assets, 'fonts'), { recursive: true }),
 ]);
 
@@ -325,6 +326,39 @@ html { scroll-padding-block-end: var(--service-actions-clearance, 0px) }
 }
 @media (min-width: 34rem) and (max-width: 48rem) {
   .service-actions-booking { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center }
+}
+
+/* Custom itinerary planner */
+.planner-shell { max-width: 49rem }
+.planner-intro { max-width: 40rem; margin-bottom: 1.5rem }
+.planner-intro p { font-size: 1.05rem; color: var(--muted) }
+.planner-form { min-width: 0 }
+.planner-progress { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; margin: 0 0 .65rem; padding: 0; list-style: none }
+.planner-progress li { display: grid; gap: .3rem; padding-top: .5rem; border-top: 2px solid var(--sand); color: var(--muted); font-size: .83rem; line-height: 1.4; overflow-wrap: anywhere }
+.planner-progress li span { font-weight: 700 }
+.planner-progress [aria-current="step"] { border-color: var(--terracotta); color: var(--forest); font-weight: 700 }
+.planner-step { display: grid; min-width: 0; gap: .85rem; padding: 0; margin: 0 0 .75rem; border: 0 }
+.planner-step legend { margin-bottom: .7rem; font: 600 clamp(1.3rem, 3vw, 1.65rem)/1.25 var(--display); color: var(--forest); scroll-margin-top: 6rem }
+.planner-step > p { margin: 0 }
+.planner-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem }
+.planner-options .planner-option { display: flex; align-items: center; gap: .55rem; min-height: 52px; padding: .65rem .7rem; border: 1px solid var(--stroke-input); border-radius: var(--radius-sm); background: var(--white); cursor: pointer }
+.planner-option:has(input:checked) { background: var(--ivory); border-color: var(--forest) }
+.planner-options .planner-option input { width: 1.05rem; height: 1.05rem; min-height: 0; flex: none; margin: 0; accent-color: var(--forest) }
+.planner-option span { overflow-wrap: anywhere }
+.planner-summary { padding: .8rem 1rem; background: var(--ivory); border-inline-start: 2px solid var(--forest); margin-bottom: .2rem }
+.planner-summary h2 { font-size: 1.15rem }
+.planner-summary dl { margin: .4rem 0 0 }
+.planner-summary dl div { display: grid; grid-template-columns: minmax(6rem, 1fr) 2fr; gap: .55rem }
+.planner-summary dd { margin: 0; overflow-wrap: anywhere }
+.planner-summary dt { font-weight: 600 }
+.planner-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem }
+.planner-actions button { min-height: 44px }
+.planner-entry { display: inline-flex; align-items: center; min-height: 44px; margin-top: .2rem }
+.planner-form [hidden] { display: none }
+@media (max-width: 28rem) {
+  .planner-progress { gap: .38rem }
+  .planner-progress li { font-size: .78rem }
+  .planner-actions button { flex: 1 1 auto }
 }
 
 /* Guides and guest reviews */
@@ -1168,8 +1202,8 @@ html { scroll-padding-block-end: var(--service-actions-clearance, 0px) }
 const localAssetUrls = html => html
   .replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + "@include('site.favicon')")
   .replaceAll('"/media/', '"/site-preview/media/')
-  .replaceAll('<link rel="stylesheet" href="/style.css">', '<link rel="stylesheet" href="/site-preview/style.css?v=20261218-133">')
-  .replaceAll('"/style.css"', '"/site-preview/style.css?v=20261218-133"')
+  .replaceAll('<link rel="stylesheet" href="/style.css">', '<link rel="stylesheet" href="/site-preview/style.css?v=20261218-134">')
+  .replaceAll('"/style.css"', '"/site-preview/style.css?v=20261218-134"')
   .replaceAll('"/preview.js"', '"/site-preview/preview.js"');
 
 const injectSeoHead = (html, alternate, alternatePath) => html
