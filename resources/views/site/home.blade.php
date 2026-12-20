@@ -189,7 +189,7 @@
     <section class="wrap section section-compact-top">
         <div class="story-card home-story">
             <figure class="vintage-frame">
-                <img src="/site-preview/media/vintage-easy-rider-hero.webp" alt="{{ __('site.home.archive_alt') }}" width="604" height="403" loading="lazy" decoding="async">
+                <img src="/site-preview/media/about-easy-rider-archive.png" alt="{{ __('site.home.archive_alt') }}" width="604" height="403" loading="lazy" decoding="async">
             </figure>
             <div>
                 <h2>{{ __('site.home.story_heading') }}</h2>

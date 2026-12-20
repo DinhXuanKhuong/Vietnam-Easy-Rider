@@ -556,7 +556,12 @@ html { scroll-padding-block-end: var(--service-actions-clearance, 0px) }
 .home-destinations { list-style: none; margin: 0; padding: 0 }
 .home-destinations .browse-chip { min-height: 44px }
 .home-reasons ul { margin-bottom: 0 }
-.home-story { align-items: center; gap: clamp(1rem, 4vw, 2.5rem) }
+.story-card.home-story {
+  max-width: none;
+  align-items: start;
+  gap: clamp(1.25rem, 4vw, 2.5rem);
+  padding: clamp(1.25rem, 3.5vw, 2.25rem);
+}
 
 /* Archival photograph mat & caption */
 .vintage-frame {
@@ -1202,7 +1207,7 @@ html { scroll-padding-block-end: var(--service-actions-clearance, 0px) }
 const localAssetUrls = html => html
   .replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + "@include('site.favicon')")
   .replaceAll('"/media/', '"/site-preview/media/')
-  .replaceAll('<link rel="stylesheet" href="/style.css">', '<link rel="stylesheet" href="/site-preview/style.css?v=20261218-134">')
+  .replaceAll('<link rel="stylesheet" href="/style.css">', '<link rel="stylesheet" href="/site-preview/style.css?v=20261220-168">')
   .replaceAll('"/style.css"', '"/site-preview/style.css?v=20261218-134"')
   .replaceAll('"/preview.js"', '"/site-preview/preview.js"');
 
