@@ -26,6 +26,6 @@
          alt="{{ $alt }}"
          width="{{ $chosen['width'] }}"
          height="{{ $chosen['height'] }}"
-         @if (! empty($eager)) loading="eager" fetchpriority="high" @else loading="lazy" @endif
+         @if (! empty($eager)) loading="eager" fetchpriority="high" @elseif (! empty($nearFold)) loading="eager" @else loading="lazy" @endif
          decoding="async">
 @endif

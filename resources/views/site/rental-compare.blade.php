@@ -1,12 +1,12 @@
-<section class="rental-compare" id="rental-compare" aria-labelledby="rental-compare-heading">
-    <h2 id="rental-compare-heading">{{ __('rentals.compare') }}</h2>
+<details class="rental-compare" id="rental-compare" @if ($selected) open @endif>
+    <summary id="rental-compare-heading">{{ __('rentals.compare') }}</summary>
     <form class="rental-controls" method="get" action="{{ \App\Services\PublicRentals::indexUrl($language) }}#rental-compare">
         @foreach ($filters as $key => $value)
             <input type="hidden" name="{{ $key }}" value="{{ $value }}">
         @endforeach
         @foreach (['bike_a' => 'first_bike', 'bike_b' => 'second_bike'] as $key => $label)
             <label>{{ __('rentals.'.$label) }}
-                <select name="{{ $key }}" required>
+                <select name="{{ $key }}" required aria-required="true">
                     <option value="">{{ __('rentals.choose_bike') }}</option>
                     @foreach ($comparisonOptions as $id => $name)
                         <option value="{{ $id }}" @selected(($selected[$key] ?? null) === $id)>{{ $name }}</option>
@@ -67,4 +67,4 @@
     @elseif ($selected)
         <p role="status">{{ __('rentals.compare_invalid') }}</p>
     @endif
-</section>
+</details>

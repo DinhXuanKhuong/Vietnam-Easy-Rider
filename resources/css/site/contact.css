@@ -1,0 +1,90 @@
+/* Hallmark · component: inquiry · genre: editorial · theme: brand · redesign: full · v2.0.0 */
+/* Keep the selected ride above the dates and keep secondary channels easy to scan. */
+.contact-header h1 { font-size: clamp(2rem, 4vw, 3.5rem) }
+.contact-header p { font-size: 1rem; max-width: 72ch }
+.inquiry-switcher {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .5rem;
+  margin-bottom: 1.5rem;
+}
+.inquiry-switcher .browse-chip {
+  justify-content: center;
+  padding: .5rem .25rem;
+  text-align: center;
+  font-size: .875rem;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 2px solid var(--sand);
+  background: none;
+}
+.inquiry-switcher .browse-chip[aria-current="page"],
+.inquiry-switcher .browse-chip:hover {
+  color: var(--terracotta);
+  border-color: currentColor;
+  background: none;
+  text-decoration: none;
+}
+.inquiry-switcher .browse-chip:focus-visible { outline: 3px solid var(--forest); outline-offset: 2px }
+#live-inquiry, .contact-aside .aside-card {
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  min-width: 0;
+}
+#live-inquiry h2 { font-size: clamp(1.55rem, 2.4vw, 2rem); margin-bottom: .5rem }
+#live-inquiry fieldset { margin-top: 1.25rem }
+#live-inquiry .form-row { align-items: start }
+#live-inquiry .form-field label { grid-template-columns: minmax(0, 1fr) }
+#live-inquiry :is(input:not([type="checkbox"]), select, textarea) {
+  min-width: 0;
+  min-height: 46px;
+  font-weight: 400;
+  border-color: var(--stroke-input);
+}
+#live-inquiry [aria-invalid="true"] { outline: 2px solid var(--terracotta) }
+#live-inquiry [aria-invalid="true"]:focus-visible { outline: 3px solid var(--forest) }
+#live-inquiry .meta, .inquiry-confirmation {
+  color: var(--muted);
+  font-size: var(--text-small);
+  font-weight: 400;
+}
+.inquiry-confirmation { margin: 0; text-align: center; max-width: none }
+.inquiry-extras { border-block: 1px solid var(--sand) }
+.inquiry-extras summary {
+  min-height: 44px;
+  padding-block: .65rem;
+  font-size: .95rem;
+  font-weight: 600;
+  color: var(--forest);
+  cursor: pointer;
+}
+.inquiry-extras summary:hover { color: var(--terracotta) }
+.inquiry-extras[open] { padding-bottom: 1rem }
+.contact-aside {
+  min-width: 0;
+  border-inline-start: 1px solid var(--sand);
+  padding-inline-start: clamp(1.5rem, 3vw, 2.5rem);
+}
+.contact-aside .aside-quick-buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: 1rem }
+.contact-aside .button { padding-inline: .5rem; min-height: 44px }
+.contact-aside .contact-channels li { grid-template-columns: 6rem minmax(0, 1fr); align-items: baseline }
+.contact-aside a { display: inline-flex; align-items: center; min-height: 44px }
+.contact-aside .contact-directions { font-size: .9rem }
+.contact-social { display: flex; flex-wrap: wrap; gap: 1rem; font-size: var(--text-small) }
+.contact-aside .aside-policy { border-top: 1px solid var(--sand); padding-top: 1.25rem }
+
+@media (max-width: 57rem) {
+  .contact-aside { border-inline-start: 0; border-top: 1px solid var(--sand); padding: 1.5rem 0 0 }
+}
+.form .consent, .form-hint { font-weight: 400 }
+.contact-channels-light a { font-weight: 600 }
+
+@media (max-width: 70rem) {
+  .inquiry-switcher { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem .5rem }
+}
+@media (max-width: 40rem) {
+  .contact-aside .contact-channels li { grid-template-columns: minmax(0, 1fr); gap: 0 }
+}

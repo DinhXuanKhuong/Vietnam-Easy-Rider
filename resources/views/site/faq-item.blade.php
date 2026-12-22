@@ -13,7 +13,7 @@
             $tourUrl = \App\Services\PublicTours::url($language, $faqTourTranslation->slug);
         @endphp
         @if ($rate)
-            <p>{{ $rate }}@if ($total) · {{ $total }}@endif</p>
+            <p>{{ $rate }}@if ($total)<br>{{ $total }}@endif</p>
             @if ($faqTourTranslation->included)
                 <ul>
                     @foreach ($faqTourTranslation->included as $inclusion)

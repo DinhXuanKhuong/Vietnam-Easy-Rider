@@ -59,7 +59,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @include('site.seo-head')
     @include('site.favicon')
-    <link rel="stylesheet" href="/site-preview/style.css?v=20261218-134">
+    <link rel="stylesheet" href="/site-preview/style.css?v=20261222-170">
     <script src="/site-preview/preview.js" defer></script>
     @stack('page-scripts')
 </head>
@@ -72,7 +72,12 @@
         </a>
         <nav class="desktop" aria-label="{{ __('site.menu') }}">
             @foreach ($navItems as $item)
-                <a href="{{ $item['href'] }}" @if (($currentSection ?? '') === $item['key']) aria-current="page" @endif>{{ $item['label'] }}</a>
+                <a href="{{ $item['href'] }}" class="nav-{{ $item['key'] }}" @if (($currentSection ?? '') === $item['key']) aria-current="page" @endif>
+                    @if ($item['key'] === 'search')
+                        @include('site.search-icon')
+                    @endif
+                    {{ $item['label'] }}
+                </a>
             @endforeach
         </nav>
         <div class="masthead-actions">
@@ -200,11 +205,11 @@
             <div class="footer-lang" aria-label="{{ __('site.language') }}">
                 @if ($language === Locale::English)
                     <span aria-current="true">English</span>
-                    <span class="sep" aria-hidden="true">·</span>
+                    <span class="sep" aria-hidden="true">/</span>
                     <a href="{{ $alternateUrl }}" lang="vi" hreflang="vi">Tiếng Việt</a>
                 @else
                     <a href="{{ $alternateUrl }}" lang="en" hreflang="en">English</a>
-                    <span class="sep" aria-hidden="true">·</span>
+                    <span class="sep" aria-hidden="true">/</span>
                     <span aria-current="true">Tiếng Việt</span>
                 @endif
             </div>

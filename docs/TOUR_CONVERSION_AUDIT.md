@@ -1,0 +1,31 @@
+# Tour discovery and inquiries
+
+Issue #170 compares the English and Vietnamese public site with dev at `9cad2fa`. The review used local data, approved copy and existing photography. No production traffic or customer data was inspected. These findings describe what travelers can see and do. The effect on sales and organic search remains unmeasured.
+
+## Where travelers had to work harder
+
+| Page | Observation | What changed |
+| --- | --- | --- |
+| Home | The group photo introduced the team but left the landscape small. Separate lines repeated the guide benefit. | A wide photograph shows the ride. One sentence explains the local guide and deposit policy. Travelers can choose a destination and duration, ask on WhatsApp or request a custom trip. |
+| Tour results | Rates sat below supporting details. Repeated “View details” links gave little information about the next page. | The rate follows the route name. A labeled itinerary link identifies the trip. Duration, quick filters and detailed filters stay available. |
+| Tour detail | Visitors on a phone had to move between route information and the request action. A floating contact control could overlap the form. | Dates and party size are grouped with pricing and the request button. The floating contact control yields to the form. Itineraries, inclusions and conditions remain available. |
+| Inquiry | The generic service heading made the selected route harder to check. Optional information competed with the first required fields. | The selected trip is the heading. Pickup and riding format expand on demand, including on validation errors or when prefilled. The team still confirms availability. |
+| Rentals | Comparison and filter controls pushed bikes down the page. | Visitors see daily rates and availability actions earlier. Filter and comparison tools use native disclosures and preserve selections. |
+| Search and sharing | Category metadata saved by editors was ignored. Paged titles repeated and a hero could be used as the organization logo. | Use category overrides, localize catalog titles and page numbers, separate the logo from the share image and keep published media checks. |
+
+The old home page made the riders more prominent. Their group photo now accompanies the team. The existing archive frame appears in the story as WebP. The hero source is 900 × 600 and looks softer on large screens. A wider original of the same scene with the motorbike on the right would improve it. The current photo remains usable.
+
+## Verification
+
+- `npm run build`, `node --check resources/js/service-actions.js`, `php vendor/bin/pint --test` and `git diff --check` passed. The build reports an optional font fallback dependency.
+- `php artisan test` passed on SQLite with 141 tests and 3,869 assertions. Coverage includes both languages, category metadata, price order, date and group handoff, inquiry validation and duplicate prevention.
+- The local server-rendered crawl followed linked English and Vietnamese paths without query strings. All 44 returned 200 with one H1, unique titles and nonempty descriptions. With indexing enabled for the check, 40 had self-canonicals and reciprocal language links. Search and trip planning stayed noindex in both languages. All 56 JSON-LD blocks parsed. Parsing alone does not establish eligibility for search enhancements.
+- Hallmark recorded six before views and checked ten after views across phone, tablet and desktop widths. Before, it reported 14 failures and 67 design findings. After, it reported one comparison failure, no warnings and 108 instances of six documented layout exceptions. These cover compact first screens, wrapped links, spacing, disclosure bounds, booking sidebars and gaps containing controls or photos. Counts span different numbers of pages.
+- All 86 recorded links matched. Hallmark reported 27/29 fields because a new session changed the values of `_token` and `request_id`. A separate HTML check verified all 29 distinct names in their original forms, including nonempty hidden values for both. Reusing those values would be incorrect. Five headings changed. The 10-day policy and international contact number remain. Only the image format changed for the archival scene.
+- The route finder, tour request, contact submission and rental comparison use ordinary links or GET/POST forms. The crawl and Laravel request tests run without browser scripts. Updating totals in place still requires JavaScript.
+
+## What to measure after an approved release
+
+Compare equivalent periods by language, device and landing page. Watch search impressions, clicks and click-through rate for tour and rental searches. Compare visits to itinerary pages with distinct successful inquiries for those tours. Exclude retries, internal traffic and spam. Count WhatsApp and Zalo clicks separately from submitted requests. Use confirmed bookings to evaluate sales where those records are available. No new tracking was added.
+
+Review alongside the open homepage proposal #169 before merging. Both proposals touch the story, navigation and shared styling. The two homepage implementations require reconciliation if both proceed. Deployment requires Owner approval.

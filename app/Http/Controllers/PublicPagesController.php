@@ -37,6 +37,7 @@ class PublicPagesController
             'title' => $title,
             'description' => $description,
             'canonicalPath' => PublicPages::homeUrl($language),
+            'ogImage' => $seoHead->mediaAbsoluteUrl($data['heroMedia'], 'media.site.show') ?? PublicPages::HOME_HERO_IMAGE,
             'alternates' => [
                 Locale::English->value => PublicPages::homeUrl(Locale::English),
                 Locale::Vietnamese->value => PublicPages::homeUrl(Locale::Vietnamese),

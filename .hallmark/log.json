@@ -1,0 +1,49 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "site",
+  "shape": "Field guide",
+  "genre": "editorial",
+  "theme": "brand",
+  "axes": "ivory/serif/clay",
+  "hero": "Banner",
+  "nav": "masthead",
+  "footer": "directory",
+  "imagery": "Existing motorcycle and route photography",
+  "photos": [
+   "ride-overlook",
+   "riders-at-overlook",
+   "vintage-easy-rider-hero"
+  ],
+  "entry": "guided tours",
+  "fingerprint": "overlook-route-picker",
+  "sections": [
+   "hero",
+   "finder",
+   "tours",
+   "ride choice",
+   "destinations",
+   "guides",
+   "reviews",
+   "rentals",
+   "lessons",
+   "story",
+   "journal",
+   "FAQ",
+   "help",
+   "footer"
+  ],
+  "signature": "Highland overlook with a working tour finder",
+  "waived": [
+   "44c",
+   "49b",
+   "59",
+   "72",
+   "77",
+   "79"
+  ],
+  "prompt": "Improve guided tour discovery, inquiry conversion and bilingual SEO using existing brand and content",
+  "date": "2026-12-22"
+ }
+]
