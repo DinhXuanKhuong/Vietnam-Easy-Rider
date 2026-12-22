@@ -308,7 +308,8 @@ class ArticleEditorialTest extends TestCase
             ->assertSee($vi)->assertDontSee('Secret Draft Tour');
         $this->get($vi)->assertOk()->assertSee('Vòng Tây Nguyên')
             ->assertSee($en)->assertDontSee('Tour nháp bí mật');
-        $this->get('/en/')->assertSee($en)->assertSee('Lak Lake');
+        $this->get('/en/')->assertSee($en)->assertSee('Riding in Rainy Season')
+            ->assertDontSee('data-destination-guides', false);
         $this->get('/vi/tour/')->assertSee($vi);
         $this->get('/sitemap.xml')->assertSee(rtrim($en, '/'))->assertSee(rtrim($vi, '/'));
 

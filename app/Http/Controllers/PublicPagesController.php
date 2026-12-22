@@ -56,7 +56,6 @@ class PublicPagesController
             'seo' => $seo,
             'alternateUrl' => PublicPages::homeUrl($alternate),
             'alternateHreflangUrl' => PublicPages::homeUrl($alternate),
-            'destinationGuides' => app(PublicArticles::class)->destinationGuides($language),
             'destinationLinks' => app(PublicArticles::class)->destinationLinksByTour($language),
             ...$data,
         ]);

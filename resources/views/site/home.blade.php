@@ -105,52 +105,6 @@
         </section>
     @endif
 
-    <section class="ride-band">
-        <div class="wrap section ride-choice">
-            <h2>{{ __('site.home.riding_heading') }}</h2>
-            <div class="home-ride-options">
-                @foreach (['easy-rider' => 'easy_rider', 'self-riding' => 'self_riding'] as $format => $key)
-                    <article class="home-ride-option">
-                        <h3><a class="text-link" href="{{ $catalogUrl.'?'.http_build_query(['format' => $format]) }}">{{ __('tours.'.$key) }}</a></h3>
-                        <p>{{ __('site.home.'.$key.'_description') }}</p>
-                    </article>
-                @endforeach
-            </div>
-        </div>
-    </section>
-
-    @if ($destinationGuides->isNotEmpty() || $tourDestinations->isNotEmpty())
-        <section class="wrap section home-routes">
-            <h2>{{ __('site.home.destinations_heading') }}</h2>
-            @php
-                $guideNames = $destinationGuides->map(fn ($guide) => __('destinations.names.'.$guide->article->destination_key));
-                $guideLocations = $guideNames->map(\App\Support\SearchText::normalize(...));
-            @endphp
-            <ul class="destination-links home-destinations" data-destination-guides>
-                @foreach ($destinationGuides as $index => $guide)
-                    <li><a class="text-link" href="{{ \App\Services\PublicArticles::url($language, $guide->slug) }}">{{ $guideNames[$index] }}</a></li>
-                @endforeach
-                @foreach ($tourDestinations as $destination)
-                    @unless ($guideLocations->contains(\App\Support\SearchText::normalize($destination)))
-                        <li><a class="text-link" href="{{ $catalogUrl.'?'.http_build_query(['destination' => $destination]) }}">{{ $destination }}</a></li>
-                    @endunless
-                @endforeach
-            </ul>
-        </section>
-    @endif
-
-    <section class="wrap section home-hosts">
-        <div class="home-reasons">
-            <h2>{{ __('site.home.reasons_heading') }}</h2>
-            <ul>
-                <li>{{ __('site.home.reason_guides') }}</li>
-                <li>{{ __('site.home.reason_booking') }}</li>
-                <li>{{ __('site.home.reason_routes') }}</li>
-            </ul>
-        </div>
-        @include('site.guide-team', ['showTeamPhoto' => true])
-    </section>
-
     @if ($featuredReviews->isNotEmpty())
         <section class="wrap section section-compact-top" id="featured-guest-reviews">
             <header class="section-heading">
@@ -234,6 +188,20 @@
             </div>
         </section>
     @endif
+
+    <section class="ride-band">
+        <div class="wrap section ride-choice">
+            <h2>{{ __('site.home.riding_heading') }}</h2>
+            <div class="home-ride-options">
+                @foreach (['easy-rider' => 'easy_rider', 'self-riding' => 'self_riding'] as $format => $key)
+                    <article class="home-ride-option">
+                        <h3><a class="text-link" href="{{ $catalogUrl.'?'.http_build_query(['format' => $format]) }}">{{ __('tours.'.$key) }}</a></h3>
+                        <p>{{ __('site.home.'.$key.'_description') }}</p>
+                    </article>
+                @endforeach
+            </div>
+        </div>
+    </section>
 
     @if ($featuredFaqs->isNotEmpty())
         <section class="wrap section home-questions">

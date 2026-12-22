@@ -13,7 +13,6 @@
   "imagery": "Existing motorcycle and route photography",
   "photos": [
    "ride-overlook",
-   "riders-at-overlook",
    "vintage-easy-rider-hero"
   ],
   "entry": "guided tours",
@@ -22,14 +21,12 @@
    "hero",
    "finder",
    "tours",
-   "ride choice",
-   "destinations",
-   "guides",
    "reviews",
    "rentals",
    "lessons",
    "story",
    "journal",
+   "ride choice",
    "FAQ",
    "help",
    "footer"

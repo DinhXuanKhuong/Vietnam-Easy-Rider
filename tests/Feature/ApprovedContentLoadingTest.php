@@ -187,6 +187,22 @@ class ApprovedContentLoadingTest extends TestCase
             ->assertSee('Buon Ma Thuot Countryside Tour')->assertDontSee('<h2>Buon Ma Thuot to Da Lat</h2>', false);
         $this->get('/vi/tour/danh-muc/tour-trong-ngay/')->assertOk()->assertSee('Tour Ngoại Ô Buôn Ma Thuột');
 
+        foreach (['en', 'vi'] as $locale) {
+            $this->get('/'.$locale)->assertOk()
+                ->assertSee('name="destination"', false)
+                ->assertDontSee('data-destination-guides', false)
+                ->assertDontSee('id="guide-team"', false)
+                ->assertDontSeeText(__('site.home.destinations_heading', locale: $locale))
+                ->assertDontSeeText(__('site.home.reasons_heading', locale: $locale))
+                ->assertSeeTextInOrder([
+                    __('site.home.articles_heading', locale: $locale),
+                    __('site.home.riding_heading', locale: $locale),
+                    __('site.home.faq_heading', locale: $locale),
+                ])
+                ->assertSee('?format=easy-rider', false)
+                ->assertSee('?format=self-riding', false);
+        }
+
         // Published rentals & riding lessons show USD on EN and VND on VI
         $this->get('/en/motorbike-rental/')->assertOk()
             ->assertSee('Honda CRF300L Dual-Sport Rental')

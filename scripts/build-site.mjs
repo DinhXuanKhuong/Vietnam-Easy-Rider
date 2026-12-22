@@ -428,9 +428,6 @@ html { scroll-padding-block-end: var(--service-actions-clearance, 0px) }
 .home-ride-options, .home-story { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem }
 .home-ride-option h3, .home-ride-option p { margin: 0 }
 .home-ride-option h3 { margin-bottom: .5rem }
-.home-destinations { list-style: none; margin: 0; padding: 0 }
-
-.home-reasons ul { margin-bottom: 0 }
 .home-story { align-items: center; gap: clamp(1rem, 4vw, 2.5rem) }
 
 /* Archival photograph mat & caption */
@@ -989,27 +986,6 @@ html { scroll-padding-block-end: var(--service-actions-clearance, 0px) }
 .search-groups { display: grid; gap: 2rem; margin-top: 1.75rem }
 .review-card blockquote { margin: .5rem 0; font-style: normal; color: var(--ink) }
 .review-source { color: var(--muted); font-weight: 500 }
-
-/* A lone featured card uses the full next row on tablets. */
-@media (38rem < width <= 68rem) {
-  .cards.featured-cards { grid-template-columns: repeat(2, minmax(0, 1fr)) }
-  .featured-cards > .catalog-card:nth-child(odd):last-child {
-    grid-column: 1 / -1;
-  }
-  .featured-cards > .catalog-card:nth-child(odd):last-child:has(> .photo) {
-    display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  }
-  .featured-cards > .catalog-card:nth-child(odd):last-child > .photo {
-    position: relative;
-    aspect-ratio: auto;
-    min-height: 11rem;
-  }
-  .featured-cards > .catalog-card:nth-child(odd):last-child > .photo img {
-    position: absolute;
-    inset: 0;
-  }
-}
 
 /* Responsive breakpoints */
 @media (max-width: 68rem) {
