@@ -1,14 +1,8 @@
 <section class="guide-team" id="guide-team" aria-labelledby="guide-team-title">
-    @if ($showTeamPhoto ?? false)
-        <figure class="guide-team-photo">
-            <img src="/site-preview/media/about-easy-rider-archive.png" alt="{{ __('site.guides.archive_alt') }}" width="604" height="403" loading="lazy" decoding="async">
-            <figcaption>{{ __('site.guides.archive_caption') }}</figcaption>
-        </figure>
-    @endif
     <div class="guide-team-copy">
         <h2 id="guide-team-title">{{ __('site.guides.title') }}</h2>
-        <p>{{ __('site.guides.intro') }}</p>
-        @if ($showTeamPhoto ?? false)
+        <p>{{ $guideIntro ?? __('site.guides.intro') }}</p>
+        @if ($showTeamLink ?? false)
             <a class="text-link" href="{{ \App\Services\PublicPages::pageUrl($language, \App\Enums\PageKey::About) }}#guide-team">{{ __('site.guides.about') }}</a>
         @endif
     </div>

@@ -59,7 +59,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @include('site.seo-head')
     @include('site.favicon')
-    <link rel="stylesheet" href="/site-preview/style.css?v=20261220-168">
+    <link rel="stylesheet" href="/site-preview/style.css?v=20261222-168">
     <script src="/site-preview/preview.js" defer></script>
     @stack('page-scripts')
 </head>

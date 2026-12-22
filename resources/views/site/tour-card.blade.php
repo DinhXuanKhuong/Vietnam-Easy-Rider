@@ -3,6 +3,9 @@
     $detail = \App\Services\PublicTours::url($language, $item->slug);
     $formattedPrice = app(\App\Support\PriceFormatter::class)->formatTour($ride, $language);
     $duration = $ride->durationLabel($language);
+    $routeInTitle = ($compactRoute ?? false) && \Illuminate\Support\Str::containsAll(
+        $item->title, [$item->start_location, $item->end_location], ignoreCase: true,
+    );
     $guides = ($destinationLinks ?? null)?->get($ride->id) ?? collect();
     $highlights = $item->highlights
         ? array_slice($item->highlights, 0, 2)
@@ -18,7 +21,9 @@
         </div>
     @endif
     <div class="card-body">
-        <p class="meta catalog-route">{{ $item->start_location }} <span aria-hidden="true">→</span><span class="visually-hidden"> / </span> {{ $item->end_location }}</p>
+        @unless ($routeInTitle)
+            <p class="meta catalog-route">{{ $item->start_location }} <span aria-hidden="true">→</span><span class="visually-hidden"> / </span> {{ $item->end_location }}</p>
+        @endunless
         <{{ $headingTag ?? 'h2' }}><a href="{{ $detail }}">{{ $item->title }}</a></{{ $headingTag ?? 'h2' }}>
         <ul class="tour-card-specs">
             @unless ($ride->cover)
@@ -46,7 +51,7 @@
         <p class="catalog-facts">
             <strong class="tabular price-accent">{{ $formattedPrice ?? __('tours.quote') }}</strong>
         </p>
-        <a class="text-link tour-details-link" href="{{ $detail }}" aria-label="{{ __('tours.view_details') }} · {{ $item->title }}">{{ __('tours.view_details') }} <span aria-hidden="true">→</span></a>
+        <a class="text-link tour-details-link" href="{{ $detail }}" aria-label="{{ __('tours.view_details') }} — {{ $item->title }}">{{ __('tours.view_details') }}</a>
         @if ($guides->isNotEmpty())
             <ul class="tour-card-highlights" aria-label="{{ __('destinations.heading') }}">
                 @foreach ($guides as $guide)
