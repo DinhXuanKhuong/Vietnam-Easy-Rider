@@ -143,7 +143,9 @@ class ApprovedContentLoadingTest extends TestCase
 
         // Public EN & VI routes for Owner-approved content return 200 with zero fixture markers
         $enHome = $this->get('/en')->assertOk();
+        $this->assertSame(1, substr_count($enHome->getContent(), '/site-preview/media/about-easy-rider-archive.png'));
         $enHome->assertSee('Vietnam Easy Rider')
+            ->assertSeeInOrder(['Our story', 'Read our full story', 'Unhurried Pace, Transparent Booking', 'Meet the Easy Rider team'])
             ->assertSee('+84 772 219 890')
             ->assertSee('https://wa.me/84772219890')
             ->assertSee('$80 USD')
@@ -155,6 +157,7 @@ class ApprovedContentLoadingTest extends TestCase
             ->assertSee('Buôn Ma Thuột')
             ->assertSee('2.000.000')
             ->assertSee('1.300.000 ₫ / ngày')
+            ->assertSeeInOrder(['Câu chuyện của chúng tôi', 'Đọc toàn bộ câu chuyện', 'Gặp đội ngũ Easy Rider'])
             ->assertDontSee('Dữ liệu mẫu local');
 
         $this->get('/en/tours/buon-ma-thuot-to-da-lat-2-days')->assertOk()

@@ -17,7 +17,7 @@ class SiteFlowTest extends TestCase
     {
         $this->get('/')->assertRedirect('/en');
         $enHome = $this->get('/en/')->assertOk()->assertSee('Motorbike tours from Buon Ma Thuot.')
-            ->assertSee('/site-preview/media/vintage-easy-rider-hero.webp')
+            ->assertSee('src="/site-preview/media/about-easy-rider-archive.png" alt="Archival photo of Easy Rider guides carrying passengers on classic motorbikes"', false)
             ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
         $enHtml = $enHome->getContent();
         $this->assertLessThan(
@@ -28,7 +28,8 @@ class SiteFlowTest extends TestCase
         $this->get('/en/search/')->assertOk()
             ->assertSee('search-browse-card')
             ->assertSee('browse-chip');
-        $this->get('/vi/')->assertOk()->assertSee('Tour xe máy từ Buôn Ma Thuột.');
+        $this->get('/vi/')->assertOk()->assertSee('Tour xe máy từ Buôn Ma Thuột.')
+            ->assertSee('src="/site-preview/media/about-easy-rider-archive.png" alt="Ảnh tư liệu hướng dẫn viên Easy Rider chở du khách trên những chiếc xe máy cổ điển"', false);
         $this->get('/en/tours/buon-ma-thuot-to-hoi-an/')->assertOk()->assertSee('/vi/tour/buon-ma-thuot-di-hoi-an/');
         $this->get('/vi/tour/missing')->assertNotFound();
         $this->get('/fr/')->assertNotFound();
