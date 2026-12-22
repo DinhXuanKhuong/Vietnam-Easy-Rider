@@ -1,0 +1,76 @@
+.cards { gap: var(--gap-columns) }
+.card.catalog-card { border: 0; box-shadow: none; border-radius: 0; overflow: visible }
+.catalog-card .photo { border-radius: var(--radius-sm); display: block }
+.catalog-card .card-body { padding: 1.15rem 0 0; overflow-wrap: anywhere }
+.catalog-card :is(h2, h3) { font-size: clamp(1.35rem, 2vw, 1.6rem); text-wrap: balance }
+.catalog-card :is(h2, h3) a:hover { color: var(--terracotta) }
+.catalog-card .text-link { font-weight: 600 }
+.tour-card .tour-card-photo { width: 100%; aspect-ratio: 1.85 }
+.tour-card .tour-card-duration { font-weight: 600 }
+.tour-card .catalog-facts { margin: .6rem 0; font-size: 1.1rem }
+.tour-card .catalog-route { color: var(--forest); font-size: .95rem; margin: 0 }
+.tour-card .tour-card-specs { margin-top: .35rem; color: var(--muted) }
+.tour-card .tour-card-specs li { padding: 0; background: none; border-radius: 0 }
+.tour-card .tour-card-specs li + li { border-inline-start: 1px solid var(--sand); padding-inline-start: .65rem }
+/* Share image and title heights across each row without truncating long tour names. */
+.tour-card-content { display: flex; flex-direction: column; flex: 1; width: 100%; min-width: 0 }
+@supports (grid-template-rows: subgrid) {
+  @media (width > 38rem) {
+    .cards > .tour-card, .cards > .tour-card > .card-body {
+      display: grid;
+      grid-template-rows: subgrid;
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 0;
+    }
+    .cards > .tour-card { grid-row: span 3 }
+    .cards > .tour-card > .card-body { grid-row: 2 / -1; align-items: stretch }
+  }
+  @media (38rem < width < 57rem) {
+    .cards.featured-cards > .tour-card { grid-row: auto }
+    .cards.featured-cards > .tour-card > .card-body { display: flex; grid-row: auto }
+  }
+}
+.tour-card .tour-card-highlights { margin-block: .65rem .5rem }
+.tour-card-guide {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  margin-top: auto;
+  color: var(--forest);
+  font-size: var(--text-small);
+}
+.tour-card-guide a { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; text-underline-offset: .2em }
+.tour-card-guide svg { flex: none }
+.tour-card-guide a + a { justify-content: center; min-width: 44px; font-weight: 600 }
+.tour-card-guide a:hover { color: var(--terracotta) }
+.tour-card .tour-details-link {
+  margin-top: auto;
+  align-self: stretch;
+  justify-content: center;
+  color: var(--forest);
+  text-decoration: none;
+  min-height: 48px;
+  border: 1px solid var(--forest);
+  border-radius: var(--radius-sm);
+}
+.tour-card-guide + .tour-details-link { margin-top: .5rem }
+.tour-card .tour-card-highlights:has(+ .tour-details-link) { margin-bottom: 1rem }
+.tour-card .tour-details-link:is(:hover, :active) { color: var(--paper); background: var(--forest) }
+.tour-catalog .section-intro { margin-bottom: 1.5rem }
+.tour-catalog .section-intro h1 { font-size: clamp(2.15rem, 4.2vw, 3.75rem); max-width: none }
+.tour-catalog .section-intro p { margin: .65rem 0 0; font-size: 1.075rem; max-width: 70ch }
+.tour-catalog .tour-filter-bar { padding-block: .8rem; border-block: 1px solid var(--sand) }
+.tour-catalog .tour-filter-panel { background: var(--paper); border-color: var(--stroke-input) }
+.tour-catalog .tour-filter-panel summary { font-size: 1rem }
+.tour-catalog .catalog-count { margin: 1.3rem 0 1rem }
+.tour-catalog .cards { row-gap: 3.5rem }
+@media (max-width: 38rem) {
+  .catalog-card .card-body { padding-top: 1rem }
+  .cards, .tour-catalog .cards { row-gap: 2.5rem }
+  .tour-catalog .section-intro p { font-size: 1rem }
+}
+.tour-card .catalog-facts strong { color: var(--terracotta) }
+@media (min-width: 57rem) {
+  .cards:has(> .tour-card:nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}

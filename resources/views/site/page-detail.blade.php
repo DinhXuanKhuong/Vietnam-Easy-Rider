@@ -4,6 +4,7 @@
     use App\Enums\Locale;
     use App\Enums\PageKey;
     use App\Services\PublicPages;
+    use App\Services\PublicRentals;
     use App\Services\PublicTours;
 
     $english = $language === Locale::English;
@@ -51,7 +52,7 @@
         @endif
 
         @if ($translation && filled($translation->body))
-            <div class="story-card prose-content">
+            <div @class(['story-card', 'prose-content', 'about-story' => $isAbout])>
                 {!! $translation->body !!}
                 @if ($businessContact['address'] ?? null)
                     <p>
@@ -64,7 +65,8 @@
                 <div class="guide-team-about">@include('site.guide-team')</div>
                 <div class="about-cta-bar">
                     <a class="button" href="{{ PublicTours::indexUrl($language) }}">{{ __('site.home.primary_cta') }}</a>
-                    <a class="button button-secondary" href="{{ PublicPages::pageUrl($language, PageKey::Contact) }}">{{ __('site.home.secondary_cta') }}</a>
+                    <a class="button button-secondary" href="{{ PublicRentals::indexUrl($language) }}">{{ __('site.home.rentals_all') }}</a>
+                    <a class="text-link" href="{{ PublicPages::pageUrl($language, PageKey::Contact) }}">{{ __('site.home.secondary_cta') }}</a>
                 </div>
             @endif
         @else

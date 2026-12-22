@@ -153,7 +153,7 @@
         @else
             <div class="cards">
                 @foreach ($results as $item)
-                    @include('site.tour-card', ['item' => $item, 'eager' => $loop->first && $filters === []])
+                    @include('site.tour-card', ['item' => $item, 'eager' => $loop->first && $filters === [], 'headingTag' => 'h3'])
                 @endforeach
             </div>
         @endif

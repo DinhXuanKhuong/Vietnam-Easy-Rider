@@ -58,7 +58,7 @@ class PublicPagesAndSearchTest extends TestCase
 
         foreach (['/en', '/vi'] as $url) {
             $this->get($url)->assertOk()
-                ->assertSeeTextInOrder(['Honda CRF300L', 'Suzuki EN 150cc', 'Honda Air Blade 125cc'])
+                ->assertSeeTextInOrder(['(4)', 'Honda CRF300L', 'Suzuki EN 150cc', 'Honda Air Blade 125cc'])
                 ->assertDontSeeText('Another rental')
                 ->assertDontSeeText('Draft rental')
                 ->assertSee('<link rel="icon" href="/favicon-192x192.png" type="image/png" sizes="192x192">', false);
@@ -317,7 +317,8 @@ class PublicPagesAndSearchTest extends TestCase
             ->assertSee('/media/site/'.$heroMedia->public_id.'/'.$heroSize)
             ->assertSee('Published Highlands Loop')
             ->assertSee('<option value="Da Lat">Da Lat</option>', false)
-            ->assertSee('href="/en/tours/?destination=Da+Lat"', false)
+            ->assertSee('action="/en/tours/"', false)
+            ->assertDontSee('data-destination-guides', false)
             ->assertDontSee('Secret Destination')
             ->assertSee('Public Rider')
             ->assertSee('Visible review quote.')
@@ -349,7 +350,7 @@ class PublicPagesAndSearchTest extends TestCase
             TourPublicSlug::query()->create(['tour_id' => $tour->id, 'locale' => $locale, 'slug' => $slug]);
         }
 
-        $this->get('/en')->assertOk()->assertSee('Meet your riders')
+        $this->get('/en')->assertOk()->assertDontSee('Meet your riders')
             ->assertDontSee('featured-guest-reviews', false);
         $this->get('/en/tours/test-review-route')->assertOk()->assertDontSee('tour-guest-reviews', false);
 

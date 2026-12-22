@@ -225,6 +225,7 @@ class ArticleEditorialTest extends TestCase
             ->assertSee('/vi/blog/mua-mua-tay-nguyen/');
         $this->get('/en/blog/category/travel-guide/')->assertOk()
             ->assertSee('<h1>Travel Guide</h1>', false)
+            ->assertSee('name="description" content="Read Travel Guide from the Vietnam Easy Rider team.', false)
             ->assertSee('/vi/blog/danh-muc/cam-nang-du-lich/');
         $this->get('/vi/blog/danh-muc/travel-guide/')->assertNotFound();
         $this->get('/vi/blog/?q=Rainy')->assertOk()->assertSee('Chưa có bài viết phù hợp');
@@ -307,8 +308,9 @@ class ArticleEditorialTest extends TestCase
             ->assertSee($vi)->assertDontSee('Secret Draft Tour');
         $this->get($vi)->assertOk()->assertSee('Vòng Tây Nguyên')
             ->assertSee($en)->assertDontSee('Tour nháp bí mật');
-        $this->get('/en/')->assertSee($en)->assertSee('Lak Lake');
-        $this->get('/vi/tour/')->assertSee($vi);
+        $this->get('/en/')->assertSee($en)->assertSee('Riding in Rainy Season')
+            ->assertDontSee('data-destination-guides', false);
+        $this->get('/vi/tour/')->assertSee($vi)->assertDontSee('#destination-guides');
         $this->get('/sitemap.xml')->assertSee(rtrim($en, '/'))->assertSee(rtrim($vi, '/'));
 
         $data['en']['slug'] = 'lak-lake-guide';
@@ -324,6 +326,38 @@ class ArticleEditorialTest extends TestCase
         $this->get($vi)->assertNotFound();
         $this->get('/en/')->assertDontSee($changed);
         $this->get('/sitemap.xml')->assertDontSee(rtrim($changed, '/'))->assertDontSee(rtrim($vi, '/'));
+    }
+
+    public function test_tour_cards_show_one_guide_and_link_to_all_published_guides_on_the_itinerary(): void
+    {
+        $category = $this->category('Destinations', 'Điểm đến', 'destinations', 'diem-den');
+        $tour = $this->tour('Mountain ride', 'Đường đèo', PublishStatus::Published);
+        $data = $this->readyData($category);
+        $data['related_tour_ids'] = [$tour->id];
+
+        $this->get('/en/tours/')->assertOk()->assertDontSee('tour-card-guide');
+
+        foreach (['lak-lake', 'da-lat', 'dray-nur'] as $key) {
+            $data['destination_key'] = $key;
+            foreach (['en', 'vi'] as $locale) {
+                $data[$locale]['title'] = ($key === 'da-lat' ? 'Da Lat' : 'Highlands').' guide '.$locale;
+                $data[$locale]['slug'] = $key.'-'.$locale;
+            }
+            $guide = app(ManageArticleDraft::class)->save($this->owner, $data);
+            if ($key !== 'dray-nur') {
+                app(ArticlePublication::class)->publish($this->owner, $guide);
+            }
+        }
+
+        foreach (['en' => '/en/tours/', 'vi' => '/vi/tour/'] as $locale => $catalog) {
+            $detail = $catalog.'tour-'.$tour->id.'-'.$locale.'/';
+            $this->get($catalog)->assertOk()
+                ->assertSeeInOrder(['tour-card-guide', "da-lat-$locale/", $detail.'#destination-guides', '>+1</a>', 'tour-details-link'], false)
+                ->assertDontSee("lak-lake-$locale/")->assertDontSee("dray-nur-$locale/");
+            $this->get($detail)->assertOk()
+                ->assertSeeInOrder(['id="destination-guides"', "lak-lake-$locale/", "da-lat-$locale/"], false)
+                ->assertDontSee("dray-nur-$locale/");
+        }
     }
 
     public function test_blog_paginates_twelve_with_featured_first(): void

@@ -11,10 +11,10 @@
         </a>
     @endif
     <div class="card-body">
-        @if ($categoryName || $publishedLabel)
-            <p class="meta catalog-route">{{ collect([$categoryName, $publishedLabel])->filter()->implode(' · ') }}</p>
-        @endif
         <{{ $headingTag ?? 'h2' }}><a href="{{ $detail }}">{{ $item->title }}</a></{{ $headingTag ?? 'h2' }}>
+        @if ($categoryName || $publishedLabel)
+            <p class="meta catalog-route">{{ collect([$categoryName, $publishedLabel])->filter()->implode(', ') }}</p>
+        @endif
         @if ($item->excerpt)
             <p>{{ $item->excerpt }}</p>
         @endif

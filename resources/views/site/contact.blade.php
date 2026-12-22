@@ -12,7 +12,6 @@
     $mailtoHref = $channels['mailto_href'];
     $address = $channels['address'];
     $directionsUrl = $channels['directions_url'];
-    $whatsappBase = $channels['whatsapp_base'];
     $whatsappUrl = $channels['whatsapp_url'];
     $zaloUrl = $channels['zalo_url'];
     $instagramUrl = $channels['instagram_url'];
@@ -23,7 +22,6 @@
 @section('content')
     <section class="wrap section">
         <header class="section-intro contact-header">
-            <p class="eyebrow-tag">{{ $english ? 'Buon Ma Thuot · Central Highlands' : 'Buôn Ma Thuột · Tây Nguyên' }}</p>
             <h1>{{ $translation?->title ?: __('site.contact.title') }}</h1>
             <p>{{ $translation?->summary ?: __('site.contact.description') }}</p>
         </header>
@@ -35,10 +33,12 @@
                 <div class="aside-card">
                     <h2>{{ __('site.contact.channels_heading') }}</h2>
                     <p class="aside-intro">
-                        {{ $english
-                            ? 'Contact our local team in Buon Ma Thuot to discuss your request.'
-                            : 'Liên hệ trực tiếp với đội ngũ tại Buôn Ma Thuột để trao đổi về yêu cầu của bạn.' }}
+                        {{ $english ? 'Talk to our local team in Buon Ma Thuot, Central Highlands.' : 'Trao đổi với đội ngũ địa phương tại Buôn Ma Thuột, Tây Nguyên.' }}
                     </p>
+                    <div class="aside-quick-buttons">
+                        <a class="button button-secondary" href="{{ $whatsappUrl }}" rel="noopener noreferrer">WhatsApp</a>
+                        <a class="button button-secondary" href="{{ $zaloUrl }}" rel="noopener noreferrer">Zalo</a>
+                    </div>
                     <ul class="contact-channels contact-channels-light">
                         <li>
                             <span class="channel-label">
@@ -65,40 +65,14 @@
                                 <span>{{ $address }}</span>
                             </li>
                         @endif
-                        <li>
-                            <span class="channel-label">
-                                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-                                WhatsApp
-                            </span>
-                            <a class="tabular" href="{{ $whatsappUrl }}" rel="noopener noreferrer">{{ $whatsappBase }}</a>
-                        </li>
-                        <li>
-                            <span class="channel-label">
-                                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
-                                Zalo
-                            </span>
-                            <a href="{{ $zaloUrl }}" rel="noopener noreferrer">{{ $zaloUrl }}</a>
-                        </li>
-                        <li>
-                            <span class="channel-label">
-                                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
-                                Instagram
-                            </span>
-                            <a href="{{ $instagramUrl }}" rel="noopener noreferrer">{{ $instagramUrl }}</a>
-                        </li>
-                        @if ($facebookUrl)
-                            <li>
-                                <span class="channel-label">Facebook</span>
-                                <a href="{{ $facebookUrl }}" rel="noopener noreferrer">{{ $facebookUrl }}</a>
-                            </li>
-                        @endif
                     </ul>
-
-                    <div class="aside-quick-buttons">
-                        <a class="button button-secondary" href="{{ $whatsappUrl }}" rel="noopener noreferrer">WhatsApp</a>
-                        <a class="button button-secondary" href="{{ $zaloUrl }}" rel="noopener noreferrer">Zalo</a>
-                        @if ($directionsUrl)
-                            <a class="button button-secondary contact-directions" href="{{ $directionsUrl }}" rel="noopener noreferrer">{{ __('site.contact.directions') }}</a>
+                    @if ($directionsUrl)
+                        <a class="text-link contact-directions" href="{{ $directionsUrl }}" rel="noopener noreferrer">{{ __('site.contact.directions') }}</a>
+                    @endif
+                    <div class="contact-social">
+                        <a href="{{ $instagramUrl }}" rel="noopener noreferrer">Instagram</a>
+                        @if ($facebookUrl)
+                            <a href="{{ $facebookUrl }}" rel="noopener noreferrer">Facebook</a>
                         @endif
                     </div>
                 </div>

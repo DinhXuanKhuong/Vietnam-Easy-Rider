@@ -3,6 +3,7 @@
 @section('content')
 @php
     $english = $language === \App\Enums\Locale::English;
+    $tourGuides = $destinationLinks->get($tour->id);
     $formattedPrice = app(\App\Support\PriceFormatter::class)->formatTour($tour, $language);
     $duration = $tour->durationLabel($language);
     if ($tour->duration_nights > 0 && $tour->max_duration_days === null) {
@@ -41,30 +42,34 @@
 @endphp
 <article class="wrap section tour-detail-page">
     <header class="detail-header">
-        @if ($preview)
-            <p class="meta">{{ $english ? 'Private preview' : 'Bản xem trước riêng tư' }} · {{ $tour->status->value }}</p>
-        @else
-            <p class="back-link"><a class="text-link" href="{{ \App\Services\PublicTours::indexUrl($language) }}">{{ __('tours.all') }}</a></p>
-        @endif
-
-        @if ($translation)
-            <p class="route-pill">
-                <span class="route-dot" aria-hidden="true"></span>
-                <span>{{ $translation->start_location }}</span>
-                <span class="route-arrow" aria-hidden="true">→</span>
-                <span>{{ $translation->end_location }}</span>
-            </p>
-        @endif
-
+        <div class="tour-summary">
+            @if ($preview)
+                <p class="meta">{{ $english ? 'Private preview' : 'Bản xem trước riêng tư' }} ({{ $tour->status->value }})</p>
+            @else
+                <p class="back-link"><a class="text-link" href="{{ \App\Services\PublicTours::indexUrl($language) }}">{{ __('tours.all') }}</a></p>
+            @endif
+            @if ($translation)
+                <p class="route-pill">
+                    <span>{{ $translation->start_location }}</span>
+                    <span class="route-arrow" aria-hidden="true">→</span>
+                    <span class="visually-hidden">{{ $english ? 'to' : 'đến' }}</span>
+                    <span>{{ $translation->end_location }}</span>
+                </p>
+            @endif
+        </div>
         <h1>{{ $pageTitle }}</h1>
-
+        <p class="booking-meta">
+            <strong class="tabular">{{ $duration }}</strong>
+            @if ($tour->distance_km)
+                <span>{{ __('tours.card_distance', ['distance' => $tour->distance_km]) }}</span>
+            @endif
+        </p>
     </header>
 
     <div class="detail-grid tour-detail-grid">
         <aside class="detail-sidebar tour-booking-sidebar">
             <div class="booking-card" id="tour-booking">
                 <h2>{{ __('tours.booking_heading') }}</h2>
-                <p class="booking-meta"><strong class="tabular">{{ $duration }}</strong>@if ($tour->distance_km) · {{ __('tours.card_distance', ['distance' => $tour->distance_km]) }} @endif</p>
                 <p class="booking-price tabular">{{ $formattedPrice ?? __('tours.quote') }}</p>
                 @if (! $preview && $translation)
                     <form class="tour-booking-form" id="tour-booking-form" action="{{ route('site.page', ['locale' => $language->value, 'page' => $language->contactPage()], absolute: false) }}#inquiry-start" method="get">
@@ -92,13 +97,13 @@
             </div>
         </aside>
 
-        <div class="detail-main">
-            @if ($tour->cover)
-                <div class="photo tour-detail-cover">
-                    @include('site.tour-image', ['image' => $tour->cover, 'eager' => true, 'sizes' => '(width < 62rem) 100vw, 65vw'])
-                </div>
-            @endif
+        @if ($tour->cover)
+            <div class="photo tour-detail-cover">
+                @include('site.tour-image', ['image' => $tour->cover, 'eager' => true, 'sizes' => '(max-width: 62rem) 100vw, (max-width: 80rem) 60vw, 737px'])
+            </div>
+        @endif
 
+        <div class="detail-main">
             @if ($translation?->excerpt || $translation?->body)
                 <section class="detail-section prose-content">
                     <h2>{{ __('tours.overview') }}</h2>
@@ -218,7 +223,7 @@
                                 <li class="stop-chip">
                                     <span class="stop-name">{{ $stopText->name }}</span>
                                     @if (! $preview && ($mapUrl = $stop->mapUrl()))
-                                        <a class="text-link" href="{{ $mapUrl }}" rel="noopener noreferrer" aria-label="{{ __('tours.map').' · '.$stopText->name }}">{{ __('tours.map') }}</a>
+                                        <a class="text-link" href="{{ $mapUrl }}" rel="noopener noreferrer" aria-label="{{ __('tours.map').' — '.$stopText->name }}">{{ __('tours.map') }}</a>
                                     @endif
                                 </li>
                             @endif
@@ -260,6 +265,17 @@
                             <li><a class="text-link" href="{{ $bookingUrl.'&ride=self-riding' }}">{{ __('tours.ask_format', ['format' => __('tours.self_riding')]) }}</a></li>
                         </ul>
                     @endif
+                </section>
+            @endif
+
+            @if ($tourGuides?->isNotEmpty())
+                <section class="detail-section" id="destination-guides" tabindex="-1">
+                    <h2>{{ __('destinations.tour_heading') }}</h2>
+                    <ul class="tour-format-links">
+                        @foreach ($tourGuides as $guide)
+                            <li><a class="text-link" href="{{ \App\Services\PublicArticles::url($language, $guide->slug) }}">{{ $guide->title }}</a></li>
+                        @endforeach
+                    </ul>
                 </section>
             @endif
 

@@ -1,5 +1,5 @@
 @push('page-scripts')
-    <script type="module" src="/site-preview/service-actions.js?v=20261217-130"></script>
+    <script type="module" src="/site-preview/service-actions.js?v=20261222-170"></script>
 @endpush
 
 @push('floating-actions')

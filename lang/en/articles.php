@@ -2,6 +2,7 @@
 
 return [
     'title' => 'Travel journal & guides',
+    'category_meta' => 'Read :category from the Vietnam Easy Rider team. Find practical tips for planning a motorbike trip from Buon Ma Thuot.',
     'intro' => 'Practical notes, route ideas and riding tips from Buon Ma Thuot.',
     'untitled' => 'Untitled article',
     'all' => 'All articles',

@@ -3,6 +3,7 @@
 return [
     'untitled' => 'Dịch vụ dạy lái xe',
     'intro' => 'Tập làm quen xe, phanh và vào cua chậm theo nhịp của bạn cùng người hướng dẫn địa phương.',
+    'photo_alt' => 'Ba người đội mũ bảo hiểm ngồi trên ba xe tay ga màu vàng, đỏ và xanh',
     'price' => ':amount ₫ / :unit',
     'unit_day' => 'ngày',
     'unit_session' => 'buổi',

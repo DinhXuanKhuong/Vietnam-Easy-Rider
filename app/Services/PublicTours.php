@@ -205,6 +205,7 @@ class PublicTours
     public function featured(Locale $locale): Collection
     {
         return app(FeaturedTours::class)->order($this->cardQuery($locale))
+            ->selectRaw('COUNT(*) OVER () AS catalog_total')
             ->orderBy('tours.id')->limit(FeaturedTours::LIMIT)->get();
     }
 

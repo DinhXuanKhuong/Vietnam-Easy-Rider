@@ -1,8 +1,10 @@
 <section class="guide-team" id="guide-team" aria-labelledby="guide-team-title">
     @if ($showTeamPhoto ?? false)
         <figure class="guide-team-photo">
-            <img src="/site-preview/media/about-easy-rider-archive.png" alt="{{ __('site.guides.archive_alt') }}" width="604" height="403" loading="lazy" decoding="async">
-            <figcaption>{{ __('site.guides.archive_caption') }}</figcaption>
+            <img src="/site-preview/media/riders-at-overlook.webp"
+                 srcset="/site-preview/media/riders-at-overlook-480.webp 480w, /site-preview/media/riders-at-overlook-768.webp 768w, /site-preview/media/riders-at-overlook.webp 960w"
+                 sizes="(max-width: 48rem) 100vw, 600px" alt="{{ __('site.home.riders_alt') }}"
+                 width="960" height="720" loading="lazy" decoding="async">
         </figure>
     @endif
     <div class="guide-team-copy">
