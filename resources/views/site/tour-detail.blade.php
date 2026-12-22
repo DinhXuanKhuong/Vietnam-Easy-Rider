@@ -3,6 +3,7 @@
 @section('content')
 @php
     $english = $language === \App\Enums\Locale::English;
+    $tourGuides = $destinationLinks->get($tour->id);
     $formattedPrice = app(\App\Support\PriceFormatter::class)->formatTour($tour, $language);
     $duration = $tour->durationLabel($language);
     if ($tour->duration_nights > 0 && $tour->max_duration_days === null) {
@@ -264,6 +265,17 @@
                             <li><a class="text-link" href="{{ $bookingUrl.'&ride=self-riding' }}">{{ __('tours.ask_format', ['format' => __('tours.self_riding')]) }}</a></li>
                         </ul>
                     @endif
+                </section>
+            @endif
+
+            @if ($tourGuides?->isNotEmpty())
+                <section class="detail-section" id="destination-guides" tabindex="-1">
+                    <h2>{{ __('destinations.tour_heading') }}</h2>
+                    <ul class="tour-format-links">
+                        @foreach ($tourGuides as $guide)
+                            <li><a class="text-link" href="{{ \App\Services\PublicArticles::url($language, $guide->slug) }}">{{ $guide->title }}</a></li>
+                        @endforeach
+                    </ul>
                 </section>
             @endif
 
