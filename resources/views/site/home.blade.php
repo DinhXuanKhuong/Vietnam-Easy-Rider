@@ -90,7 +90,12 @@
         <section class="wrap section home-featured">
             <header class="section-heading">
                 <h2>{{ __('site.home.tours_heading') }}</h2>
-                <a class="text-link" href="{{ PublicTours::indexUrl($language) }}">{{ __('site.home.tours_all') }}</a>
+                <a class="text-link" href="{{ PublicTours::indexUrl($language) }}">
+                    {{ __('site.home.tours_all') }}
+                    @if ($featuredTours->first()->catalog_total > $featuredTours->count())
+                        ({{ $featuredTours->first()->catalog_total }})
+                    @endif
+                </a>
             </header>
             <div class="cards featured-cards">
                 @foreach ($featuredTours as $item)
@@ -164,7 +169,12 @@
         <section class="wrap section section-compact-top">
             <header class="section-heading">
                 <h2>{{ __('site.home.rentals_heading') }}</h2>
-                <a class="text-link" href="{{ PublicRentals::indexUrl($language) }}">{{ __('site.home.rentals_all') }}</a>
+                <a class="text-link" href="{{ PublicRentals::indexUrl($language) }}">
+                    {{ __('site.home.rentals_all') }}
+                    @if ($featuredRentals->first()->catalog_total > $featuredRentals->count())
+                        ({{ $featuredRentals->first()->catalog_total }})
+                    @endif
+                </a>
             </header>
             <div class="cards featured-cards home-bikes">
                 @foreach ($featuredRentals as $item)

@@ -44,7 +44,7 @@ class PublishedTourCatalogTest extends TestCase
             ['/en', '/en/tours', ['Da Lat trip', 'Countryside trip', 'Coast trip'], 'Draft ride'],
             ['/vi', '/vi/tour', ['Đi Đà Lạt', 'Đi vùng quê', 'Đi biển'], 'Tour nháp'],
         ] as [$home, $catalog, $order, $draftTitle]) {
-            $this->get($home)->assertOk()->assertSeeTextInOrder($order)->assertDontSeeText($draftTitle);
+            $this->get($home)->assertOk()->assertSeeTextInOrder(['(4)', ...$order])->assertDontSeeText($draftTitle);
             $this->get($catalog)->assertOk()->assertSeeTextInOrder($order)->assertDontSeeText($draftTitle);
         }
         $this->get('/en')->assertSeeText('Approx. 150 km')->assertSeeText('Self-riding')->assertSeeText('Lak Lake')->assertSeeText('Phoenix Pass');

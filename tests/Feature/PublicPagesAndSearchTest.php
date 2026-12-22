@@ -58,7 +58,7 @@ class PublicPagesAndSearchTest extends TestCase
 
         foreach (['/en', '/vi'] as $url) {
             $this->get($url)->assertOk()
-                ->assertSeeTextInOrder(['Honda CRF300L', 'Suzuki EN 150cc', 'Honda Air Blade 125cc'])
+                ->assertSeeTextInOrder(['(4)', 'Honda CRF300L', 'Suzuki EN 150cc', 'Honda Air Blade 125cc'])
                 ->assertDontSeeText('Another rental')
                 ->assertDontSeeText('Draft rental')
                 ->assertSee('<link rel="icon" href="/favicon-192x192.png" type="image/png" sizes="192x192">', false);

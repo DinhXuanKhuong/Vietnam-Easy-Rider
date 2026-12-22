@@ -109,7 +109,7 @@ class PublicPages
     /** @return array<string, mixed> */
     public function homeData(Locale $locale): array
     {
-        return app(PublicCache::class)->remember('home', "data:v4:{$locale->value}", function () use ($locale): array {
+        return app(PublicCache::class)->remember('home', "data:v5:{$locale->value}", function () use ($locale): array {
             $settings = app(SiteSettings::class)->all();
             $now = now();
 
@@ -130,6 +130,7 @@ class PublicPages
                 'rental_translations.title',
                 'rental_translations.excerpt',
             ])
+                ->selectRaw('COUNT(*) OVER () AS catalog_total')
                 ->join('rentals', 'rentals.id', '=', 'rental_translations.rental_id')
                 ->leftJoinSub($featuredRentalRanks, 'featured_rental_ranks', 'featured_rental_ranks.rental_id', '=', 'rentals.id')
                 ->where('rental_translations.locale', $locale->value)

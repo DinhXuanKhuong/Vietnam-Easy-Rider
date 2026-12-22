@@ -1065,7 +1065,7 @@ html { scroll-padding-block-end: var(--service-actions-clearance, 0px) }
   }
 }
 `;
-const components = await Promise.all(['base', 'home', 'catalog', 'rentals', 'detail', 'contact'].map(siteCss));
+const components = await Promise.all(['base', 'home', 'about', 'catalog', 'rentals', 'detail', 'contact'].map(siteCss));
 await writeFile(join(assets, 'style.css'), [css, await siteCss('tokens'), legacyCss, ...components].join('\n'));
 
 const localAssetUrls = html => html

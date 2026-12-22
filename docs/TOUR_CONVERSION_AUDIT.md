@@ -15,11 +15,27 @@ Issue #170 compares the English and Vietnamese public site with dev at `9cad2fa`
 
 The old home page made the riders more prominent. Their group photo now accompanies the team. The existing archive frame appears in the story as WebP. The hero source is 900 × 600 and looks softer on large screens. A wider original of the same scene with the motorbike on the right would improve it. The current photo remains usable.
 
+## Full catalog preview and About page
+
+The initial base import showed three tours and two rentals. In an isolated **local** preview database with a test Owner, build the assets, then load the approved fleet before the legacy base catalog. This order preserves the $5 Honda Air Blade rate from #97. The fleet importer deliberately keeps existing prices, including an older $50 sample rate if the base import runs first. Do not use these commands to overwrite editor content.
+
+```sh
+npm run build
+php artisan content:load-approved --rental-fleet
+php artisan content:load-approved
+php artisan content:load-approved --multi-day-collection
+php artisan content:load-approved --da-lat-reviews
+```
+
+The combined preview has 10 public tours and 8 rental models, including the CRF300L. The homepage shows three featured entries in each group and the published totals beside the catalog links. Counts follow the same locale and publication filters as the cards. The additional tour draft stays private.
+
+The About story previously used the 56rem legal text width. It now shares both outer edges with the photo, rider team and catalog links. Desktop headings and paragraphs use two aligned columns and stack on mobile. Browser checks confirmed matching edges at 320, 375, 768, 912, 1024, 1280, 1440, 1880 and 1920 pixels in both languages. Both catalogs loaded every cover image.
+
 ## Verification
 
 - `npm run build`, `node --check resources/js/service-actions.js`, `php vendor/bin/pint --test` and `git diff --check` passed. The build reports an optional font fallback dependency.
-- `php artisan test` passed on SQLite with 141 tests and 3,872 assertions. Coverage includes both languages, category metadata, price order, date and group handoff, inquiry validation and duplicate prevention.
-- Six category pages shared descriptions with their parent catalogs. Localized descriptions now include the category when no editorial override or introduction exists. The local server-rendered crawl followed linked English and Vietnamese paths without query strings. All 44 returned 200 with one H1, unique titles and unique nonempty descriptions. With indexing enabled for the check, 40 had self-canonicals and reciprocal language links. Search and trip planning stayed noindex in both languages. All 56 JSON-LD blocks parsed. Parsing alone does not establish eligibility for search enhancements.
+- `php artisan test` passed on SQLite with 141 tests and 3,876 assertions. Coverage includes both languages, category metadata, price order, date and group handoff, inquiry validation and duplicate prevention.
+- Six category pages shared descriptions with their parent catalogs. Localized descriptions now include the category when no editorial override or introduction exists. The local server-rendered crawl followed linked English and Vietnamese paths without query strings. All 70 returned 200 with one H1, unique titles and unique nonempty descriptions. With indexing enabled for the check, 66 had self-canonicals and reciprocal language links. Search and trip planning stayed noindex in both languages. All 108 JSON-LD blocks parsed. Parsing alone does not establish eligibility for search enhancements.
 - Hallmark recorded six before views and checked ten after views across phone, tablet and desktop widths. Before, it reported 14 failures and 67 design findings. After, it reported one comparison failure, no warnings and 108 instances of six documented layout exceptions. These cover compact first screens, wrapped links, spacing, disclosure bounds, booking sidebars and gaps containing controls or photos. Counts span different numbers of pages.
 - All 86 recorded links matched. Hallmark reported 27/29 fields because a new session changed the values of `_token` and `request_id`. A separate HTML check verified all 29 distinct names in their original forms, including nonempty hidden values for both. Reusing those values would be incorrect. Five headings changed. The 10-day policy and international contact number remain. Only the image format changed for the archival scene.
 - The route finder, tour request, contact submission and rental comparison use ordinary links or GET/POST forms. The crawl and Laravel request tests run without browser scripts. A local Chrome check in both languages confirmed that choosing a two- to three-day tour, entering a date and three guests, opening the inquiry, comparing two bikes and opening a rental inquiry work with JavaScript disabled at 375px and enabled at 1024px. No submissions were sent from the browser. Updating totals in place still requires JavaScript.

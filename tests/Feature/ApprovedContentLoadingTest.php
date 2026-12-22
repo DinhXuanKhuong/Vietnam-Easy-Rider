@@ -207,10 +207,20 @@ class ApprovedContentLoadingTest extends TestCase
             ->assertSee('footer-grid')
             ->assertSee('footer-bottom');
 
-        // Story card CSS centers .story-card.prose-content and footer uses compact editorial rhythm
+        foreach ([
+            ['/en/about', '/en/tours/', '/en/motorbike-rental/', '/en/contact/'],
+            ['/vi/gioi-thieu', '/vi/tour/', '/vi/thue-xe/', '/vi/lien-he/'],
+        ] as [$about, $tours, $rentals, $contact]) {
+            $this->get($about)->assertOk()->assertSeeInOrder([
+                'class="story-card prose-content about-story"', 'id="guide-team"', 'class="about-cta-bar"',
+                'href="'.$tours.'"', 'href="'.$rentals.'"', 'href="'.$contact.'"',
+            ], false);
+        }
+
+        // About uses the full page grid while legal text keeps the narrower reading width.
         $css = file_get_contents(public_path('site-preview/style.css'));
         $this->assertStringContainsString('.story-card, .story-card.prose-content', (string) $css);
-        $this->assertStringContainsString('margin-inline: auto', (string) $css);
+        $this->assertStringContainsString('.story-card.about-story', (string) $css);
         $this->assertStringContainsString('padding-block: 1.75rem 1.5rem', (string) $css);
 
         // Draft tours do NOT leak to public visitors
