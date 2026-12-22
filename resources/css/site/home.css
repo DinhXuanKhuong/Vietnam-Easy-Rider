@@ -119,6 +119,31 @@
 #featured-guest-reviews { border-block: 1px solid var(--sand) }
 #featured-guest-reviews .guest-quote { padding: 1.5rem 1.5rem 1rem; border: 0; background: var(--ivory); border-radius: var(--radius-sm) }
 #featured-guest-reviews blockquote { font-size: 1.25rem; margin-block: 1rem }
+.lesson-banner {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 4rem);
+  background: var(--ivory);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.lesson-banner img { height: auto; aspect-ratio: 3 / 2 }
+.lesson-copy { padding: 2rem 0 2rem clamp(1.5rem, 4vw, 4rem); overflow-wrap: anywhere }
+.lesson-copy h2 { font-size: clamp(1.65rem, 3vw, 2.5rem) }
+.lesson-copy .lesson-rate { margin: 1rem 0; font-size: clamp(1.5rem, 2.4vw, 2rem); line-height: 1.2 }
+.lesson-copy .button { background: var(--forest) }
+.lesson-copy .button:hover, .lesson-copy .button:active { background: var(--forest-deep) }
+@media (48rem < width < 72rem) {
+  .lesson-banner { padding: 2.5vw; gap: 3vw }
+  .lesson-banner img { border-radius: var(--radius-sm) }
+  .lesson-copy { padding: 0 }
+}
+@media (max-width: 48rem) {
+  .lesson-banner { grid-template-columns: minmax(0, 1fr); gap: 0 }
+  .lesson-banner img { grid-row: 1 }
+  .lesson-copy { padding: clamp(1.25rem, 5vw, 2rem) }
+}
 .home-story { align-items: start; gap: clamp(1.5rem, 5vw, 5rem) }
 .archive-photo { margin: 0 }
 .archive-photo img { height: auto; border-radius: var(--radius-sm) }

@@ -194,7 +194,13 @@ class ApprovedContentLoadingTest extends TestCase
                 ->assertDontSee('id="guide-team"', false)
                 ->assertDontSeeText(__('site.home.destinations_heading', locale: $locale))
                 ->assertDontSeeText(__('site.home.reasons_heading', locale: $locale))
+                ->assertSee('src="/site-preview/media/motorbike-riding-lessons.webp"', false)
+                ->assertSee('alt="'.__('lessons.photo_alt', locale: $locale).'"', false)
                 ->assertSeeTextInOrder([
+                    $locale === 'en' ? 'Motorbike Riding Lessons in Buon Ma Thuot' : 'Dạy Lái Xe Máy Tại Buôn Ma Thuột',
+                    $locale === 'en' ? '$50 USD / day' : '1.300.000 ₫ / ngày',
+                    __('lessons.intro', locale: $locale),
+                    __('site.home.lessons_cta', locale: $locale),
                     __('site.home.articles_heading', locale: $locale),
                     __('site.reviews.featured_da_lat', locale: $locale),
                     __('site.home.riding_heading', locale: $locale),

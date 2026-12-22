@@ -482,20 +482,7 @@ html { scroll-padding-block-end: var(--service-actions-clearance, 0px) }
 .search-bar input, .search-bar select { min-height: 44px; padding: .55rem .8rem; width: 100%; box-sizing: border-box }
 .section-compact-top { padding-top: clamp(1.5rem, 3.5vw, 3rem) }
 
-/* Editorial banners & story cards */
-.lesson-banner {
-  background: var(--paper);
-  border: 1px solid var(--sand);
-  border-radius: var(--radius-lg);
-  padding: clamp(1.5rem, 3.5vw, 2.25rem);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.25rem 2rem;
-  box-shadow: var(--shadow-card);
-}
-.lesson-banner h2 { font-size: clamp(1.35rem, 2.5vw, 1.9rem) }
+/* Story cards */
 .story-card {
   background: var(--paper);
   border: 1px solid var(--sand);

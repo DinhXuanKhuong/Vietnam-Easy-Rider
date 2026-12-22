@@ -128,15 +128,18 @@
         @php
             $lessonPrice = app(\App\Support\PriceFormatter::class)->formatLesson($lessonService, $language, $lessonTranslation->price_unit_label);
         @endphp
-        <section class="wrap section section-compact-top">
+        <section class="wrap section section-compact-top" id="riding-lessons">
             <div class="lesson-banner">
-                <div>
+                <div class="lesson-copy">
                     <h2>{{ $lessonTranslation->title }}</h2>
                     @if ($lessonPrice !== null)
-                        <p class="catalog-facts"><strong class="tabular price-accent">{{ $lessonPrice }}</strong></p>
+                        <p class="lesson-rate"><strong class="tabular price-accent">{{ $lessonPrice }}</strong></p>
                     @endif
+                    <p>{{ __('lessons.intro') }}</p>
+                    <a class="button" href="{{ PublicLessons::url($language) }}">{{ __('site.home.lessons_cta') }}</a>
                 </div>
-                <a class="button" href="{{ PublicLessons::url($language) }}">{{ __('site.home.lessons_cta') }}</a>
+                <img src="/site-preview/media/motorbike-riding-lessons.webp" alt="{{ __('lessons.photo_alt') }}"
+                     width="720" height="480" loading="lazy">
             </div>
         </section>
     @endif

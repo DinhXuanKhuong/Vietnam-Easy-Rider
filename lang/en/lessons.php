@@ -3,6 +3,7 @@
 return [
     'untitled' => 'Riding lessons',
     'intro' => 'Practise motorbike controls, braking and slow turns at your own pace with a local instructor.',
+    'photo_alt' => 'Three riders wearing helmets on yellow, red and blue scooters',
     'price' => '$:amount USD / :unit',
     'unit_day' => 'day',
     'unit_session' => 'session',
