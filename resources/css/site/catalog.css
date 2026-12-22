@@ -12,8 +12,40 @@
 .tour-card .tour-card-specs { margin-top: .35rem; color: var(--muted) }
 .tour-card .tour-card-specs li { padding: 0; background: none; border-radius: 0 }
 .tour-card .tour-card-specs li + li { border-inline-start: 1px solid var(--sand); padding-inline-start: .65rem }
-.tour-card .tour-card-highlights { margin-block: .7rem 1.25rem }
+/* Share image and title heights across each row without truncating long tour names. */
+.tour-card-content { display: flex; flex-direction: column; flex: 1; width: 100%; min-width: 0 }
+@supports (grid-template-rows: subgrid) {
+  @media (width > 38rem) {
+    .cards > .tour-card, .cards > .tour-card > .card-body {
+      display: grid;
+      grid-template-rows: subgrid;
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 0;
+    }
+    .cards > .tour-card { grid-row: span 3 }
+    .cards > .tour-card > .card-body { grid-row: 2 / -1; align-items: stretch }
+  }
+  @media (38rem < width < 57rem) {
+    .cards.featured-cards > .tour-card { grid-row: auto }
+    .cards.featured-cards > .tour-card > .card-body { display: flex; grid-row: auto }
+  }
+}
+.tour-card .tour-card-highlights { margin-block: .65rem .5rem }
+.tour-card-guide {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  margin-top: auto;
+  color: var(--forest);
+  font-size: var(--text-small);
+}
+.tour-card-guide a { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; text-underline-offset: .2em }
+.tour-card-guide svg { flex: none }
+.tour-card-guide a + a { justify-content: center; min-width: 44px; font-weight: 600 }
+.tour-card-guide a:hover { color: var(--terracotta) }
 .tour-card .tour-details-link {
+  margin-top: auto;
   align-self: stretch;
   justify-content: center;
   color: var(--forest);
@@ -22,6 +54,8 @@
   border: 1px solid var(--forest);
   border-radius: var(--radius-sm);
 }
+.tour-card-guide + .tour-details-link { margin-top: .5rem }
+.tour-card .tour-card-highlights:has(+ .tour-details-link) { margin-bottom: 1rem }
 .tour-card .tour-details-link:is(:hover, :active) { color: var(--paper); background: var(--forest) }
 .tour-catalog .section-intro { margin-bottom: 1.5rem }
 .tour-catalog .section-intro h1 { font-size: clamp(2.15rem, 4.2vw, 3.75rem); max-width: none }
