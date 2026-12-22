@@ -33,7 +33,7 @@ The About story previously used the 56rem legal text width. It now shares both o
 
 ## Homepage follow-up
 
-The owner requested a shorter homepage. The destination list, team introduction and reasons to ride were removed from Home. The finder still filters by destination and individual tours can still link to published destination guides. Ride options come immediately after the journal, before the FAQ.
+The owner requested a shorter homepage. The destination list, team introduction and reasons to ride were removed from Home. The finder still filters by destination and individual tours can still link to published destination guides. Guest reviews follow the journal and sit directly above the ride options, with the FAQ next.
 
 A legacy rule changed only the last card to a horizontal layout at tablet widths. All featured cards now stack on phones, use matching image and text columns on tablets, and share a row on larger screens. A Chrome check covered 23 widths in each language from 320 to 1850 pixels, including 768, 980 and the layout boundaries. The tour photos and itinerary buttons shared their bottom edges throughout the horizontal layout. The final homepage Hallmark render reported zero failures and warnings with 29 instances of the existing style exceptions.
 

@@ -105,20 +105,6 @@
         </section>
     @endif
 
-    @if ($featuredReviews->isNotEmpty())
-        <section class="wrap section section-compact-top" id="featured-guest-reviews">
-            <header class="section-heading">
-                <h2>{{ __('site.reviews.featured_'.$featuredReviews->first()->review->branch) }}</h2>
-                <a class="text-link" href="{{ PublicPages::reviewsUrl($language) }}">{{ __('site.home.reviews_all') }}</a>
-            </header>
-            <div class="guest-quotes">
-                @foreach ($featuredReviews as $item)
-                    @include('site.review-card')
-                @endforeach
-            </div>
-        </section>
-    @endif
-
     @if ($featuredRentals->isNotEmpty())
         <section class="wrap section section-compact-top">
             <header class="section-heading">
@@ -184,6 +170,20 @@
             <div class="cards home-articles">
                 @foreach ($featuredArticles as $item)
                     @include('site.article-card', ['item' => $item, 'headingTag' => 'h3'])
+                @endforeach
+            </div>
+        </section>
+    @endif
+
+    @if ($featuredReviews->isNotEmpty())
+        <section class="wrap section section-compact-top" id="featured-guest-reviews">
+            <header class="section-heading">
+                <h2>{{ __('site.reviews.featured_'.$featuredReviews->first()->review->branch) }}</h2>
+                <a class="text-link" href="{{ PublicPages::reviewsUrl($language) }}">{{ __('site.home.reviews_all') }}</a>
+            </header>
+            <div class="guest-quotes">
+                @foreach ($featuredReviews as $item)
+                    @include('site.review-card')
                 @endforeach
             </div>
         </section>

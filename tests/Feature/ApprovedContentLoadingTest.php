@@ -196,6 +196,7 @@ class ApprovedContentLoadingTest extends TestCase
                 ->assertDontSeeText(__('site.home.reasons_heading', locale: $locale))
                 ->assertSeeTextInOrder([
                     __('site.home.articles_heading', locale: $locale),
+                    __('site.reviews.featured_da_lat', locale: $locale),
                     __('site.home.riding_heading', locale: $locale),
                     __('site.home.faq_heading', locale: $locale),
                 ])
