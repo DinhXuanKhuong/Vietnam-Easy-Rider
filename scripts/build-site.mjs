@@ -920,7 +920,11 @@ html { scroll-padding-block-end: var(--service-actions-clearance, 0px) }
   border-radius: var(--radius-md);
   padding: .65rem 1.15rem;
 }
-.faq-item summary { cursor: pointer; font-weight: 600; color: var(--forest); min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 1rem }
+:is(.faq-item, .home-story-details) > summary { cursor: pointer; font-weight: 600; color: var(--forest); min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 1rem }
+:is(.faq-item, .home-story-details) > summary::-webkit-details-marker { display: none }
+:is(.faq-item, .home-story-details) > summary::after { content: "+"; font-size: 1.4rem }
+:is(.faq-item, .home-story-details)[open] > summary::after { content: "−" }
+:is(.faq-item, .home-story-details) > summary:hover { color: var(--terracotta) }
 .faq-item p { margin: .5rem 0 .4rem; color: var(--muted) }
 /* Search page & clean empty/browse cards */
 .search-page-form { margin-top: 1.5rem; margin-bottom: 1.75rem }

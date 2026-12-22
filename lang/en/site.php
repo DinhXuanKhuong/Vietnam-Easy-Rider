@@ -32,7 +32,7 @@ return [
         'hero_alt' => 'Motorbike overlooking the green valleys of the Central Highlands',
         'riders_alt' => 'Easy Rider guides and guests with their motorbikes at a Central Highlands viewpoint',
         'anywhere' => 'Anywhere',
-        'story_more' => 'Read our story',
+        'story_more' => 'Read our full story',
         'whatsapp_cta' => 'WhatsApp',
         'picker_heading' => 'Find your tour',
         'picker_cta' => 'Show tours',

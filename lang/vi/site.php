@@ -32,7 +32,7 @@ return [
         'hero_alt' => 'Xe máy bên thung lũng xanh ở Tây Nguyên',
         'riders_alt' => 'Hướng dẫn viên Easy Rider và du khách dừng xe tại một điểm ngắm cảnh ở Tây Nguyên',
         'anywhere' => 'Mọi nơi',
-        'story_more' => 'Đọc câu chuyện của chúng tôi',
+        'story_more' => 'Đọc toàn bộ câu chuyện',
         'whatsapp_cta' => 'WhatsApp',
         'picker_heading' => 'Tìm tour phù hợp',
         'picker_cta' => 'Tìm tour',

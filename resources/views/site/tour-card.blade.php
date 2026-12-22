@@ -3,6 +3,9 @@
     $detail = \App\Services\PublicTours::url($language, $item->slug);
     $formattedPrice = app(\App\Support\PriceFormatter::class)->formatTour($ride, $language);
     $duration = $ride->durationLabel($language);
+    $routeInTitle = ($compactRoute ?? false) && \Illuminate\Support\Str::containsAll(
+        $item->title, [$item->start_location, $item->end_location], ignoreCase: true,
+    );
     $guides = ($destinationLinks ?? null)?->get($ride->id) ?? collect();
     $highlights = $item->highlights
         ? array_slice($item->highlights, 0, 2)
@@ -22,7 +25,9 @@
         <p class="catalog-facts">
             <strong class="tabular price-accent">{{ $formattedPrice ?? __('tours.quote') }}</strong>
         </p>
-        <p class="catalog-route">{{ $item->start_location }} <span aria-hidden="true">→</span><span class="visually-hidden"> / </span> {{ $item->end_location }}</p>
+        @unless ($routeInTitle)
+            <p class="catalog-route">{{ $item->start_location }} <span aria-hidden="true">→</span><span class="visually-hidden"> / </span> {{ $item->end_location }}</p>
+        @endunless
         <ul class="tour-card-specs">
             @unless ($ride->cover)
                 <li>{{ $duration }}</li>

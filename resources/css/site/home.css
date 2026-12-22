@@ -149,14 +149,12 @@
 .archive-photo img { height: auto; border-radius: var(--radius-sm) }
 .archive-photo figcaption { margin-top: .5rem; font-size: var(--text-small); color: var(--muted) }
 .home-story-details { border-block: 1px solid var(--sand); margin-bottom: .65rem }
-.home-story-details summary { cursor: pointer; font-weight: 600; color: var(--forest); padding-block: .95rem }
+.home-story-details summary { padding-block: .95rem }
 .home-story-details h2 { font-size: 1.6rem }
 .home-questions .section-heading { display: block }
 .home-questions .section-heading a { margin-top: .7rem }
 .home-questions .faq-list { max-width: none; gap: 0; border-top: 1px solid var(--sand) }
 .home-questions .faq-item { border: 0; border-bottom: 1px solid var(--sand); padding: 1rem 0; border-radius: 0 }
-.home-questions summary::after { content: "+"; font-size: 1.4rem }
-.home-questions [open] summary::after { content: "−" }
 .route-help {
   display: flex;
   justify-content: space-between;

@@ -14,7 +14,7 @@ Issue #170 compares the English and Vietnamese public site with dev at `9cad2fa`
 | Riding lessons | A title and a small rate gave little sense of the lesson. | The supplied photo, a short description of what riders practise and the published daily rate now appear together. The full frame, price and lesson link were checked at 18 widths per language. |
 | Search and sharing | Category metadata saved by editors was ignored. Paged titles repeated and a hero could be used as the organization logo. | Use category overrides, localize catalog titles and page numbers, separate the logo from the share image and keep published media checks. |
 
-The team introduction stays on About. The homepage keeps the story link and guest reviews. The existing archive frame appears in the story as WebP. The hero source is 900 × 600 and looks softer on large screens. A wider original of the same scene with the motorbike on the right would improve it. The current photo remains usable.
+The team introduction stays on About. The homepage keeps the story link and guest reviews. The story uses the original archival PNG once and keeps the full published text in a disclosure. The hero source is 900 × 600 and looks softer on large screens. A wider original of the same scene with the motorbike on the right would improve it. The current photo remains usable.
 
 ## Full catalog preview and About page
 
@@ -51,4 +51,4 @@ A legacy rule changed only the last card to a horizontal layout at tablet widths
 
 Compare equivalent periods by language, device and landing page. Watch search impressions, clicks and click-through rate for tour and rental searches. Compare visits to itinerary pages with distinct successful inquiries for those tours. Exclude retries, internal traffic and spam. Count WhatsApp and Zalo clicks separately from submitted requests. Use confirmed bookings to evaluate sales where those records are available. No new tracking was added.
 
-Review alongside the open homepage proposal #169 before merging. Both proposals touch the story, navigation and shared styling. The two homepage implementations require reconciliation if both proceed. Deployment requires Owner approval.
+The homepage incorporates the story and featured route adjustments from #169. The ride choices follow guest reviews, and the team introduction stays on About. Deployment requires Owner approval.

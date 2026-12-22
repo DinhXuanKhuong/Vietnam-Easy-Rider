@@ -99,7 +99,7 @@
             </header>
             <div class="cards featured-cards">
                 @foreach ($featuredTours as $item)
-                    @include('site.tour-card', ['item' => $item, 'headingTag' => 'h3', 'nearFold' => $loop->iteration <= 3])
+                    @include('site.tour-card', ['item' => $item, 'headingTag' => 'h3', 'compactRoute' => true, 'nearFold' => $loop->iteration <= 3])
                 @endforeach
             </div>
         </section>
@@ -147,7 +147,7 @@
     <section class="wrap section section-compact-top">
         <div class="home-story">
             <figure class="archive-photo">
-                <img src="/site-preview/media/vintage-easy-rider-hero.webp" alt="{{ __('site.home.archive_alt') }}" width="604" height="403" loading="lazy" decoding="async">
+                <img src="/site-preview/media/about-easy-rider-archive.png" alt="{{ __('site.home.archive_alt') }}" width="604" height="403" loading="lazy" decoding="async">
                 <figcaption>{{ __('site.guides.archive_caption') }}</figcaption>
             </figure>
             <div>
