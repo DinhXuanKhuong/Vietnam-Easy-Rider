@@ -63,6 +63,7 @@ return [
     'group_quote' => 'Tell us your dates, group size and preferred riding format. We will confirm the rate, availability and what the quote covers.',
     'service_quote' => 'Your quote will list accommodation, admission, fuel, meals and any costs you pay separately.',
     'title' => 'Motorbike tours from Buon Ma Thuot',
+    'category_meta' => 'Explore :category from Buon Ma Thuot. Compare routes, trip lengths and daily rates, then ask a local guide about your dates.',
     'intro' => 'Compare day rides and longer trips by destination, duration and daily rate.',
     'meta_title' => 'Buon Ma Thuot motorbike tours and prices',
     'meta_description' => 'Compare guided motorbike tours from Buon Ma Thuot in Vietnam. Check day trips and multi-day routes, see daily rates and request a ride without a deposit.',

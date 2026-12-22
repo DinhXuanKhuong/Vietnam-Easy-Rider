@@ -225,6 +225,7 @@ class ArticleEditorialTest extends TestCase
             ->assertSee('/vi/blog/mua-mua-tay-nguyen/');
         $this->get('/en/blog/category/travel-guide/')->assertOk()
             ->assertSee('<h1>Travel Guide</h1>', false)
+            ->assertSee('name="description" content="Read Travel Guide from the Vietnam Easy Rider team.', false)
             ->assertSee('/vi/blog/danh-muc/cam-nang-du-lich/');
         $this->get('/vi/blog/danh-muc/travel-guide/')->assertNotFound();
         $this->get('/vi/blog/?q=Rainy')->assertOk()->assertSee('Chưa có bài viết phù hợp');

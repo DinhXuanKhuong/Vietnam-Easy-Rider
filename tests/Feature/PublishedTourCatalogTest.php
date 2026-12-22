@@ -218,6 +218,8 @@ class PublishedTourCatalogTest extends TestCase
             ->assertSee('<title>Guided forest trips |', false)
             ->assertSee('name="description" content="Explore the forest with a local rider."', false)
             ->assertSee('<h1>Forest routes</h1>', false);
+        $this->get('/vi/tour/danh-muc/rung')->assertOk()
+            ->assertSee('name="description" content="Khám phá Tour rừng từ Buôn Ma Thuột.', false);
 
         foreach ([
             ['/en', '/tours', '/contact', 'Buon Ma Thuot motorbike tours and prices', 'Forest ride', '$80 USD', 'View itinerary', 'Page 2'],

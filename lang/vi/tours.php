@@ -63,6 +63,7 @@ return [
     'group_quote' => 'Cho chúng tôi biết ngày đi, số khách và hình thức bạn thích. Chúng tôi sẽ xác nhận giá, lịch còn trống và các khoản trong báo giá.',
     'service_quote' => 'Báo giá sẽ ghi rõ chỗ nghỉ, vé vào cửa, xăng xe, bữa ăn và các khoản bạn tự chi trả.',
     'title' => 'Tour xe máy từ Buôn Ma Thuột',
+    'category_meta' => 'Khám phá :category từ Buôn Ma Thuột. So sánh lịch trình, thời gian và giá theo ngày rồi hỏi hướng dẫn viên về ngày khởi hành.',
     'intro' => 'So sánh tour trong ngày và dài ngày theo điểm đến, thời gian và giá.',
     'meta_title' => 'Lịch trình và giá tour xe máy Buôn Ma Thuột',
     'meta_description' => 'Tìm tour xe máy từ Buôn Ma Thuột cùng hướng dẫn viên địa phương. So sánh lịch trình, giá theo ngày và gửi yêu cầu đặt tour không cần đặt cọc.',
