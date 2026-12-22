@@ -21,10 +21,13 @@
         </div>
     @endif
     <div class="card-body">
-        @unless ($routeInTitle)
-            <p class="meta catalog-route">{{ $item->start_location }} <span aria-hidden="true">→</span><span class="visually-hidden"> / </span> {{ $item->end_location }}</p>
-        @endunless
         <{{ $headingTag ?? 'h2' }}><a href="{{ $detail }}">{{ $item->title }}</a></{{ $headingTag ?? 'h2' }}>
+        <p class="catalog-facts">
+            <strong class="tabular price-accent">{{ $formattedPrice ?? __('tours.quote') }}</strong>
+        </p>
+        @unless ($routeInTitle)
+            <p class="catalog-route">{{ $item->start_location }} <span aria-hidden="true">→</span><span class="visually-hidden"> / </span> {{ $item->end_location }}</p>
+        @endunless
         <ul class="tour-card-specs">
             @unless ($ride->cover)
                 <li>{{ $duration }}</li>
@@ -48,10 +51,7 @@
         @else
             <p>{{ $item->excerpt }}</p>
         @endif
-        <p class="catalog-facts">
-            <strong class="tabular price-accent">{{ $formattedPrice ?? __('tours.quote') }}</strong>
-        </p>
-        <a class="text-link tour-details-link" href="{{ $detail }}" aria-label="{{ __('tours.view_details') }} — {{ $item->title }}">{{ __('tours.view_details') }}</a>
+        <a class="text-link tour-details-link" href="{{ $detail }}" aria-label="{{ __('tours.view_details') }} ({{ $item->title }})">{{ __('tours.view_details') }}</a>
         @if ($guides->isNotEmpty())
             <ul class="tour-card-highlights" aria-label="{{ __('destinations.heading') }}">
                 @foreach ($guides as $guide)

@@ -1,0 +1,31 @@
+html, body { overflow-x: clip }
+body { background: var(--paper); font-size: 1rem; -webkit-font-smoothing: antialiased }
+::selection { color: var(--ink); background: var(--ivory) }
+h1, h2, h3 {
+  min-width: 0;
+  overflow-wrap: break-word;
+  font-family: var(--display);
+  font-weight: 600;
+  text-wrap: balance;
+  line-height: 1.13;
+}
+p { text-wrap: pretty }
+:focus-visible, .browse-chip:focus-visible, .button:focus-visible {
+  outline: 3px solid var(--forest);
+  outline-offset: 3px;
+}
+.site-footer :focus-visible, .hero-live :focus-visible { outline-color: var(--white); box-shadow: none }
+.button:disabled { cursor: not-allowed; opacity: .65 }
+.masthead-inner { min-height: 4.75rem }
+.masthead .brand-logo { width: clamp(6rem, 10vw, 8.6rem) }
+.desktop { margin-inline: auto; font-weight: 600 }
+.desktop a { color: var(--forest) }
+.desktop .nav-contact { color: var(--terracotta) }
+.desktop .nav-search { gap: .4rem }
+.language { padding: 0; border: 0; background: none; gap: 0 }
+.language .lang-active { background: none; color: var(--terracotta); text-decoration: underline; text-underline-offset: .4em }
+.language a { color: var(--forest) }
+@media (max-width: 68rem) {
+  .masthead-inner { min-height: 4rem }
+  .masthead .brand-logo { width: 6.5rem }
+}

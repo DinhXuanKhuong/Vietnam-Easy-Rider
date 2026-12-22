@@ -283,7 +283,7 @@ class SiteController
         $seo = $seoHead->build([
             'locale' => $language,
             'title' => $title,
-            'description' => $description,
+            'description' => __('rentals.meta_description'),
             'canonicalPath' => PublicRentals::indexUrl($language),
             'alternates' => [
                 Locale::English->value => PublicRentals::indexUrl(Locale::English),
@@ -352,7 +352,9 @@ class SiteController
         $seo = $seoHead->build([
             'locale' => $language,
             'title' => $title,
-            'description' => $description,
+            'description' => $category && ! $category->meta_description && ! $category->description
+                ? __('articles.category_meta', ['category' => $category->name])
+                : $description,
             'canonicalPath' => $catalogUrl,
             'alternates' => $alternates,
             'indexable' => $indexable,
@@ -420,8 +422,10 @@ class SiteController
 
         $seo = $seoHead->build([
             'locale' => $language,
-            'title' => $title,
-            'description' => $description,
+            'title' => $category?->meta_title ?: ($category?->name ?? __('tours.meta_title')),
+            'description' => $category
+                ? ($category->meta_description ?: $category->description ?: __('tours.category_meta', ['category' => $category->name]))
+                : __('tours.meta_description'),
             'canonicalPath' => $catalogUrl,
             'alternates' => $alternates,
             'indexable' => $indexable,

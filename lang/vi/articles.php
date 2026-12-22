@@ -2,6 +2,7 @@
 
 return [
     'title' => 'Cẩm nang & blog đường trường',
+    'category_meta' => 'Đọc các bài viết trong mục :category của Vietnam Easy Rider để lên kế hoạch cho chuyến đi xe máy từ Buôn Ma Thuột.',
     'intro' => 'Kinh nghiệm chạy xe, gợi ý hành trình và lưu ý thực tế khởi hành từ Buôn Ma Thuột.',
     'untitled' => 'Bài viết chưa có tiêu đề',
     'all' => 'Tất cả bài viết',

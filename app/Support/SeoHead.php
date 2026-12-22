@@ -72,6 +72,9 @@ class SeoHead
         $page = max(1, (int) ($input['page'] ?? 1));
 
         $title = trim((string) ($input['title'] ?? $brandName));
+        if ($page > 1) {
+            $title .= $locale === Locale::Vietnamese ? " (Trang {$page})" : " (Page {$page})";
+        }
         $fullTitle = str_contains($title, $brandName) ? $title : $title.' | '.$brandName;
         $description = trim((string) ($input['description'] ?? ''));
 
@@ -164,7 +167,8 @@ class SeoHead
             '@type' => 'Organization',
             'name' => $brandName,
             'url' => self::absoluteUrl(PublicPages::homeUrl(Locale::English)),
-            'logo' => $this->resolveOgImage(null),
+            'logo' => $this->siteImage($settings['brand']['logo_media_id'] ?? null)
+                ?? self::absoluteUrl('/site-preview/media/vietnam-easy-rider-logo.png'),
         ];
 
         $phone = is_string($contact['phone'] ?? null) ? trim($contact['phone']) : '';
@@ -351,19 +355,14 @@ class SeoHead
         }
 
         $settings = $this->siteSettings->all();
-        foreach ([
-            $settings['hero']['image_media_id'] ?? null,
-            $settings['brand']['logo_media_id'] ?? null,
-        ] as $mediaId) {
-            if (is_int($mediaId) && $mediaId > 0) {
-                $media = Media::query()->find($mediaId);
-                $url = $this->mediaAbsoluteUrl($media, 'media.site.show');
-                if ($url !== null) {
-                    return $url;
-                }
-            }
-        }
 
-        return self::absoluteUrl('/site-preview/media/vietnam-easy-rider-logo.png');
+        return $this->siteImage($settings['hero']['image_media_id'] ?? null)
+            ?? $this->siteImage($settings['brand']['logo_media_id'] ?? null)
+            ?? self::absoluteUrl('/site-preview/media/vietnam-easy-rider-logo.png');
+    }
+
+    private function siteImage(mixed $id): ?string
+    {
+        return $this->mediaAbsoluteUrl(app(PublicPages::class)->siteMedia($id), 'media.site.show');
     }
 }

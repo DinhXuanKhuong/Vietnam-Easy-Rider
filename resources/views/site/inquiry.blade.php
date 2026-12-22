@@ -28,9 +28,8 @@
     @endforeach
 </nav>
 <form class="form" id="live-inquiry" method="post" action="{{ route('inquiries.store', ['locale' => app()->getLocale()]) }}">
-    <h2>{{ __('inquiry.services.'.$service) }}</h2>
+    <h2>{{ $selectedTitle ?: __('inquiry.heading') }}</h2>
     @if ($selectedTitle)
-        <p><strong>{{ $selectedTitle }}</strong></p>
         @if ($rental && isset($selectedRental))
             @include('site.rental-price', ['bike' => $selectedRental, 'language' => $locale])
         @endif
@@ -42,8 +41,9 @@
     @if ($tour && filled($tourStart ?? null) && filled($tourEnd ?? null))
         <p class="meta">{{ __('inquiry.route', ['start' => $tourStart, 'end' => $tourEnd]) }}</p>
     @endif
-    <p class="form-intro">{{ __('inquiry.intro') }}</p>
-    @if ($service !== 'general') <p class="meta">{{ __('inquiry.manual_confirmation') }}</p> @endif
+    @if (! $selectedTitle)
+        <p class="form-intro">{{ __('inquiry.intro') }}</p>
+    @endif
     @if (session('inquiry_received'))
         <p class="form-status" role="status">
             {{ __('inquiry.success') }}
@@ -80,16 +80,30 @@
                 @include('site.inquiry-field', ['label' => $serviceFields['party_size'], 'field' => 'party_size', 'type' => 'number'])
                 @if ($rental)
                     @include('site.inquiry-field', ['label' => __('inquiry.attributes.end_date'), 'field' => 'end_date', 'type' => 'date'])
-                @endif
-                @if ($tour || $rental)
                     @include('site.inquiry-field', ['label' => $serviceFields['pickup'], 'field' => 'pickup', 'type' => 'text'])
                 @endif
-                @if ($tour || $lesson)
-                    @php
-                        $field = $tour ? 'riding_format' : 'experience';
-                        $formats = $tour ? ($tourFormats ?? []) : array_keys(__('inquiry.experience'));
-                        $selected = $oldValue($field, $ridingFormat ?? '');
-                    @endphp
+            </div>
+        @endif
+
+        @if ($tour && isset($tourEstimate))
+            @include('site.tour-estimate', ['estimateGuests' => $oldValue('party_size', $bookingDefaults['party_size'] ?? '')])
+        @endif
+
+        @if ($tour || $lesson)
+            @php
+                $field = $tour ? 'riding_format' : 'experience';
+                $formats = $tour ? ($tourFormats ?? []) : array_keys(__('inquiry.experience'));
+                $selected = $oldValue($field, $ridingFormat ?? '');
+            @endphp
+            @if ($tour)
+                <details class="inquiry-extras" @if ($errors->hasAny(['pickup', 'riding_format']) || filled($oldValue('pickup')) || filled($selected)) open @endif>
+                    <summary>
+                        {{ $locale === \App\Enums\Locale::English ? 'Pickup and riding format' : 'Điểm đón và hình thức di chuyển' }}
+                        ({{ __('inquiry.optional') }})
+                    </summary>
+                    <div class="form-row">
+                        @include('site.inquiry-field', ['label' => $serviceFields['pickup'], 'field' => 'pickup', 'type' => 'text'])
+            @endif
                     <div class="form-field">
                         <label>
                             <span>{{ __('inquiry.attributes.'.$field) }} <span class="meta">({{ __('inquiry.optional') }})</span></span>
@@ -102,12 +116,10 @@
                         </label>
                         @error($field) <p id="error-{{ $field }}" class="field-error">{{ $message }}</p> @enderror
                     </div>
-                @endif
-            </div>
-        @endif
-
-        @if ($tour && isset($tourEstimate))
-            @include('site.tour-estimate', ['estimateGuests' => $oldValue('party_size', $bookingDefaults['party_size'] ?? '')])
+            @if ($tour)
+                    </div>
+                </details>
+            @endif
         @endif
 
         <div class="form-field">
@@ -118,20 +130,20 @@
             @error('name') <p id="error-name" class="field-error">{{ $message }}</p> @enderror
         </div>
 
-        <p class="meta form-hint">{{ __('inquiry.contact_hint') }}</p>
+        <p class="meta form-hint" id="contact-hint">{{ __('inquiry.contact_hint') }}</p>
 
         <div class="form-row">
             <div class="form-field">
                 <label>
                     {{ __('inquiry.attributes.email') }}
-                    <input name="email" value="{{ $oldValue('email') }}" type="email" autocomplete="email" maxlength="254" @error('email') aria-invalid="true" aria-describedby="error-email" @enderror>
+                    <input name="email" value="{{ $oldValue('email') }}" type="email" autocomplete="email" maxlength="254" @error('email') aria-invalid="true" aria-describedby="error-email" @else aria-describedby="contact-hint" @enderror>
                 </label>
                 @error('email') <p id="error-email" class="field-error">{{ $message }}</p> @enderror
             </div>
             <div class="form-field">
                 <label>
                     {{ __('inquiry.attributes.phone') }}
-                    <input name="phone" value="{{ $oldValue('phone') }}" type="tel" autocomplete="tel" maxlength="32" placeholder="{{ __('inquiry.phone_placeholder') }}" @error('phone') aria-invalid="true" aria-describedby="error-phone" @enderror>
+                    <input name="phone" value="{{ $oldValue('phone') }}" type="tel" autocomplete="tel" maxlength="32" placeholder="{{ __('inquiry.phone_placeholder') }}" @error('phone') aria-invalid="true" aria-describedby="error-phone" @else aria-describedby="contact-hint" @enderror>
                 </label>
                 @error('phone') <p id="error-phone" class="field-error">{{ $message }}</p> @enderror
             </div>
@@ -151,6 +163,9 @@
         <label class="consent"><input type="checkbox" name="consent" value="1" required @checked($oldValue('consent')) @error('consent') aria-invalid="true" aria-describedby="error-consent" @enderror> <span>{{ __('inquiry.consent') }} <span class="meta">({{ __('inquiry.required') }})</span></span></label>
         @error('consent') <p id="error-consent" class="field-error">{{ $message }}</p> @enderror
 
+        @if ($service !== 'general')
+            <p class="inquiry-confirmation">{{ __('inquiry.manual_confirmation') }}</p>
+        @endif
         <button class="button form-submit" type="submit">{{ __('inquiry.submit') }}</button>
     </fieldset>
 </form>

@@ -190,6 +190,29 @@ class ApprovedContentLoadingTest extends TestCase
             ->assertSee('Buon Ma Thuot Countryside Tour')->assertDontSee('<h2>Buon Ma Thuot to Da Lat</h2>', false);
         $this->get('/vi/tour/danh-muc/tour-trong-ngay/')->assertOk()->assertSee('Tour Ngoại Ô Buôn Ma Thuột');
 
+        foreach (['en', 'vi'] as $locale) {
+            $this->get('/'.$locale)->assertOk()
+                ->assertSee('name="destination"', false)
+                ->assertDontSee('data-destination-guides', false)
+                ->assertDontSee('id="guide-team"', false)
+                ->assertDontSeeText(__('site.home.destinations_heading', locale: $locale))
+                ->assertDontSeeText(__('site.home.reasons_heading', locale: $locale))
+                ->assertSee('src="/site-preview/media/motorbike-riding-lessons.webp"', false)
+                ->assertSee('alt="'.__('lessons.photo_alt', locale: $locale).'"', false)
+                ->assertSeeTextInOrder([
+                    $locale === 'en' ? 'Motorbike Riding Lessons in Buon Ma Thuot' : 'Dạy Lái Xe Máy Tại Buôn Ma Thuột',
+                    $locale === 'en' ? '$50 USD / day' : '1.300.000 ₫ / ngày',
+                    __('lessons.intro', locale: $locale),
+                    __('site.home.lessons_cta', locale: $locale),
+                    __('site.home.articles_heading', locale: $locale),
+                    __('site.reviews.featured_da_lat', locale: $locale),
+                    __('site.home.riding_heading', locale: $locale),
+                    __('site.home.faq_heading', locale: $locale),
+                ])
+                ->assertSee('?format=easy-rider', false)
+                ->assertSee('?format=self-riding', false);
+        }
+
         // Published rentals & riding lessons show USD on EN and VND on VI
         $this->get('/en/motorbike-rental/')->assertOk()
             ->assertSee('Honda CRF300L Dual-Sport Rental')
@@ -210,10 +233,20 @@ class ApprovedContentLoadingTest extends TestCase
             ->assertSee('footer-grid')
             ->assertSee('footer-bottom');
 
-        // Story card CSS centers .story-card.prose-content and footer uses compact editorial rhythm
+        foreach ([
+            ['/en/about', '/en/tours/', '/en/motorbike-rental/', '/en/contact/'],
+            ['/vi/gioi-thieu', '/vi/tour/', '/vi/thue-xe/', '/vi/lien-he/'],
+        ] as [$about, $tours, $rentals, $contact]) {
+            $this->get($about)->assertOk()->assertSeeInOrder([
+                'class="story-card prose-content about-story"', 'id="guide-team"', 'class="about-cta-bar"',
+                'href="'.$tours.'"', 'href="'.$rentals.'"', 'href="'.$contact.'"',
+            ], false);
+        }
+
+        // About uses the full page grid while legal text keeps the narrower reading width.
         $css = file_get_contents(public_path('site-preview/style.css'));
         $this->assertStringContainsString('.story-card, .story-card.prose-content', (string) $css);
-        $this->assertStringContainsString('margin-inline: auto', (string) $css);
+        $this->assertStringContainsString('.story-card.about-story', (string) $css);
         $this->assertStringContainsString('padding-block: 1.75rem 1.5rem', (string) $css);
 
         // Draft tours do NOT leak to public visitors

@@ -44,7 +44,7 @@ class PublishedTourCatalogTest extends TestCase
             ['/en', '/en/tours', ['Da Lat trip', 'Countryside trip', 'Coast trip'], 'Draft ride'],
             ['/vi', '/vi/tour', ['Đi Đà Lạt', 'Đi vùng quê', 'Đi biển'], 'Tour nháp'],
         ] as [$home, $catalog, $order, $draftTitle]) {
-            $this->get($home)->assertOk()->assertSeeTextInOrder($order)->assertDontSeeText($draftTitle);
+            $this->get($home)->assertOk()->assertSeeTextInOrder(['(4)', ...$order])->assertDontSeeText($draftTitle);
             $this->get($catalog)->assertOk()->assertSeeTextInOrder($order)->assertDontSeeText($draftTitle);
         }
         $this->get('/en')->assertSeeText('Approx. 150 km')->assertSeeText('Self-riding')->assertSeeText('Lak Lake')->assertSeeText('Phoenix Pass');
@@ -201,6 +201,47 @@ class PublishedTourCatalogTest extends TestCase
         $tour->forceFill(['status' => PublishStatus::Archived])->save();
         $this->get('/en/contact/'.$params.'&start_date='.$date.'&party_size=3')
             ->assertOk()->assertDontSee('value="'.$date.'"', false);
+    }
+
+    public function test_catalog_seo_and_inquiry_preserve_localized_tour_context(): void
+    {
+        $category = $this->term(TourCategory::factory()->create(), 'Forest routes', 'Tour rừng', 'forest', 'rung');
+        $category->translations()->where('locale', 'en')->update([
+            'meta_title' => 'Guided forest trips',
+            'meta_description' => 'Explore the forest with a local rider.',
+        ]);
+        $tour = $this->ride('Forest ride', 'Chuyến đi rừng', [
+            'tour_category_id' => $category->id, 'price_usd' => 80, 'price_vnd' => 2000000, 'quote_only' => false,
+        ]);
+
+        $this->get('/en/tours/category/forest')->assertOk()
+            ->assertSee('<title>Guided forest trips |', false)
+            ->assertSee('name="description" content="Explore the forest with a local rider."', false)
+            ->assertSee('<h1>Forest routes</h1>', false);
+        $this->get('/vi/tour/danh-muc/rung')->assertOk()
+            ->assertSee('name="description" content="Khám phá Tour rừng từ Buôn Ma Thuột.', false);
+
+        foreach ([
+            ['/en', '/tours', '/contact', 'Buon Ma Thuot motorbike tours and prices', 'Forest ride', '$80 USD', 'View itinerary', 'Page 2'],
+            ['/vi', '/tour', '/lien-he', 'Lịch trình và giá tour xe máy Buôn Ma Thuột', 'Chuyến đi rừng', '2.000.000', 'Xem lịch trình', 'Trang 2'],
+        ] as [$locale, $catalog, $contact, $title, $ride, $price, $action, $page]) {
+            $this->get($locale)->assertOk()
+                ->assertSee('property="og:image" content="'.url('/site-preview/media/ride-overlook.webp').'"', false)
+                ->assertSee('name="destination"', false)->assertSee('name="duration"', false);
+
+            $this->get($locale.$catalog)->assertOk()
+                ->assertSee('<title>'.$title.' |', false)
+                ->assertSeeTextInOrder([$ride, $price, $action]);
+            $this->get($locale.$catalog.'?page=2')->assertOk()
+                ->assertSee('<title>'.$title.' ('.$page.') |', false);
+
+            $this->get($locale.$contact.'?service=tours&tour-id='.$tour->id.'&party_size=2')->assertOk()
+                ->assertSee('<h2>'.$ride.'</h2>', false)
+                ->assertSee('name="party_size" type="number" value="2"', false)
+                ->assertSee('name="_token"', false)->assertSee('name="request_id"', false)
+                ->assertSee('name="tour_id" value="'.$tour->id.'"', false)
+                ->assertSee('name="riding_format"', false)->assertSee('name="pickup"', false);
+        }
     }
 
     private function ride(string $english, string $vietnamese, array $attributes = []): Tour

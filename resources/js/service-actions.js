@@ -2,6 +2,7 @@ const bar = document.querySelector('[data-service-actions]');
 const header = document.querySelector('.masthead');
 const footer = document.querySelector('.site-footer');
 const inlineBooking = document.querySelector('[data-inline-service-booking]');
+const bookingForm = inlineBooking?.form;
 const inlineWhatsApp = document.querySelector('[data-inline-service-whatsapp]');
 const mobile = matchMedia('(max-width: 48rem)');
 const root = document.documentElement;
@@ -30,7 +31,11 @@ function update() {
   const nearFooter = footer && footer.getBoundingClientRect().top < footerThreshold;
   const focusNeedsSpace = !onBar && active?.matches(':focus-visible') && active !== document.body
     && active.getBoundingClientRect().bottom > bottom - barHeight;
-  const hasInlineAction = fullyVisible(inlineWhatsApp, top, bottom)
+  // A tour's date fields and submit button can meet the bottom edge before
+  // its inline WhatsApp link scrolls into view, even on wide screens.
+  const formRect = bookingForm?.getBoundingClientRect();
+  const formInView = formRect && formRect.top < bottom && formRect.bottom > top;
+  const hasInlineAction = formInView || fullyVisible(inlineWhatsApp, top, bottom)
     || (mobile.matches && fullyVisible(inlineBooking, top, bottom));
 
   bar.hidden = Boolean(overlay || keyboard || (!onBar && (nearFooter || hasInlineAction || focusNeedsSpace)));

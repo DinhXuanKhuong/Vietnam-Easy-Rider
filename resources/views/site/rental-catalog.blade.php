@@ -1,14 +1,14 @@
 @extends('site.layout')
 
 @section('content')
-    <section class="wrap section catalog">
+    <section class="wrap section catalog rental-catalog">
         <header class="section-intro">
             <h1>{{ $pageTitle }}</h1>
             <p>{{ $pageDescription }}</p>
         </header>
         <div class="rental-catalog-tools">
-            <section aria-labelledby="rental-filter-heading">
-                <h2 id="rental-filter-heading">{{ __('rentals.filters') }}</h2>
+            <details @if ($filters) open @endif>
+                <summary id="rental-filter-heading">{{ __('rentals.filters') }}</summary>
                 <form class="rental-controls" method="get" action="{{ \App\Services\PublicRentals::indexUrl($language) }}#rental-results">
                     @foreach ($selected as $key => $id)
                         <input type="hidden" name="{{ $key }}" value="{{ $id }}">
@@ -34,14 +34,16 @@
                         <a class="text-link" href="{{ \App\Services\PublicRentals::indexUrl($language).($selected ? '?'.http_build_query($selected) : '') }}#rental-results">{{ __('rentals.reset') }}</a>
                     @endif
                 </form>
-            </section>
+            </details>
             @include('site.rental-compare')
         </div>
-        <p class="meta">{{ __('rentals.price_note') }}</p>
-        <p class="meta catalog-count" id="rental-results" tabindex="-1">{{ trans_choice('rentals.count', $results->total()) }}</p>
-        <div class="cards">
+        <div class="rental-results-heading" id="rental-results" tabindex="-1">
+            <p class="catalog-count">{{ trans_choice('rentals.count', $results->total()) }}</p>
+            <p>{{ __('rentals.price_note') }}</p>
+        </div>
+        <div class="cards rental-results">
             @forelse ($results as $item)
-                @include('site.rental-card', ['item' => $item, 'showAvailability' => true])
+                @include('site.rental-card', ['item' => $item, 'showAvailability' => true, 'eager' => $loop->first && ! $selected])
             @empty
                 <p>{{ __('rentals.empty') }}</p>
             @endforelse

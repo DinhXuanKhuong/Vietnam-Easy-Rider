@@ -1,0 +1,46 @@
+/* Match the story and team to the edges of the archive and heritage section. */
+.about-heritage-card { align-self: stretch; align-content: center }
+.about-split .vintage-frame { box-shadow: var(--shadow-card) }
+.story-card.about-story,
+.guide-team-about .guide-team {
+  max-width: none;
+  padding: clamp(1.125rem, 3vw, 2rem);
+  border-radius: var(--radius-md);
+  box-shadow: none;
+}
+.about-story h2, .guide-team-about h2 {
+  font-size: clamp(1.4rem, 2.25vw, 1.9rem);
+  line-height: 1.22;
+}
+.about-story > p, .guide-team-about .guide-team-copy > p {
+  max-width: 65ch;
+  font-size: clamp(1rem, 1.2vw, 1.125rem);
+  line-height: 1.7;
+}
+.about-story > h2 + p { margin-top: .625rem }
+.guide-team-about .guide-team-copy p:last-child { margin-bottom: 0 }
+.about-cta-bar { max-width: none; justify-content: flex-start; align-items: center }
+
+@media (max-width: 40rem) {
+  .about-cta-bar { display: grid; text-align: center }
+  .about-cta-bar .text-link { justify-content: center }
+}
+
+@media (min-width: 57rem) {
+  /* Keep arbitrary editor content in normal flow unless it starts with a section heading. */
+  .about-story:has(> h2:first-child),
+  .guide-team-about .guide-team-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 1.75rem clamp(2rem, 4vw, 4rem);
+    align-items: start;
+  }
+  .about-story:has(> h2:first-child) > *,
+  .guide-team-about .guide-team-copy > * {
+    grid-column: 2;
+    min-width: 0;
+    margin-block: 0;
+  }
+  .about-story:has(> h2:first-child) > h2,
+  .guide-team-about .guide-team-copy > h2 { grid-column: 1 }
+}

@@ -1,0 +1,120 @@
+/* Keep the departure, destination and trip length together above the photograph. */
+.tour-detail-page { padding-top: clamp(.5rem, 1vw, 1rem) }
+.tour-detail-page .detail-header { max-width: none; margin-bottom: 1rem }
+.tour-summary .back-link { margin: 0 }
+.tour-summary, .tour-detail-page .booking-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .25rem 1rem;
+}
+.tour-summary { margin-bottom: .25rem; gap: .25rem 1.25rem; align-items: center }
+.tour-summary .route-pill, .tour-detail-page .booking-meta {
+  color: var(--forest);
+  font-size: .9375rem;
+  margin: 0;
+}
+.tour-summary .route-arrow { color: var(--terracotta) }
+.tour-detail-page .booking-meta { margin-top: .5rem }
+.tour-detail-page .booking-meta span { color: var(--muted) }
+
+.tour-detail-grid { gap: 1.5rem }
+.tour-detail-grid > .tour-detail-cover {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  border: 0;
+  border-radius: var(--radius-sm);
+}
+@media (width > 62rem) {
+  .tour-detail-grid { grid-template-columns: minmax(0, 1.6fr) minmax(23rem, 1fr) }
+  .tour-detail-grid:has(.tour-detail-cover) > .tour-booking-sidebar { grid-row: 1 / span 2 }
+  .tour-detail-grid > .detail-main { grid-row: auto }
+}
+@media (max-width: 62rem) {
+  .tour-detail-grid { gap: 1rem }
+  .tour-detail-grid > .tour-detail-cover { order: -1; aspect-ratio: 2 / 1; max-height: 22rem }
+}
+@media (max-height: 47rem) {
+  .tour-detail-grid > .tour-booking-sidebar { position: static }
+}
+
+.tour-booking-sidebar .booking-card {
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border: 1px solid var(--sand);
+  border-top: 4px solid var(--forest);
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+  overflow-wrap: anywhere;
+}
+.tour-booking-sidebar .booking-price {
+  font: 600 clamp(1.125rem, 1.7vw, 1.375rem)/1.35 var(--body);
+  font-variant-numeric: tabular-nums;
+  text-wrap: balance;
+}
+.tour-booking-form {
+  grid-template-columns: minmax(min(10.25rem, 60%), 1.35fr) minmax(0, 1fr);
+  gap: .875rem .625rem;
+}
+.tour-booking-form label { line-height: 1.45 }
+.tour-booking-form .tour-estimate {
+  border: 0;
+  border-top: 1px solid var(--sand);
+  border-radius: 0;
+  background: none;
+  padding: .625rem 0 0;
+  line-height: 1.45;
+}
+.tour-estimate-breakdown {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .25rem .5rem;
+}
+.tour-estimate-breakdown .tour-estimate-total { font-weight: 600; text-align: end }
+.tour-estimate-breakdown .tour-estimate-formula { grid-column: 1 / -1 }
+.tour-estimate .meta { color: var(--muted); font-size: .875rem; font-weight: 400 }
+.tour-booking-sidebar .booking-policy { line-height: 1.5 }
+.tour-booking-sidebar .trip-actions { gap: .5rem }
+.tour-booking-sidebar .channel-chip { background: none; border-color: var(--stroke-input) }
+
+.tour-detail-page .detail-main { gap: clamp(2rem, 4vw, 3.5rem); overflow-wrap: anywhere }
+.tour-detail-page .detail-section h2 { font-size: clamp(1.625rem, 2.5vw, 2.25rem) }
+.tour-detail-page .detail-section .inclusion-card h2 { font-size: 1.375rem }
+.tour-detail-page .detail-section p:last-child { margin-bottom: 0 }
+.tour-detail-page .tour-route-map {
+  background: none;
+  border-inline: 0;
+  padding: 1.5rem 0;
+}
+.tour-detail-page .stops-grid {
+  display: grid;
+  gap: 0;
+}
+.tour-detail-page .stops-grid .stop-chip {
+  justify-content: space-between;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--sand);
+  border-radius: 0;
+  padding-inline: 0;
+}
+.tour-detail-page .stops-grid .text-link { display: inline-flex }
+.tour-detail-page .itinerary-day-card { box-shadow: none }
+.tour-detail-page .itinerary-day-card::before { content: none }
+.tour-detail-page .itinerary-timeline { border: 0; padding: 0; margin: 0 }
+.tour-detail-page .itinerary-day-label strong { font-size: 1.2rem }
+.tour-detail-page .itinerary-day-body { line-height: 1.7 }
+.tour-detail-page .itinerary-day-body p { color: var(--ink) }
+
+@media (max-width: 38rem) {
+  .tour-detail-page .detail-header { margin-bottom: .75rem }
+  .tour-summary { column-gap: .75rem }
+  .tour-summary .text-link { font-size: .875rem }
+  .tour-summary .route-pill, .tour-detail-page .booking-meta { font-size: .875rem }
+  .tour-booking-sidebar .booking-card { padding: 0; background: none; border: 0 }
+  .tour-booking-sidebar h2 { margin-bottom: .25rem }
+  .tour-detail-page .detail-main { padding-top: 1.5rem }
+  .tour-booking-form { margin-top: .625rem; row-gap: .625rem }
+}
+.tour-detail-page .detail-main p { max-width: 58ch }
+.tour-detail-page .detail-section > h2 { font-size: clamp(1.65rem, 2.85vw, 2.5rem) }
